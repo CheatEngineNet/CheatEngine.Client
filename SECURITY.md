@@ -4,7 +4,7 @@
 
 | Version        | Supported                    | Requires CheatEngine.SDK |
 |----------------|------------------------------|--------------------------|
-| 1.0.x          | Yes                          | `[2.0.0, 3.0.0)`         |
+| 1.0.x          | Yes                          | `[2.0.1, 3.0.0)`         |
 | Before 1.0.0   | No: no version was published | Not applicable           |
 
 1.0.0 is the first release. The latest published minor line of the seven `CheatEngine.Client*` packages receives

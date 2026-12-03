@@ -6,7 +6,7 @@ using CheatEngine.SDK.Lua.Calls;
 namespace CheatEngine.Client.Core.Domains;
 
 /// <summary>
-///     Observes the facts of one runtime snapshot through CheatEngine.SDK 2.0.0, keeping every fact that can be
+///     Observes the facts of one runtime snapshot through CheatEngine.SDK 2.0.1, keeping every fact that can be
 ///     established when another one cannot (audit ADR-09, F08).
 /// </summary>
 /// <remarks>

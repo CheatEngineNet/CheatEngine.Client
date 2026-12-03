@@ -12,8 +12,8 @@ The seven Client packages are released together, with one version, from one tag:
 | `CheatEngine.Client.Hosting`                        | The plugin host, the Lua generator and the consumer targets |
 | `CheatEngine.Client.Templates`                      | The `dotnet new ceplugin` template                          |
 
-1.0.0 is the first release: no Client version was tagged or published before it. It consumes `CheatEngine.SDK` 2.0.0
-and declares `[2.0.0, 3.0.0)`. The release workflow and this procedure come from the September 2026 audit remediation,
+1.0.0 is the first release: no Client version was tagged or published before it. It was the first release on
+the stable SDK 2.x line. The release workflow and this procedure come from the September 2026 audit remediation,
 whose pull request (#59) is also the 1.0.0 release pull request.
 
 ## One-time setup
@@ -130,8 +130,8 @@ does not qualify a package release.
 ## Qualification gate
 
 A Client release is a claim about a tuple: the Client version, the exact `CheatEngine.SDK` package it consumes, that
-package's native bridge, the Cheat Engine host profile and the load profile. For 1.0.0 the tuple is the seven 1.0.0
-packages, `CheatEngine.SDK` 2.0.0 with the content hash and bridge SHA-256 that the install guides state, and Cheat
+package's native bridge, the Cheat Engine host profile and the load profile. For the current release line the tuple is the seven Client
+packages, `CheatEngine.SDK` 2.0.1 with the content hash and bridge SHA-256 that the install guides state, and Cheat
 Engine 7.7.0.10621 x64 (`cheatengine-x86_64.exe`) loading a managed plugin through hostfxr
 (`ce-7.7.0.10621-x64-managed-hostfxr`).
 

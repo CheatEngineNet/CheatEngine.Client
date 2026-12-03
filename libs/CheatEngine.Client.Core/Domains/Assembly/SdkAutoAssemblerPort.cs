@@ -7,7 +7,7 @@ using CheatEngine.SDK.Lua.Runtime;
 namespace CheatEngine.Client.Core.Domains.Assembly;
 
 /// <summary>
-///     Production Auto Assembler port: CheatEngine.SDK 2.0.0 <c>AutoAssemblerPatcher.TryApplyWithOutcome</c> and
+///     Production Auto Assembler port: CheatEngine.SDK 2.0.1 <c>AutoAssemblerPatcher.TryApplyWithOutcome</c> and
 ///     <c>AutoAssemblerPatcher.TryCheck</c>, behind the Client's Lua admission.
 /// </summary>
 /// <remarks>

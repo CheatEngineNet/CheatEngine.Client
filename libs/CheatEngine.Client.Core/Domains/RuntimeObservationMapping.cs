@@ -8,7 +8,7 @@ using CheatEngine.SDK.Lua.Calls;
 namespace CheatEngine.Client.Core.Domains;
 
 /// <summary>
-///     Maps the statuses of the CheatEngine.SDK 2.0.0 runtime and process operations to the Client vocabulary, value by
+///     Maps the statuses of the CheatEngine.SDK 2.0.1 runtime and process operations to the Client vocabulary, value by
 ///     value.
 /// </summary>
 /// <remarks>

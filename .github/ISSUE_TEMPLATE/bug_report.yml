@@ -21,7 +21,7 @@ body:
     id: sdk-version
     attributes:
       label: CheatEngine.SDK version resolved in packages.lock.json
-      placeholder: 2.0.0
+      placeholder: 2.0.1
     validations:
       required: true
   - type: dropdown

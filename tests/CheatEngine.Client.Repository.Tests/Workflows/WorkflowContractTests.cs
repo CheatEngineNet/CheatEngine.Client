@@ -92,7 +92,7 @@ public sealed partial class WorkflowContractTests
 		["xmake-io/github-action-setup-xmake"] = ("3a1a5dddfc7fa625d9a698738334bf55655a861a", "v1.2.5"),
 		["actions/dependency-review-action"] = ("bbc44d14a204704ccc493733616cd1e93a0321ec", "v5.0.1"),
 		["zizmorcore/zizmor-action"] = ("1b4550e929643b8b26a62303c6bd64814271a4f1", "v0.9.2"),
-		["github/codeql-action"] = ("1bd86f2fdb4b86187fa4059f16f31a3202acc9ea", "v4.39.4"),
+		["github/codeql-action"] = ("915412ff23e8b7659517e607487dbeae018f2934", "v4.39.5"),
 		["ossf/scorecard-action"] = ("23f22cd43608bae7a1f1fa2603d7314dee9538a5", "v2.6.0"),
 		["actions/cache"] = ("55cc8345863c7cc4c66a329aec7e433d2d1c52a9", "v6.1.0")
 	};

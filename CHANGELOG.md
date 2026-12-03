@@ -23,6 +23,11 @@ ship.
 
 ## [Unreleased]
 
+### Deployment
+
+- **SDK package refresh.** The package-based build consumes CheatEngine.SDK 2.0.1; source builds still use the
+  separately pinned SDK checkout.
+
 ### Added
 
 - **Exact Cheat Engine baseline diagnostic.** `CheatEngineRuntimeVersionInfo` now exposes

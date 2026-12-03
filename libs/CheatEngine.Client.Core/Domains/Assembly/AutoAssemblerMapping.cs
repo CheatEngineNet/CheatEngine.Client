@@ -7,7 +7,7 @@ using CheatEngine.SDK.Engine.Targets;
 namespace CheatEngine.Client.Core.Domains.Assembly;
 
 /// <summary>
-///     Maps every CheatEngine.SDK 2.0.0 Auto Assembler outcome category to the Client result vocabulary, without reading
+///     Maps every CheatEngine.SDK 2.0.1 Auto Assembler outcome category to the Client result vocabulary, without reading
 ///     Cheat Engine's text.
 /// </summary>
 /// <remarks>

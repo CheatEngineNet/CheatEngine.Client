@@ -100,7 +100,7 @@ public sealed class PackagedClientFeedFixture : IAsyncLifetime
 	                                      """;
 
 	/// <summary>
-	/// The reviewed identity of the published CheatEngine.SDK 2.0.0, verified 2026-09-24:
+	/// The reviewed identity of the published CheatEngine.SDK 2.0.1, verified 2026-12-03:
 	/// the NuGet content hash a lock file records, the nuget.org repository-signed file's SHA-512, and the SHA-256 of
 	/// the native bridge packaged inside it. Hardcoded, not read from a reviewed-identity file: the sync mechanism
 	/// that used to keep such a file current was removed, and the Client's SDK pin (eng/CheatEngineSdk.props) does not
@@ -108,10 +108,10 @@ public sealed class PackagedClientFeedFixture : IAsyncLifetime
 	/// </summary>
 	private static readonly JsonDocument PinnedSdkIdentity = JsonDocument.Parse("""
 		{
-		  "version": "2.0.0",
-		  "contentHashSha512": "NLEdZYJ9LKW3EFNB4X5snKCQf7ZS86GkCQ+El7o+S1XQcxHQGjS45Q1ap8lfjQuIwm004mQ3TPxo+ph1yvRrlQ==",
-		  "nugetOrgSignedSha512": "R5aMq17JFx5tU6kEk9WR1ySFgP6W90yA2Hmowbn3BRQyI7MVe5429mSRu/Crhk4wROwdtK9IhACRwcCtukGY+Q==",
-		  "nativeBridge": { "sha256": "b008c8d8c136187f241542e6223dc0831999d8300dc2c4c01e1cf49f6fba7698" }
+		  "version": "2.0.1",
+		  "contentHashSha512": "coRWNRz81E5N3PQeruDzHEDSeQQMSYkuCIx9LpKWO3qP61v6hbyRvYlHzjco2iNVykxy9z25zVbivUbxpA5dow==",
+		  "nugetOrgSignedSha512": "n0jSfExUwL5U9v1rYORkqEnl0FzdzrzSf8Q03JjuZ/3YaL7GLPdu95QSLrqIxVUsPbqyQLKU/hyr1EhZf+790A==",
+		  "nativeBridge": { "sha256": "6852d66b7b281dc156ef6173d0e605092892ae7bf375a47c8b3bc9299ebaa2a0" }
 		}
 		""");
 

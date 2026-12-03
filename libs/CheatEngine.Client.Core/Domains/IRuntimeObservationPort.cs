@@ -11,7 +11,7 @@ namespace CheatEngine.Client.Core.Domains;
 /// </summary>
 /// <remarks>
 ///     <para>
-///         Every member is one read-only CheatEngine.SDK 2.0.0 operation: <c>RuntimeObservations.TryObserveRuntimeInfo</c>,
+///         Every member is one read-only CheatEngine.SDK 2.0.1 operation: <c>RuntimeObservations.TryObserveRuntimeInfo</c>,
 ///         the <c>RuntimeHostOperations</c> and <c>RuntimeProcessOperations</c> observations, and
 ///         <c>TargetSelection.ObserveCurrent</c> and <c>ValidateCurrent</c>. None of them selects a
 ///         target, loads a driver or a table, executes code remotely or changes a host setting (audit ADR-09a, Q45); the

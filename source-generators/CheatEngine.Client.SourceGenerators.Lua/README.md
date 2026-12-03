@@ -5,7 +5,7 @@ handle-free Client adapters. It is an analyzer asset consumed by plugin projects
 dependency and never discovers application code through reflection.
 
 `[CheatEngineLuaModule]` generates an `ILuaModule` around the ownership-aware registration that the CheatEngine.SDK
-2.0.0 generator emits for the bindings type (`TryRegisterLuaFunctions`). The module registers with the `RejectExisting`
+2.0.1 generator emits for the bindings type (`TryRegisterLuaFunctions`). The module registers with the `RejectExisting`
 collision policy, so it refuses, before the first write, to replace a global that is already defined; it keeps the SDK
 registration lease; and at release the lease writes a global only while it still holds the value the module installed,
 so a third-party replacement survives (F12, Q16). The module never calls the legacy SDK
@@ -85,7 +85,7 @@ attempt could only report `AlreadyReleased`: no kind below is retryable, and a r
 | `PartiallyReleased` | `PartiallyReleased` | A protected read or write failed; the failed globals are named and never retried. A partial release that names no global is `CleanupUnconfirmed`. |
 | `Stale` | `RefusedRuntimeChanged` | The lease belongs to an earlier attachment or Lua state, so nothing was written. The SDK counts every entry as remaining: after a re-enable on the same Cheat Engine Lua state, the earlier functions stay in `_G` (they raise an error when called). The release therefore requires manual recovery; it is not `ExternallyRemoved`. |
 | `AlreadyReleased` | `AlreadyReleased` | The lease was already consumed |
-| `NotAttempted` | `CleanupUnconfirmed` | The SDK's value before any release, never the result of one (CheatEngine.SDK 2.0.0 does not return it from a release); the lease is consumed all the same |
+| `NotAttempted` | `CleanupUnconfirmed` | The SDK's value before any release, never the result of one (CheatEngine.SDK 2.0.1 does not return it from a release); the lease is consumed all the same |
 | an unknown kind | `CleanupUnconfirmed` | Fails closed: a release began on a consumed lease and its result is not understood |
 
 When CheatEngine.SDK refuses the admission with `Detached` or `ExternalStateReset`, the Lua universe that holds the
@@ -107,7 +107,7 @@ may only shrink; the module part and the registrar call no SDK member (they name
 The Client generator and the CheatEngine.SDK LuaBindings generator run on the same compilation, and each consumes what
 the other emits: the module calls the SDK-generated `TryRegisterLuaFunctions`, and an operation calls the SDK-generated
 body of its `[LuaGlobal]` method. `RealSdkGeneratorCompositionTests` loads the SDK generator of the pinned package and
-requires both outputs to compile together. Two CheatEngine.SDK 2.0.0 behaviours follow (CRIT-07):
+requires both outputs to compile together. Two CheatEngine.SDK 2.0.1 behaviours follow (CRIT-07):
 
 - **Kept functions fail closed.** `TryRegisterLuaFunctions` publishes through `LuaRegistrationSet`, which wraps each
   thunk in a closure that captures the attachment and Lua state identity. A script that kept one of the module's
@@ -130,7 +130,7 @@ a mapper, when required, maps only a present inner value and leaves omitted and 
 The SDK rejects an omitted optional input before a later non-omitted optional input as a binding error; use `Nil` for
 the earlier slot when the Lua call needs to preserve the later argument.
 
-The optional inner type is narrower than ordinary scalar bindings: CheatEngine.SDK 2.0.0 supports only non-nullable
+The optional inner type is narrower than ordinary scalar bindings: CheatEngine.SDK 2.0.1 supports only non-nullable
 `int`, `long`, `float`, `double`, `bool`, `nuint`, and `string`. The generator rejects every other optional inner type
 before mapper resolution.
 

@@ -12,23 +12,23 @@ namespace CheatEngine.Client.Core.Tests.Infrastructure;
 /// </summary>
 public sealed class ConsumedSdkIdentityTests
 {
-	private const string SdkVersion = "2.0.0";
-	private const string SdkCommit = "325c47b573f8bd39a247f1d0101f110fa36c1696";
+	private const string SdkVersion = "2.0.1";
+	private const string SdkCommit = "06c529f84e47295e3ca7a4e81ca808b9c4686b3a";
 	private const string SdkSupportedMajor = "2";
 
 	private const string SdkContentHash =
-		"NLEdZYJ9LKW3EFNB4X5snKCQf7ZS86GkCQ+El7o+S1XQcxHQGjS45Q1ap8lfjQuIwm004mQ3TPxo+ph1yvRrlQ==";
+		"coRWNRz81E5N3PQeruDzHEDSeQQMSYkuCIx9LpKWO3qP61v6hbyRvYlHzjco2iNVykxy9z25zVbivUbxpA5dow==";
 
 	private const string OtherCommit = "0123456789abcdef0123456789abcdef01234567";
 
 	[Theory]
 	[InlineData(SdkVersion + "+" + SdkCommit, ClientCapabilityEvidenceState.Satisfied, true, "the reviewed package")]
-	[InlineData("2.0.1", ClientCapabilityEvidenceState.Satisfied, false, "another release of 2.x at or above 2.0.0")]
+	[InlineData("2.0.2", ClientCapabilityEvidenceState.Satisfied, false, "another release of 2.x at or above 2.0.1")]
 	[InlineData("2.1.0-beta.1", ClientCapabilityEvidenceState.Satisfied, false,
-		"another release of 2.x at or above 2.0.0")]
-	[InlineData("2.0.0-rc.1", ClientCapabilityEvidenceState.Missing, false, "outside 2.x at or above 2.0.0")]
-	[InlineData("1.0.0", ClientCapabilityEvidenceState.Missing, false, "outside 2.x at or above 2.0.0")]
-	[InlineData("3.0.0", ClientCapabilityEvidenceState.Missing, false, "outside 2.x at or above 2.0.0")]
+		"another release of 2.x at or above 2.0.1")]
+	[InlineData("2.0.0-rc.1", ClientCapabilityEvidenceState.Missing, false, "outside 2.x at or above 2.0.1")]
+	[InlineData("1.0.0", ClientCapabilityEvidenceState.Missing, false, "outside 2.x at or above 2.0.1")]
+	[InlineData("3.0.0", ClientCapabilityEvidenceState.Missing, false, "outside 2.x at or above 2.0.1")]
 	[InlineData(null, ClientCapabilityEvidenceState.Unknown, false, "not compared")]
 	public void PackageGateAcceptsEveryReleaseOfTheSupportedMajorAtOrAboveThePin(string? loaded,
 		ClientCapabilityEvidenceState expected, bool exact, string label)
@@ -45,7 +45,7 @@ public sealed class ConsumedSdkIdentityTests
 	[Theory]
 	[InlineData(SdkVersion)]
 	[InlineData(SdkVersion + "+" + OtherCommit)]
-	[InlineData("2.0.1+" + SdkCommit)]
+	[InlineData("2.0.2+" + SdkCommit)]
 	public void AnotherBuildOfASupportedVersionIsAcceptedButIsNotTheReviewedPackage(string loaded)
 	{
 		ConsumedSdkIdentity identity = Identity(loaded);

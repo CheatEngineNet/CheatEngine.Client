@@ -1023,7 +1023,7 @@ internal sealed class TableClient(
 
 	/// <summary>Reads Cheat Engine's <c>Count</c> property of a record: the number of its immediate children.</summary>
 	/// <remarks>
-	///     CheatEngine.SDK 2.0.0 has no child-count getter, and <see cref="MemoryRecord.TryGetChild" /> reports an index
+	///     CheatEngine.SDK 2.0.1 has no child-count getter, and <see cref="MemoryRecord.TryGetChild" /> reports an index
 	///     past the last child and a failed read alike, so <see cref="MemoryRecordStateSnapshot.ChildCount" /> keeps this
 	///     read for its precision (ADR-08). It is the one registered raw property read of the Tables domain in the ADR-01
 	///     ratchet, until the SDK offers the getter.
