@@ -46,4 +46,5 @@ jobs:
         with:
           name: nuget-lockfiles
           path: ${{ runner.temp }}/nuget-lockfiles.patch
+          retention-days: 5
           if-no-files-found: error
