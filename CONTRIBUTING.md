@@ -7,9 +7,9 @@ and tests that describe the behavior you change.
 ## Prerequisites
 
 - Windows x64
-- .NET SDK 10.0.403 exactly, as pinned in [`global.json`](global.json). `rollForward` is `disable`, so any other
+- .NET SDK 10.0.404 exactly, as pinned in [`global.json`](global.json). `rollForward` is `disable`, so any other
   SDK, a newer one included, stops the build with the install command:
-  `winget install Microsoft.DotNet.SDK.10 --version 10.0.403`
+  `winget install Microsoft.DotNet.SDK.10 --version 10.0.404`
 - PowerShell 7.4 or later, to run the CI checks locally (actionlint, zizmor, the lock-file check)
 - Git
 
@@ -101,6 +101,12 @@ file, take either side and regenerate it again; never merge a lock file by hand.
 `dotnet restore CheatEngine.Client.slnx --locked-mode`: it is the real guard, because `--locked-mode` fails outright
 when a committed `packages.lock.json` no longer matches its project graph, and does not notice a hand-edited resolved
 version.
+
+For SDK or package updates, run `pwsh -File eng/Update-NuGetLocks.ps1` from the repository root on Windows.
+The **Generate NuGet lockfile patch** workflow also runs on SDK-version pull requests and can be dispatched
+on a branch for other dependency updates. If it produces a `nuget-lockfiles` artifact, download it, review
+the diff, apply `nuget-lockfiles.patch` to the same checkout with `git apply`, and commit the regenerated locks.
+The workflow only prepares an artifact; it has no repository write access and does not replace required checks.
 
 ### The consumed CheatEngine.SDK
 
