@@ -33,6 +33,31 @@ public sealed class CheatEngineRuntimeSnapshotTests
 		Assert.True(version.IsOnQualifiedCheatEngineLine);
 	}
 
+	/// <summary>Compares each component against the four-part qualified baseline.</summary>
+	[Theory]
+	[InlineData(7, 7, 0, 10621, true)]
+	[InlineData(7, 7, 3, 10978, false)]
+	[InlineData(8, 7, 0, 10621, false)]
+	[InlineData(7, 8, 0, 10621, false)]
+	[InlineData(7, 7, 3, 10621, false)]
+	[InlineData(7, 7, 0, 9999, false)]
+	public void MatchesQualifiedCheatEngineBaselineRequiresEveryVersionComponent(int major, int minor, int release,
+		int build, bool expected)
+	{
+		CheatEngineRuntimeVersionInfo version = CreateVersionInfo(new CheatEngineVersion(major, minor, release, build));
+
+		Assert.Equal(expected, version.MatchesQualifiedCheatEngineBaseline);
+	}
+
+	/// <summary>An unknown CE version cannot match the qualified baseline.</summary>
+	[Fact]
+	public void MatchesQualifiedCheatEngineBaselineIsFalseWhenVersionIsUnknown()
+	{
+		CheatEngineRuntimeVersionInfo version = CreateVersionInfo(null);
+
+		Assert.False(version.MatchesQualifiedCheatEngineBaseline);
+	}
+
 	/// <summary>
 	///     Compares the major and minor components as integers: 7.10 is its own line, never 7.1 as a coarse decimal
 	///     number would read it.
