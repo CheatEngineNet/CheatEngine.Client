@@ -63,6 +63,7 @@ public sealed partial class WorkflowContractTests
 	private static readonly HashSet<string> ReservedArtifacts = new(StringComparer.Ordinal)
 	{
 		"nuget-packages",
+		"nuget-lockfiles",
 		"coverage",
 		"test-results-Debug",
 		"test-results-Release",
