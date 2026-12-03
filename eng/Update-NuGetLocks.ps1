@@ -13,7 +13,12 @@ function Invoke-LockRestore {
 }
 
 $projects = @(git ls-files -- '*.csproj')
-if ($LASTEXITCODE -ne 0 -or $projects.Count -eq 0) { throw 'Could not enumerate tracked projects.' }
+if ($LASTEXITCODE -ne 0) { throw 'Could not enumerate tracked projects.' }
+# The raw project shipped inside the dotnet-new template is not yet a buildable project.
+$projects = @($projects | Where-Object {
+    Test-Path -LiteralPath (Join-Path (Split-Path -Parent $_) 'packages.lock.json')
+})
+if ($projects.Count -eq 0) { throw 'Could not find projects with lockfiles.' }
 # The coexistence fixtures opt out of CPM. Restore them independently and before
 # the product graph so a solution restore does not change their lockfile format.
 $fixtures = @($projects | Where-Object { $_ -like 'tests/CheatEngine.Client.LivePlugin.Coexistence/*' })
