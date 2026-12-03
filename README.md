@@ -98,7 +98,7 @@ A plugin project that consumes the packages needs:
 | Platform | Windows x64; `PlatformTarget` is `x64` or `AnyCPU` |
 | Cheat Engine host | 7.7.0.10621 x64 (`cheatengine-x86_64.exe`), loading the plugin through its managed .NET host |
 | Plugin form | Framework-dependent managed plugin output folder, never a Native AOT DLL |
-| `CheatEngine.SDK` | A direct `PackageReference` in `[2.0.1, 3.0.0)`: a 3.x SDK fails the build with `CECLIENT017`, a version below 2.0.1 fails the restore with `NU1605` |
+| `CheatEngine.SDK` | A direct `PackageReference` in `[2.0.0, 3.0.0)`: a 3.x SDK fails the build with `CECLIENT017`, a version below 2.0.0 fails the restore with `NU1605` |
 
 Building this repository needs:
 
@@ -141,14 +141,14 @@ The generated project intentionally retains these direct dependencies:
 
 <ItemGroup>
   <PackageReference Include="CheatEngine.Client" Version="X.Y.Z" />
-  <PackageReference Include="CheatEngine.SDK" Version="2.0.1" />
+  <PackageReference Include="CheatEngine.SDK" Version="2.0.0" />
   <PackageReference Include="Microsoft.Extensions.Configuration.Json" Version="10.0.12" />
 </ItemGroup>
 ```
 
 Replace `X.Y.Z` with the CheatEngine.Client version you install; the `ceplugin` template writes it for you. Keep
-`CheatEngine.SDK` on 2.x: this Client release is built and tested against CheatEngine.SDK 2.0.1 and declares
-`[2.0.1, 3.0.0)`. A 3.x SDK fails the build with `CECLIENT017`, and a version below 2.0.1 fails the restore with
+`CheatEngine.SDK` on 2.x: this Client release is built and tested against CheatEngine.SDK 2.0.0 and declares
+`[2.0.0, 3.0.0)`. A 3.x SDK fails the build with `CECLIENT017`, and a version below 2.0.0 fails the restore with
 `NU1605`. Do not upgrade to 3.x until a Client release says so.
 
 `CheatEngine.SDK` must be referenced **directly by the plugin project**. Its build assets generate the Cheat Engine
@@ -350,7 +350,7 @@ pausing, resuming or creating a process, and attaching to the foreground process
 a process. No CheatEngine.SDK primitive backs these yet; they may arrive in a 1.x minor release once the SDK provides
 an owner.
 
-CheatEngine.SDK 2.0.1 also resolves addresses in Cheat Engine's own process (`EngineInspection.ResolveHostAddress`)
+CheatEngine.SDK 2.0.0 also resolves addresses in Cheat Engine's own process (`EngineInspection.ResolveHostAddress`)
 and registers symbol lists (`SymbolLists`). Neither is a 1.0 goal of the Client: `IInspectionClient` resolves in the
 target process only and registers one symbol per lease.
 
@@ -388,7 +388,7 @@ dependency of `CheatEngine.Client.Extensions.DependencyInjection`.
   `ToException` create them) and the CheatEngine.SDK value types a public signature may use; 1.x only adds to it.
 - **Not contractual:** the text of `CheatEngineFailure.Message`, of `CheatEngineFailure.Operation` and of exception
   messages. Classify a failure by `CheatEngineFailure.Kind` and `HostEffect`, never by text.
-- **CheatEngine.SDK:** Client 1.x depends on CheatEngine.SDK `[2.0.1, 3.0.0)`. Its descriptive value types (`Address`,
+- **CheatEngine.SDK:** Client 1.x depends on CheatEngine.SDK `[2.0.0, 3.0.0)`. Its descriptive value types (`Address`,
   `PointerSize`, `ModuleInfo` and the others the charter lists) are part of the Client's public signatures, so a new
   CheatEngine.SDK major version means a new Client major version, never a Client minor release.
 - Removing or changing a stable public member, or changing the meaning of a value, happens only in a new major version.

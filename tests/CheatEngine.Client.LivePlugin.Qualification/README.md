@@ -157,7 +157,7 @@ dotnet build .\tests\CheatEngine.Client.LivePlugin.Qualification\CheatEngine.Cli
 
 A host run never uses that build. The sandboxed runner of `CheatEngine.Client.Tests` (section
 [Live qualification](../CheatEngine.Client.Tests/README.md#live-qualification)) compiles the same sources again outside
-the repository against the exact packed Client packages and the pinned CheatEngine.SDK 2.0.1 from nuget.org, and loads
+the repository against the exact packed Client packages and the pinned CheatEngine.SDK 2.0.0 from nuget.org, and loads
 them into a private copy of Cheat Engine, only on an explicit opt-in and never in CI. It compiles `QualificationAuthorization`
 and `QualificationFaultSwitch` in, so the manifest and fault switch it writes are proven against this harness's own
 parsers.

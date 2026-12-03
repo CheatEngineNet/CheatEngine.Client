@@ -6,7 +6,7 @@ namespace CheatEngine.Client.Core.Domains;
 
 /// <summary>
 ///     The one target observation policy of the Runtime, Processes and Memory domains, over the read-only
-///     CheatEngine.SDK 2.0.1 process operations (audit F08, A10-17, Q31, Q32).
+///     CheatEngine.SDK 2.0.0 process operations (audit F08, A10-17, Q31, Q32).
 /// </summary>
 /// <remarks>
 ///     <para>

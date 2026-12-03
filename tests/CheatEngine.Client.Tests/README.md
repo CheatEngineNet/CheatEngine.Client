@@ -250,7 +250,7 @@ sessions share one run directory, one `receipts.jsonl` and one `summary.json`, r
 S5 with the operator at the keyboard: a check that needs a plugin toggle through Settings > Plugins is NotExecuted
 unless the driver saw that toggle done, and the Q43 checks are NotExecuted when no enable was disabled, neither by the
 operator nor at `closeCE` (a spike fact). The Q05 identification check reads the `CheatEngineSdkIdentification` line
-that CheatEngine.SDK 2.0.1 writes through its debug output sink. A live fact fails when a check fails or the workstation
+that CheatEngine.SDK 2.0.0 writes through its debug output sink. A live fact fails when a check fails or the workstation
 is not left as it was; a NotExecuted check is recorded, never turned into a pass. Run one session with the opt-in above
 and `--filter-trait Session=S1` (up to `S6`). Run all the recorded sessions with
 `--filter-trait Category=LiveQualification --filter-not-trait Session=S0`, the command `RELEASING.md` gives: it leaves

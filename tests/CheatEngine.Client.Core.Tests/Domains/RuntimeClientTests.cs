@@ -14,11 +14,11 @@ namespace CheatEngine.Client.Core.Tests.Domains;
 
 public sealed class RuntimeClientTests
 {
-	private const string SdkVersion = "2.0.1";
-	private const string SdkCommit = "06c529f84e47295e3ca7a4e81ca808b9c4686b3a";
+	private const string SdkVersion = "2.0.0";
+	private const string SdkCommit = "325c47b573f8bd39a247f1d0101f110fa36c1696";
 
 	private const string SdkContentHash =
-		"coRWNRz81E5N3PQeruDzHEDSeQQMSYkuCIx9LpKWO3qP61v6hbyRvYlHzjco2iNVykxy9z25zVbivUbxpA5dow==";
+		"NLEdZYJ9LKW3EFNB4X5snKCQf7ZS86GkCQ+El7o+S1XQcxHQGjS45Q1ap8lfjQuIwm004mQ3TPxo+ph1yvRrlQ==";
 
 	private const string SdkSupportedMajor = "2";
 
@@ -340,7 +340,7 @@ public sealed class RuntimeClientTests
 
 	[Theory]
 	[InlineData(SdkVersion + "+" + SdkCommit, true)]
-	[InlineData("2.0.2", false)]
+	[InlineData("2.0.1", false)]
 	[InlineData(null, false)]
 	public void SnapshotReportsTheLoadedSdkPackageAndWhetherItIsTheReviewedOne(string? loaded, bool reviewed)
 	{
@@ -578,7 +578,7 @@ public sealed class RuntimeClientTests
 
 	[Theory]
 	[InlineData(SdkVersion + "+" + SdkCommit, ClientCapabilityEvidenceState.Satisfied, true)]
-	[InlineData("2.0.2", ClientCapabilityEvidenceState.Satisfied, false)]
+	[InlineData("2.0.1", ClientCapabilityEvidenceState.Satisfied, false)]
 	[InlineData("2.1.0-beta.1", ClientCapabilityEvidenceState.Satisfied, false)]
 	[InlineData("2.0.0-rc.1", ClientCapabilityEvidenceState.Missing, false)]
 	[InlineData("1.0.0", ClientCapabilityEvidenceState.Missing, false)]
@@ -613,14 +613,14 @@ public sealed class RuntimeClientTests
 		}
 		else if (expected == ClientCapabilityEvidenceState.Satisfied)
 		{
-			Assert.Contains("is a release of the supported CheatEngine.SDK 2.x at or above 2.0.1", reason,
+			Assert.Contains("is a release of the supported CheatEngine.SDK 2.x at or above 2.0.0", reason,
 				StringComparison.Ordinal);
 			Assert.Contains($"another release than the reviewed package this Client build consumed ({SdkVersion}+{SdkCommit})",
 				reason, StringComparison.Ordinal);
 		}
 		else if (expected == ClientCapabilityEvidenceState.Missing)
 		{
-			Assert.Contains("is not a release of the supported CheatEngine.SDK 2.x at or above 2.0.1", reason,
+			Assert.Contains("is not a release of the supported CheatEngine.SDK 2.x at or above 2.0.0", reason,
 				StringComparison.Ordinal);
 		}
 		else

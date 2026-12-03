@@ -39,7 +39,7 @@ updates:
         patterns: [ '*' ]
         exclude-patterns: [ CheatEngine.SDK ]
     ignore:
-      # The Client stays on CheatEngine.SDK 2.x: range [2.0.1,3.0.0) (CHEATENGINECLIENT9016), so every major
+      # The Client stays on CheatEngine.SDK 2.x: range [2.0.0,3.0.0) (CHEATENGINECLIENT9016), so every major
       # update (3.0.0 and later) is ignored. This covers the CPM entry and the Coexistence fixtures'
       # CoexistenceSdkPackageVersion property. Another major is a deliberate maintainer migration
       # (eng/CheatEngineSdk.props), never a dependency bump.

@@ -4,7 +4,7 @@ using CheatEngine.SDK.Engine.Memory;
 namespace CheatEngine.Client.Core.Domains;
 
 /// <summary>
-///     Maps every <see cref="MemoryAccessFailure" /> that a CheatEngine.SDK 2.0.1 <c>TargetMemory</c> operation reports to
+///     Maps every <see cref="MemoryAccessFailure" /> that a CheatEngine.SDK 2.0.0 <c>TargetMemory</c> operation reports to
 ///     the Client vocabulary, value by value (audit AUD-08, ADR-08).
 /// </summary>
 /// <remarks>

@@ -63,7 +63,7 @@ internal sealed class ConsumedSdkIdentity
 	internal const string SupportedMajorKey = "CheatEngine.Client.ConsumedSdk.SupportedMajor";
 
 	/// <summary>
-	///     The id of the Cheat Engine host profile that the consumed CheatEngine.SDK 2.0.1 names as qualifiable. It names
+	///     The id of the Cheat Engine host profile that the consumed CheatEngine.SDK 2.0.0 names as qualifiable. It names
 	///     the supported profile; it is not a Client qualification (the Client tuple stays <c>NotExecuted</c> until a
 	///     Client receipt exists).
 	/// </summary>

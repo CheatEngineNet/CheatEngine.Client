@@ -5,7 +5,7 @@ using CheatEngine.SDK.Engine.Targets;
 
 namespace CheatEngine.Client.Core.Domains.ValueScanning;
 
-/// <summary>Production adapter over <c>MemoryScanSessions</c> and <c>MemoryScanSession</c> of CheatEngine.SDK 2.0.1.</summary>
+/// <summary>Production adapter over <c>MemoryScanSessions</c> and <c>MemoryScanSession</c> of CheatEngine.SDK 2.0.0.</summary>
 /// <remarks>
 ///     <para>
 ///         Creation goes through <see cref="MemoryScanSessions.TryCreateWithOutcome" />, the only SDK path that turns the

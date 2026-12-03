@@ -110,7 +110,7 @@ internal sealed class SdkAobScanPort : IAobScanPort
 
 		/// <summary>Releases the Cheat Engine list through the SDK owner, once, without throwing.</summary>
 		/// <remarks>
-		///     CheatEngine.SDK 2.0.1 <c>Owned&lt;T&gt;.ReleaseWithOutcome</c> always consumes the owner and never retries
+		///     CheatEngine.SDK 2.0.0 <c>Owned&lt;T&gt;.ReleaseWithOutcome</c> always consumes the owner and never retries
 		///     <c>destroy()</c>: <c>Released</c> after a confirmed destroy, <c>UnconfirmedAfterInvocation</c> when it
 		///     raised, <c>RefusedRuntimeChanged</c> when the owner belongs to a previous Lua runtime, and <c>NotInvoked</c>
 		///     when no Lua operation could be admitted. <see cref="PatternScanner" /> treats every status but

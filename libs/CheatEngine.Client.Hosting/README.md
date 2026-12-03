@@ -29,7 +29,7 @@ package at exactly its own version, and `CheatEngine.SDK` directly:
 | .NET SDK | 10.0.401 or later: the Lua generator packed in this package is compiled against Roslyn 5.9.0; an older compiler does not run it and reports only warning CS9057 |
 | Platform | Windows x64; `PlatformTarget` is `x64` or `AnyCPU` |
 | Cheat Engine | 7.7.0.10621 x64 (`cheatengine-x86_64.exe`), loading the plugin through its managed .NET host |
-| `CheatEngine.SDK` | A direct `PackageReference` in `[2.0.1, 3.0.0)` |
+| `CheatEngine.SDK` | A direct `PackageReference` in `[2.0.0, 3.0.0)` |
 
 ```xml
 <PropertyGroup>
@@ -43,14 +43,14 @@ package at exactly its own version, and `CheatEngine.SDK` directly:
 
 <ItemGroup>
   <PackageReference Include="CheatEngine.Client" Version="X.Y.Z" />
-  <PackageReference Include="CheatEngine.SDK" Version="2.0.1" />
+  <PackageReference Include="CheatEngine.SDK" Version="2.0.0" />
   <PackageReference Include="Microsoft.Extensions.Configuration.Json" Version="10.0.12" />
 </ItemGroup>
 ```
 
 Replace `X.Y.Z` with the installed CheatEngine.Client version. Keep `CheatEngine.SDK` on 2.x: this Client release is
-built and tested against CheatEngine.SDK 2.0.1 and declares `[2.0.1, 3.0.0)`. A 3.x SDK fails the build with
-`CECLIENT017`, and a version below 2.0.1 fails the restore with `NU1605`. The seven Client packages ship in lockstep:
+built and tested against CheatEngine.SDK 2.0.0 and declares `[2.0.0, 3.0.0)`. A 3.x SDK fails the build with
+`CECLIENT017`, and a version below 2.0.0 fails the restore with `NU1605`. The seven Client packages ship in lockstep:
 reference this package directly only at the same version as `CheatEngine.Client`.
 `CheatEngine.Client.Templates` (`dotnet new ceplugin`) writes this project with a complete plugin layout: a bounded
 AOB, memory, Address List and Lua-module example.
@@ -201,7 +201,7 @@ deployment folder"). `CheatEngineClientSkipPluginProjectValidation=true` skips t
 | <a id="CECLIENT016"></a>`CECLIENT016` | Error | Deployment: the output holds no managed file, or staging or replacing a destination file failed; the message gives the reason | Check the destination folder and deploy while the plugin is disabled |
 | <a id="CECLIENT017"></a>`CECLIENT017` | Error; Warning with `CheatEngineClientAllowUnsupportedSdk=true` | The plugin resolves an unsupported SDK major (3.x or later), or a source Engine assembly whose identity cannot be established | Reference SDK 2.x, or a Client release that supports that SDK |
 
-A `CheatEngine.SDK` below 2.0.1 never reaches these checks: the restore fails with `NU1605`. The SDK's own build and
+A `CheatEngine.SDK` below 2.0.0 never reaches these checks: the restore fails with `NU1605`. The SDK's own build and
 analyzer diagnostics (`CESDK...`) are documented in the
 [CheatEngine.SDK repository](https://github.com/CheatEngineNet/CheatEngine.SDK/tree/main/analyzers/docs), and those of
 the Lua module generator this package carries (`CECLUA...`) in its

@@ -5,7 +5,7 @@ using CheatEngine.SDK.Engine.Targets;
 namespace CheatEngine.Client.Core.Infrastructure;
 
 /// <summary>
-///     Maps every release status that CheatEngine.SDK 2.0.1 reports to the one Client lease vocabulary
+///     Maps every release status that CheatEngine.SDK 2.0.0 reports to the one Client lease vocabulary
 ///     (<see cref="LeaseReleaseOutcome" />), and combines the outcomes of a lease made of several parts.
 /// </summary>
 /// <remarks>

@@ -5,7 +5,7 @@ using CheatEngine.SDK.Lua.Calls;
 namespace CheatEngine.Client.Core.Domains;
 
 /// <summary>
-///     Maps every outcome that CheatEngine.SDK 2.0.1 reports for Address List record mutations
+///     Maps every outcome that CheatEngine.SDK 2.0.0 reports for Address List record mutations
 ///     (<c>AddressListMutations.Delete</c>, <c>SetParent</c> and <c>SetActive</c>) and for table files
 ///     (<c>CheatTableFiles.TryLoad</c> and <c>TrySave</c>) to the Client vocabulary, value by value.
 /// </summary>

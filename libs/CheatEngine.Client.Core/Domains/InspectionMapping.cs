@@ -6,7 +6,7 @@ using CheatEngine.SDK.Lua.Calls;
 namespace CheatEngine.Client.Core.Domains;
 
 /// <summary>
-///     Maps every <see cref="LuaOperationStatusKind" /> that the CheatEngine.SDK 2.0.1 symbol registry reports
+///     Maps every <see cref="LuaOperationStatusKind" /> that the CheatEngine.SDK 2.0.0 symbol registry reports
 ///     (<c>SymbolRegistry.TryGetName</c> and <c>SymbolRegistry.TryRegisterOwned</c>) to the Client vocabulary, value by
 ///     value, and the Client address resolution mode to the SDK options.
 /// </summary>

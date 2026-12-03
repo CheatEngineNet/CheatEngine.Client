@@ -28,7 +28,7 @@ Abstractions  ←  Fluent
 Reference [`CheatEngine.Client`](https://www.nuget.org/packages/CheatEngine.Client), never Core on its own: the
 [CheatEngine.Client README](https://github.com/CheatEngineNet/CheatEngine.Client/blob/main/src/CheatEngine.Client/README.md)
 gives the plugin project, the requirements (`net10.0`, C# 14, a .NET SDK 10.0.401 or later, Cheat Engine 7.7.0.10621
-x64, a direct `CheatEngine.SDK` reference in `[2.0.1, 3.0.0)`) and a minimal plugin. Hosting composes Core into the
+x64, a direct `CheatEngine.SDK` reference in `[2.0.0, 3.0.0)`) and a minimal plugin. Hosting composes Core into the
 activation-scoped `ICheatEngineClient`; a plugin obtains that facade from Hosting and never constructs a Core service.
 
 Core has no public API. `CheatEngine.Client.Extensions.DependencyInjection` and `CheatEngine.Client.Hosting` use its
@@ -58,7 +58,7 @@ host bootstrap run at the actual plugin boundary.
 - Expected host failures become a `CheatEngineFailure`, classified by exception type and the SDK's own status values,
   never by message text; programming errors stay ordinary .NET exceptions, and exceptions of your own callbacks, codecs
   and Lua operations are rethrown unchanged.
-- Every runtime and target fact is a read-only CheatEngine.SDK 2.0.1 observation: a snapshot never loads a driver, runs
+- Every runtime and target fact is a read-only CheatEngine.SDK 2.0.0 observation: a snapshot never loads a driver, runs
   remote code, changes the target, loads a table or allocates target memory.
 
 The domains that no CheatEngine.SDK primitive backs (timers, hotkeys, the debugger, the speed hack, hashing, DBVM and
