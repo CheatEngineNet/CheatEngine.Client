@@ -85,15 +85,15 @@ public sealed partial class WorkflowContractTests
 		["actions/checkout"] = ("3d3c42e5aac5ba805825da76410c181273ba90b1", "v7.0.1"),
 		["actions/upload-artifact"] = ("cf430e030ddbb5b0abf93d22962f4752f3646cd9", "v7.0.2"),
 		["actions/download-artifact"] = ("9000827ccba6bdab643e8b6fd33ac0654aef8333", "v8.0.2"),
-		["actions/setup-dotnet"] = ("a98b56852c35b8e3190ac28c8c2271da59106c68", "v6.0.0"),
-		["actions/setup-java"] = ("b843ebf9b913146b38da2eaa7aeddf76074ae1ad", "v6.1.0"),
+		["actions/setup-dotnet"] = ("0f4a354dd5547a28c70b7853dbd95d5b67886e73", "v6.1.0"),
+		["actions/setup-java"] = ("d1374f8ac74474200d16ef8ecee22c7ae7a51880", "v6.3.0"),
 		["actions/attest"] = ("1e69f48acb82d1966a394da916b4c1698aa569d6", "v4.2.2"),
 		["NuGet/login"] = ("8d196754b4036150537f80ac539e15c2f1028841", "v1.2.0"),
 		["xmake-io/github-action-setup-xmake"] = ("3a1a5dddfc7fa625d9a698738334bf55655a861a", "v1.2.5"),
-		["actions/dependency-review-action"] = ("a1d282b36b6f3519aa1f3fc636f609c47dddb294", "v5.0.0"),
-		["zizmorcore/zizmor-action"] = ("53290badfa369cb0bf7ad16342cb62c2fa47ac7b", "v0.8.0"),
-		["github/codeql-action"] = ("9b3254085494b55a0f7c4c2b3d2d52cc712ce370", "v4.39.1"),
-		["ossf/scorecard-action"] = ("fa7117db83c52d787ae5a89f350999701505d78e", "v2.5.0"),
+		["actions/dependency-review-action"] = ("bbc44d14a204704ccc493733616cd1e93a0321ec", "v5.0.1"),
+		["zizmorcore/zizmor-action"] = ("1b4550e929643b8b26a62303c6bd64814271a4f1", "v0.9.2"),
+		["github/codeql-action"] = ("1bd86f2fdb4b86187fa4059f16f31a3202acc9ea", "v4.39.4"),
+		["ossf/scorecard-action"] = ("23f22cd43608bae7a1f1fa2603d7314dee9538a5", "v2.6.0"),
 		["actions/cache"] = ("55cc8345863c7cc4c66a329aec7e433d2d1c52a9", "v6.1.0")
 	};
 
