@@ -110,12 +110,20 @@ public readonly record struct CheatEngineRuntimeVersionInfo
 	}
 
 	/// <summary>
-	///     Gets whether the observed Cheat Engine version has the major and minor components of the qualified baseline,
-	///     compared as integers; <see langword="false" /> when no version was observed.
+	///     Gets whether the observed Cheat Engine version has the major and minor components of the qualified baseline.
+	///     Returns <see langword="false" /> when no version was observed.
+	///     See <see cref="MatchesQualifiedCheatEngineBaseline" /> for a four-part version comparison.
 	/// </summary>
 	public bool IsOnQualifiedCheatEngineLine => CheatEngineVersion is { } observed &&
 												observed.Major == QualifiedCheatEngineBaseline.Major &&
 												observed.Minor == QualifiedCheatEngineBaseline.Minor;
+
+	/// <summary>
+	///     Gets whether the reported Cheat Engine file version matches all four components of the qualified baseline.
+	///     Returns <see langword="false" /> when no version was reported.
+	///     Capability qualification also depends on the reviewed SDK, host, target and recorded scenario evidence.
+	/// </summary>
+	public bool MatchesQualifiedCheatEngineBaseline => CheatEngineVersion == QualifiedCheatEngineBaseline;
 
 	/// <summary>Gets whether this value is the uninitialized <see langword="default" />.</summary>
 	internal bool IsDefault => _clientAssemblyVersion is null;

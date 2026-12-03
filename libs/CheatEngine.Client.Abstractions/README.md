@@ -445,9 +445,11 @@ is opened. A fact the SDK could not establish stays unknown; none is inferred fr
 groups them in `Version`, `Platform` and `Capabilities` and keeps separate facts:
 
 - **Versions** (`CheatEngineRuntimeVersionInfo`): the complete four-part Cheat Engine file version
-  (`getCheatEngineFileVersion`), compared with the qualified baseline component by component as integers; the loaded
-  CheatEngine.SDK package version (`SdkPackageVersion`) and whether it is exactly the reviewed package
-  (`IsReviewedSdkPackage`).
+  (`getCheatEngineFileVersion`), compared with the qualified baseline component by component as integers. Use
+  `MatchesQualifiedCheatEngineBaseline` for the exact four-part build match and `IsOnQualifiedCheatEngineLine` for
+  the major/minor line. Capability qualification also requires reviewed SDK, host, target and recorded scenario
+  evidence. The loaded CheatEngine.SDK package version (`SdkPackageVersion`) and whether it is exactly the reviewed
+  package (`IsReviewedSdkPackage`) are reported separately.
 - **Host** (`CheatEngineRuntimePlatformInfo`): the operating system (`HostOperatingSystem`), the host architecture
   (`HostArchitecture`) and the bitness of Cheat Engine itself (`CheatEngineBitness`, a `PointerSize`, `Unknown` when not
   observed), each from its own global.

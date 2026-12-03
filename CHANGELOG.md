@@ -25,6 +25,10 @@ ship.
 
 ### Added
 
+- **Exact Cheat Engine baseline diagnostic.** `CheatEngineRuntimeVersionInfo` now exposes
+  `MatchesQualifiedCheatEngineBaseline` so consumers can distinguish the exact qualified four-part build from another
+  release on the same major/minor line.
+
 - **Pinned SDK submodule.** Repository builds, tests, plugin fixtures and PR CI build `externals/CheatEngine.SDK`
   through project references, with separate source lock files. Parent workspaces can override `CheatEngineSdkSourceRoot`.
   Source builds record the SDK Engine version and Git commit from its PE metadata, preserve plugin profile checks,
