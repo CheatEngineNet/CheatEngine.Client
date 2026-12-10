@@ -10,9 +10,9 @@
       },
       "Microsoft.TemplateEngine.Authoring.Tasks": {
         "type": "Direct",
-        "requested": "[10.0.404, )",
-        "resolved": "10.0.404",
-        "contentHash": "LTZzfEUrwq3lIcy+95GD3NTrlfKx6IeYgdlgoxvWpkOWbLe5YDC0tl69KZ+pjw7OdD8v769Q0oBwtxzgNdaQcQ=="
+        "requested": "[10.0.405, )",
+        "resolved": "10.0.405",
+        "contentHash": "1/l0jX4iOis2TICZhCFQWAPCi1pN65H1g7BMgPQApIY0I+0hKVk1gpHx2t/2R868tlUeYgUb0WBsth6FiKfibw=="
       },
       "MinVer": {
         "type": "Direct",
