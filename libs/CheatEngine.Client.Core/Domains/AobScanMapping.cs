@@ -8,7 +8,7 @@ using CheatEngine.SDK.Engine.Scanning.Values;
 namespace CheatEngine.Client.Core.Domains;
 
 /// <summary>
-///     Maps the outcomes of CheatEngine.SDK 2.0.0 <c>AobScanner.TryScanOutcome</c> (with its target context) and
+///     Maps the outcomes of CheatEngine.SDK 2.0.2 <c>AobScanner.TryScanOutcome</c> (with its target context) and
 ///     <c>AobScanner.TryScanWithinBounds</c> to the Client vocabulary, value by value (audit F06, F07, CRIT-03).
 /// </summary>
 /// <remarks>

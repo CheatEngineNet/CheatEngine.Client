@@ -66,13 +66,13 @@ The generated project's
 [README](https://github.com/CheatEngineNet/CheatEngine.Client/blob/main/templates/CheatEngine.Client.Templates/content/CheatEngine.Plugin/README.md)
 explains the composition, configuration, and managed deployment requirements. Keep both direct package references when
 adapting the project. The generated project references the exact `CheatEngine.Client` version of this template package
-and `CheatEngine.SDK` 2.0.0; keep `CheatEngine.SDK` on 2.x until a Client release says otherwise. A 3.x SDK fails the
-build with `CECLIENT017`, and a version below 2.0.0 fails the restore with `NU1605`.
+and `CheatEngine.SDK` 2.0.2; keep `CheatEngine.SDK` on 2.x until a Client release says otherwise. A 3.x SDK fails the
+build with `CECLIENT017`, and a version below 2.0.2 fails the restore with `NU1605`.
 
 ## Supported host profile
 
-This Client release consumes CheatEngine.SDK 2.0.0 and names one Cheat Engine host profile, the qualifiable profile
-that CheatEngine.SDK 2.0.0 names. A profile is what a qualification result can name; it is not itself a qualification
+This Client release consumes CheatEngine.SDK 2.0.2 and names one Cheat Engine host profile, the qualifiable profile
+that CheatEngine.SDK 2.0.2 names. A profile is what a qualification result can name; it is not itself a qualification
 result.
 
 | Item | Value |
@@ -81,8 +81,8 @@ result.
 | Host executable | `cheatengine-x86_64.exe` 7.7.0.10621, machine AMD64, SHA-256 `9727076da50924e4a097b49a02155e4b34759269c3017ff31375364b8826eb4d`; not the `Cheat Engine.exe` launcher and not the `cheatengine-x86_64-SSE4-AVX2.exe` variant |
 | Load profile | `managed-hostfxr`: the plugin is a framework-dependent .NET component started by Cheat Engine's nethost/hostfxr route |
 | Runtime configuration | The qualification host's `ce.runtimeconfig.json` (`net10.0`), SHA-256 `68f5d81c0a17cc5bdac40bb3d5d88a624f4d31b414f7195ad847d57b0126ac2b`, is a local modification, not an installer baseline |
-| Consumed SDK package | `CheatEngine.SDK` 2.0.0, source commit `325c47b573f8bd39a247f1d0101f110fa36c1696`, NuGet content hash (SHA-512, base64) `NLEdZYJ9LKW3EFNB4X5snKCQf7ZS86GkCQ+El7o+S1XQcxHQGjS45Q1ap8lfjQuIwm004mQ3TPxo+ph1yvRrlQ==` |
-| SDK native bridge | `build/native/cheatengine-sdk-lua-bridge.dll`, SHA-256 `b008c8d8c136187f241542e6223dc0831999d8300dc2c4c01e1cf49f6fba7698` |
+| Consumed SDK package | `CheatEngine.SDK` 2.0.2, source commit `0aac856c6ef09473613e530061f00addd42846bb`, NuGet content hash (SHA-512, base64) `1g5KK0aG4wONIk0mkbaEV7QdA/r3KlgK7KHJUgNNi13h8nCX1xGpTL2EKmaFCmpF25N64c4UXFbQ/JrSGAU0nA==` |
+| SDK native bridge | `build/native/cheatengine-sdk-lua-bridge.dll`, SHA-256 `aba0a8d106e5517b77a17801452f7940698f8270d2ada78cf45057a85d43ccc9` |
 | Client qualification | `NotExecuted` for this Client tuple until Client qualification receipts exist for it (there is no separate qualification documentation tree; receipts, when they exist, are test-owned data under the relevant `*.Repository.Tests` project) |
 
 Never edit an installed Cheat Engine to match this profile: its runtime configuration applies to every managed plugin of

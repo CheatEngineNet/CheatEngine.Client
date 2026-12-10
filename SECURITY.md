@@ -2,20 +2,16 @@
 
 ## Supported versions
 
-| Version        | Supported                    | Requires CheatEngine.SDK |
-|----------------|------------------------------|--------------------------|
-| 1.0.x          | Yes                          | `[2.0.0, 3.0.0)`         |
-| Before 1.0.0   | No: no version was published | Not applicable           |
+| Version | Supported | Requires CheatEngine.SDK |
+|---|---|---|
+| 1.2.x | Yes | `[2.0.2, 3.0.0)` |
+| Earlier releases | Update to the latest 1.2.x patch | See the corresponding release |
 
-1.0.0 is the first release. The latest published minor line of the seven `CheatEngine.Client*` packages receives
-security fixes; earlier lines do not, so this table moves to 1.1.x when 1.1.0 is published. All seven packages share
-one version, so a fix ships as a new version of every package. A fix within 1.x stays on CheatEngine.SDK 2.x: a new
-CheatEngine.SDK major means a new Client major version.
+Security fixes ship as a new version of all seven Client packages on the current 1.2.x line. A new
+CheatEngine.SDK major requires a new Client major version.
 
-CheatEngine.SDK, which the Client consumes, follows its own policy:
-<https://github.com/CheatEngineNet/CheatEngine.SDK/security/policy>. A plugin references CheatEngine.SDK directly, so it
-can take a CheatEngine.SDK 2.x fix without waiting for a Client release: Client 1.0.x accepts every 2.x version at or
-above 2.0.0.
+The SDK follows its own [security policy](https://github.com/CheatEngineNet/CheatEngine.SDK/security/policy).
+A plugin references it directly and can take later fixes in the supported 2.x range.
 
 ## Reporting a vulnerability
 

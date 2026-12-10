@@ -72,7 +72,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0 # the package version comes from tags and history
-          submodules: recursive # normal builds compile the pinned SDK source
+          submodules: ${{ inputs.production-packages && 'false' || 'recursive' }} # package symbols map Client sources only
           persist-credentials: false
 
       - name: Setup .NET
@@ -183,6 +183,9 @@ jobs:
           )
           if ($env:PRODUCTION_PACKAGES -ne 'true' -or $env:CONFIGURATION -eq 'Debug') {
             $options += '--filter-not-trait', 'Category=PackageConsumption'
+          }
+          if ($env:PRODUCTION_PACKAGES -eq 'true') {
+            $options += '--filter-not-trait', 'Category=SdkSourceCheckout'
           }
           if ($env:CONFIGURATION -eq 'Debug') {
             $options += '--coverage', '--coverage-output-format', 'xml'

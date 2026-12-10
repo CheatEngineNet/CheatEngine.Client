@@ -25,9 +25,21 @@ ship.
 
 ### Added
 
+### Changed
+
+### Security
+
+### Deployment
+
+## [1.2.0] - 2026-12-10
+
+### Added
+
 - **Exact Cheat Engine baseline diagnostic.** `CheatEngineRuntimeVersionInfo` now exposes
   `MatchesQualifiedCheatEngineBaseline` so consumers can distinguish the exact qualified four-part build from another
   release on the same major/minor line.
+- **Module lifecycle notifications.** Modules can implement `ICheatEngineClientResourceCleanup` to release resources
+  while the Client remains available and `ICheatEngineClientModuleDeactivationNotification` to observe deactivation.
 
 - **Pinned SDK submodule.** Repository builds, tests, plugin fixtures and PR CI build `externals/CheatEngine.SDK`
   through project references, with separate source lock files. Parent workspaces can override `CheatEngineSdkSourceRoot`.
@@ -43,11 +55,18 @@ ship.
   pseudo-process, before filtering and truncation. Unfiltered listings now return attachable process identities
   instead of failing when the local catalog contains PID 0.
 
-### Security
-
 ### Deployment
 
 - **Microsoft.Extensions package floors.** Move the Client and plugin template to the 10.0.16 patch line.
+
+- **SDK dependency.** Build and package against the published CheatEngine.SDK 2.0.2 release, with a matching source
+  submodule. The 2.0.2 floor supplies the failed-enable rollback primitive used by the Client plugin host.
+
+### Qualification waivers
+
+The maintainer approved release-only waivers on 2026-12-10 for Q09, Q10, Q40, Q43, Q44, Q45 and Q46.
+The full Client sessions and the minimum 7.7.0.10621 host remain unqualified for the published tuple.
+Capability qualification and experimental diagnostic statuses remain unchanged.
 
 ## [1.1.0] - 2026-10-16
 
@@ -345,3 +364,5 @@ exact surface.
   locked restores, tests the packages that its Release leg packs (and that a release publishes) instead of packing
   them again, and requires the lock-file guard, the NuGet audit policy (high and critical advisories fail every
   build), formatting and the workflow security checks to pass before `CI / Gate` does.
+
+[1.2.0]: https://github.com/CheatEngineNet/CheatEngine.Client/releases/tag/v1.2.0

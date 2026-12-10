@@ -17,7 +17,7 @@ namespace CheatEngine.Client.Processes;
 ///         two observations (A-B-A): only a later observation of another PID or incarnation advances the epoch.
 ///     </para>
 ///     <para>
-///         Every observation is a read-only CheatEngine.SDK 2.0.0 operation that reads the selected process identifier
+///         Every observation is a read-only CheatEngine.SDK 2.0.2 operation that reads the selected process identifier
 ///         before and after the target facts, and reads none of them when no target is selected: with no target opened,
 ///         Cheat Engine reports the same ISA family, width and pointer size as an x64 target. The ISA is the SDK's
 ///         derivation from Cheat Engine's x86 and ARM family facts together with its 64-bit fact, never from the 64-bit

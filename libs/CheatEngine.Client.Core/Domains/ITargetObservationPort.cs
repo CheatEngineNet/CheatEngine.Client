@@ -9,7 +9,7 @@ namespace CheatEngine.Client.Core.Domains;
 /// </summary>
 /// <remarks>
 ///     <para>
-///         Each member is one CheatEngine.SDK 2.0.0 <c>RuntimeProcessOperations</c> observation, run in its own Lua
+///         Each member is one CheatEngine.SDK 2.0.2 <c>RuntimeProcessOperations</c> observation, run in its own Lua
 ///         admission. The SDK reads the selected process identifier before and after the facts and reads no fact when
 ///         no target, or the file-as-process sentinel, is selected; the Client does not bracket, derive or re-read
 ///         anything itself. A member never selects, opens, pauses or configures a target and never changes the configured

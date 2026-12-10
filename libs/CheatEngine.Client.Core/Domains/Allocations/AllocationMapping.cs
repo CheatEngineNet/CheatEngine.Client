@@ -11,7 +11,7 @@ using CheatEngine.SDK.Engine.Values;
 
 namespace CheatEngine.Client.Core.Domains.Allocations;
 
-/// <summary>Maps every allocation outcome that CheatEngine.SDK 2.0.0 reports to the Client vocabulary.</summary>
+/// <summary>Maps every allocation outcome that CheatEngine.SDK 2.0.2 reports to the Client vocabulary.</summary>
 /// <remarks>
 ///     <para>
 ///         Each mapping is total over its enum, and a value this Client version does not know fails closed

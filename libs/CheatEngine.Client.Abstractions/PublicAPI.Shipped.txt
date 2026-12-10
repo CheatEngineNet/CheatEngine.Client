@@ -270,6 +270,10 @@ CheatEngine.Client.Memory.PointerChainRequest.PointerChainRequest(CheatEngine.SD
 CheatEngine.Client.Modules.ICheatEngineClientModule
 CheatEngine.Client.Modules.ICheatEngineClientModule.OnDisabling(CheatEngine.Client.ICheatEngineClient! client) -> void
 CheatEngine.Client.Modules.ICheatEngineClientModule.OnEnabled(CheatEngine.Client.ICheatEngineClient! client) -> void
+CheatEngine.Client.Modules.ICheatEngineClientModuleDeactivationNotification
+CheatEngine.Client.Modules.ICheatEngineClientModuleDeactivationNotification.OnDeactivated(CheatEngine.Client.ICheatEngineClient! client) -> void
+CheatEngine.Client.Modules.ICheatEngineClientResourceCleanup
+CheatEngine.Client.Modules.ICheatEngineClientResourceCleanup.OnReleasingResources(CheatEngine.Client.ICheatEngineClient! client) -> void
 CheatEngine.Client.Processes.IProcessClient
 CheatEngine.Client.Processes.IProcessClient.Attach(CheatEngine.SDK.Engine.Inspection.TargetProcessId processId, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> CheatEngine.Client.Processes.ProcessSnapshot
 CheatEngine.Client.Processes.IProcessClient.AttachExactName(string! processName, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> CheatEngine.Client.Processes.ProcessSnapshot
@@ -420,6 +424,7 @@ CheatEngine.Client.Runtime.CheatEngineRuntimeVersionInfo.ClientAssemblyVersion.g
 CheatEngine.Client.Runtime.CheatEngineRuntimeVersionInfo.Equals(CheatEngine.Client.Runtime.CheatEngineRuntimeVersionInfo other) -> bool
 CheatEngine.Client.Runtime.CheatEngineRuntimeVersionInfo.IsOnQualifiedCheatEngineLine.get -> bool
 CheatEngine.Client.Runtime.CheatEngineRuntimeVersionInfo.IsReviewedSdkPackage.get -> bool
+CheatEngine.Client.Runtime.CheatEngineRuntimeVersionInfo.MatchesQualifiedCheatEngineBaseline.get -> bool
 CheatEngine.Client.Runtime.CheatEngineRuntimeVersionInfo.QualifiedCheatEngineBaseline.get -> CheatEngine.SDK.Engine.Runtime.CheatEngineVersion
 CheatEngine.Client.Runtime.CheatEngineRuntimeVersionInfo.SdkAssemblyVersion.get -> System.Version!
 CheatEngine.Client.Runtime.CheatEngineRuntimeVersionInfo.SdkPackageVersion.get -> string?

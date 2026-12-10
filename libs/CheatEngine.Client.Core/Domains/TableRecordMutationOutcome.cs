@@ -6,7 +6,7 @@ namespace CheatEngine.Client.Core.Domains;
 /// <remarks>
 ///     <para>
 ///         <c>AddressListMutations.Delete</c> and <c>AddressListMutations.SetParent</c> report these two facts
-///         themselves. The Client's own create and select steps, for which CheatEngine.SDK 2.0.0 has no
+///         themselves. The Client's own create and select steps, for which CheatEngine.SDK 2.0.2 has no
 ///         <c>AddressListMutations</c> command, report theirs in the same vocabulary, so <see cref="TableMapping" />
 ///         classifies every record mutation once.
 ///     </para>

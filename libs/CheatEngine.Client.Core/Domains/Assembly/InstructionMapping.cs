@@ -20,7 +20,7 @@ internal enum InstructionCallPhase
 }
 
 /// <summary>
-///     Maps every CheatEngine.SDK 2.0.0 <see cref="InstructionOperationStatus" /> to the Client result vocabulary, without
+///     Maps every CheatEngine.SDK 2.0.2 <see cref="InstructionOperationStatus" /> to the Client result vocabulary, without
 ///     reading Cheat Engine's text.
 /// </summary>
 /// <remarks>

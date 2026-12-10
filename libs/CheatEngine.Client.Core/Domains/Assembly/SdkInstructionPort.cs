@@ -8,7 +8,7 @@ using CheatEngine.SDK.Lua.Runtime;
 namespace CheatEngine.Client.Core.Domains.Assembly;
 
 /// <summary>
-///     Production instruction port: CheatEngine.SDK 2.0.0 <c>InstructionProfiles</c>, <c>InstructionAssembler</c>,
+///     Production instruction port: CheatEngine.SDK 2.0.2 <c>InstructionProfiles</c>, <c>InstructionAssembler</c>,
 ///     <c>InstructionDisassembler</c> and <c>InstructionNavigator</c>, plus the counted <c>TargetMemory.TryReadBytes</c>,
 ///     behind the Client's Lua admission.
 /// </summary>
