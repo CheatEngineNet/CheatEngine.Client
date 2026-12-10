@@ -145,7 +145,7 @@ The generated project intentionally retains these direct dependencies:
 <ItemGroup>
   <PackageReference Include="CheatEngine.Client" Version="X.Y.Z" />
   <PackageReference Include="CheatEngine.SDK" Version="2.0.0" />
-  <PackageReference Include="Microsoft.Extensions.Configuration.Json" Version="10.0.12" />
+  <PackageReference Include="Microsoft.Extensions.Configuration.Json" Version="10.0.16" />
 </ItemGroup>
 ```
 
