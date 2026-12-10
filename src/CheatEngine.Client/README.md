@@ -20,7 +20,7 @@ The Client runs in process inside an enabled Cheat Engine plugin. It is not a st
 | Language | C# 14, `<LangVersion>14.0</LangVersion>` (`CECLIENT006`) |
 | .NET SDK | 10.0.401 or later: the Lua generator packed in Hosting is compiled against Roslyn 5.9.0 |
 | Platform | Windows x64; `PlatformTarget` is `x64` or `AnyCPU` (`CECLIENT007`) |
-| Cheat Engine | 7.7.0.10621 x64 (`cheatengine-x86_64.exe`), loading the plugin through its managed .NET host |
+| Cheat Engine | 7.7 or later, Windows x64, loading the plugin through its managed .NET 10 host |
 | `CheatEngine.SDK` | A direct `PackageReference` in `[2.0.0, 3.0.0)` (`CECLIENT001`, `CECLIENT017`, `NU1605`) |
 | Other Client packages | None: `CheatEngine.Client` brings them, each at exactly its own version |
 
@@ -176,9 +176,9 @@ forms, structures, Mono and IL2CPP, and advanced ABI hooks are outside the scope
 
 ## Supported host profile
 
-This Client release consumes CheatEngine.SDK 2.0.0 and names one Cheat Engine host profile, the qualifiable profile
-that CheatEngine.SDK 2.0.0 names: this tuple is what a plugin deploys against. A profile is what a qualification result
-can name; it is not itself a qualification result.
+This Client release consumes CheatEngine.SDK 2.0.0. The table records the minimum reference profile for qualification.
+Features depend on the running host's capabilities, and each qualification receipt covers the exact tested host and
+the scenarios the receipt records.
 
 | Item | Value |
 |---|---|

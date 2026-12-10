@@ -69,9 +69,8 @@ internal readonly record struct HostQualificationContext(
 ///         The gate is <see cref="ClientCapabilityEvidenceState.Satisfied" /> only when every condition holds: evidence
 ///         is embedded; the loaded CheatEngine.SDK.Engine is exactly the reviewed package
 ///         (<see cref="ConsumedSdkIdentity.ExactReviewedIdentity" />) and the evidence names that same identity; the
-///         evidence records Cheat Engine 7.7.0.10621 and the host profile this Client supports
-///         (<see cref="ConsumedSdkIdentity.SupportedHostProfileId" />); the observed host is Cheat Engine 7.7.0.10621,
-///         64-bit, on Windows; the target is a local process whose architecture the run qualified for the capability;
+///         evidence records an x64 managed host profile for Cheat Engine 7.7 or later; the observed Windows x64 host
+///         matches the recorded version; the target is a local process whose architecture the run qualified;
 ///         this Client's version equals the version the evidence recorded; and every scenario the capability requires
 ///         (<see cref="ClientCapabilityCatalog" />) passed in the run, none of them waived. Otherwise the gate is
 ///         <see cref="ClientCapabilityEvidenceState.Unknown" />, with the first condition that does not hold as its
@@ -83,8 +82,7 @@ internal readonly record struct HostQualificationContext(
 /// </remarks>
 internal static class HostQualificationGate
 {
-	/// <summary>The only Cheat Engine file version a qualification covers.</summary>
-	internal static readonly CheatEngineVersion QualifiedCheatEngineVersion = CheatEngineVersion.Ce77010621;
+	private static readonly CheatEngineVersion MinimumHostVersion = new(7, 7, 0, 0);
 
 	/// <summary>Evaluates the qualification gate of one catalog row.</summary>
 	/// <param name="entry">The capability's catalog row.</param>
@@ -121,26 +119,26 @@ internal static class HostQualificationGate
 						   $"loaded CheatEngine.SDK.Engine ({loadedSdk}).");
 		}
 
-		if (evidence.CheatEngineVersion != QualifiedCheatEngineVersion)
+		CheatEngineVersion qualifiedVersion = evidence.CheatEngineVersion;
+		if (qualifiedVersion < MinimumHostVersion)
 		{
-			return Unknown($"Run {evidence.RunId} recorded Cheat Engine {evidence.CheatEngineVersion}; a qualification " +
-						   $"covers Cheat Engine {QualifiedCheatEngineVersion} only.");
+			return Unknown($"Run {evidence.RunId} recorded Cheat Engine {qualifiedVersion}; qualification requires Cheat Engine 7.7 or later.");
 		}
 
-		if (!string.Equals(evidence.HostProfile, ConsumedSdkIdentity.SupportedHostProfileId, StringComparison.Ordinal))
+		string expectedProfile = $"ce-{qualifiedVersion}-x64-managed-hostfxr";
+		if (!string.Equals(evidence.HostProfile, expectedProfile, StringComparison.Ordinal))
 		{
-			return Unknown($"Run {evidence.RunId} recorded the host profile {evidence.HostProfile}; this Client " +
-						   $"supports {ConsumedSdkIdentity.SupportedHostProfileId} only.");
+			return Unknown($"Run {evidence.RunId} recorded the host profile {evidence.HostProfile}; expected {expectedProfile} for that version.");
 		}
 
-		if (context.CheatEngineVersion != QualifiedCheatEngineVersion ||
+		if (context.CheatEngineVersion != qualifiedVersion ||
 			context.CheatEngineBitness != PointerSize.Bit64 ||
 			context.OperatingSystem != CheatEngineOperatingSystem.Windows)
 		{
 			string bitness = context.CheatEngineBitness.IsKnown
 				? $"{context.CheatEngineBitness.Bytes * 8}-bit"
 				: "an unknown width";
-			return Unknown($"The host is not Cheat Engine {QualifiedCheatEngineVersion} 64-bit on Windows (observed " +
+			return Unknown($"The host is not Cheat Engine {qualifiedVersion} 64-bit on Windows (observed " +
 						   $"{context.CheatEngineVersion?.ToString() ?? "an unknown version"}, {bitness}, " +
 						   $"{context.OperatingSystem}).");
 		}
@@ -193,7 +191,7 @@ internal static class HostQualificationGate
 
 		return new ClientCapabilityEvidenceGate(ClientCapabilityEvidenceState.Satisfied,
 			$"Run {evidence.RunId} qualified {capability} for Client {evidence.ClientVersion} on Cheat Engine " +
-			$"{QualifiedCheatEngineVersion} x64 ({evidence.HostProfile}) with CheatEngine.SDK {evidence.SdkInformationalVersion}.");
+			$"{qualifiedVersion} x64 ({evidence.HostProfile}) with CheatEngine.SDK {evidence.SdkInformationalVersion}.");
 	}
 
 	/// <summary>A version without its build metadata (<c>1.0.0+abc</c> is <c>1.0.0</c>), or <see langword="null" />.</summary>

@@ -42,6 +42,28 @@ public sealed class HostQualificationGateTests
 	}
 
 	[Fact]
+	public void ANewerHostQualifiesOnlyWithEvidenceForItsOwnVersion()
+	{
+		CheatEngineVersion version = new(7, 7, 3, 10978);
+		HostQualificationContext newerHost = Exact with
+		{
+			CheatEngineVersion = version
+		};
+		HostQualificationRecord newerEvidence = Evidence() with
+		{
+			CheatEngineVersion = version,
+			HostProfile = "ce-7.7.3.10978-x64-managed-hostfxr"
+		};
+
+		ClientCapabilityEvidenceGate qualified = HostQualificationGate.Evaluate(TypedMemory, newerEvidence, newerHost, NoEvidence);
+		ClientCapabilityEvidenceGate oldReceipt = HostQualificationGate.Evaluate(TypedMemory, Evidence(), newerHost, NoEvidence);
+
+		Assert.Equal(ClientCapabilityEvidenceState.Satisfied, qualified.State);
+		Assert.Contains(newerEvidence.HostProfile, qualified.Reason, StringComparison.Ordinal);
+		Assert.Equal(ClientCapabilityEvidenceState.Unknown, oldReceipt.State);
+	}
+
+	[Fact]
 	public void WithoutEvidenceTheGateIsUnknownWithTheGivenReason()
 	{
 		ClientCapabilityEvidenceGate gate = HostQualificationGate.Evaluate(TypedMemory, null, Exact, NoEvidence);
@@ -134,9 +156,9 @@ public sealed class HostQualificationGateTests
 	[InlineData("sdk", "used CheatEngine.SDK 2.0.1+325c47b573f8bd39a247f1d0101f110fa36c1696, not the loaded " +
 					   "CheatEngine.SDK.Engine (" + SdkIdentity + ")")]
 	[InlineData("sdk-commit", "used CheatEngine.SDK 2.0.0+0000000000000000000000000000000000000000")]
-	[InlineData("cheat-engine", "recorded Cheat Engine 7.6.0.0; a qualification covers Cheat Engine 7.7.0.10621 only")]
-	[InlineData("host-profile", "recorded the host profile ce-7.7.0.10621-x86-managed-hostfxr; this Client supports " +
-								"ce-7.7.0.10621-x64-managed-hostfxr only")]
+	[InlineData("cheat-engine", "recorded Cheat Engine 7.6.0.0; qualification requires Cheat Engine 7.7 or later")]
+	[InlineData("host-profile", "recorded the host profile ce-7.7.0.10621-x86-managed-hostfxr; expected " +
+								"ce-7.7.0.10621-x64-managed-hostfxr for that version")]
 	public void EvidenceOfAnotherTupleIsUnknownWithItsReason(string mismatch, string reason)
 	{
 		HostQualificationRecord evidence = mismatch switch

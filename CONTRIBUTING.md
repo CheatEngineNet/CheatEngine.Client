@@ -33,6 +33,15 @@ deleted, never skipped. The live qualification tests start a sandboxed Cheat Eng
 excludes them by trait; run without that filter, they fail with the instructions of their opt-in (see
 [Live qualification](#live-qualification)).
 
+### Updating the SDK dependency
+
+For source builds, review the candidate from SDK `main` and advance the gitlink at `externals/CheatEngine.SDK`.
+Inspect the upstream changes and record the exact commit in the Client pull request. Run the locked restore and
+the source build and tests above. Regenerate the source-mode locks in `eng/locks/source/` if the graph changed.
+When Client starts or stops using an SDK API, review the inventory diff reported by `SdkConsumerContractTests`
+and update `ConsumedSdkSurface.cs` and the compile-only `SdkApiUsage.cs` map as needed.
+Keep the separate NuGet pin unchanged until the needed SDK APIs are available in a published package.
+
 NuGet and package-consumption tests belong to production release validation. The release workflow enables
 `production-packages` and requires the exact packages it packs to pass consumption checks. Before preparing a release,
 update the separate SDK NuGet pin to a published version containing every API used by Client, then validate this graph:
@@ -303,10 +312,10 @@ policy and host gates come from, and the live scenarios its qualification gate r
 snapshot from that catalog, and `CapabilityDocumentationTests` keeps the capability tables of the READMEs in step with
 it. The qualification gate comes from the internal `HostQualificationGate`: it is `Satisfied` only when the host
 evidence this build embeds (`HostQualificationEvidence`, empty until a live run is recorded, and excluded from the
-qualified source digest) names exactly the loaded CheatEngine.SDK package, which must be the reviewed one, Cheat Engine
-7.7.0.10621 and the supported host profile, when the observed host is Cheat Engine 7.7.0.10621 64-bit on Windows with a
-local target of an architecture the run covered, when the evidence names this Client version, and when every scenario
-of the capability passed without a waiver; otherwise it is `Unknown` and names the first condition that does not hold.
+qualified source digest) names exactly the loaded, reviewed CheatEngine.SDK package and records the observed Windows
+x64 managed host on Cheat Engine 7.7 or later, when the local target has an architecture the run covered, when the
+evidence names this Client version, and when every scenario of the capability passed without a waiver. Otherwise it
+is `Unknown` and names the first condition that does not hold.
 
 The package gate compares the CheatEngine.SDK identity embedded in the Core assembly at build time (version, source
 commit and NuGet content hash, as `AssemblyMetadata`, taken from the locked and restored package, and the supported
@@ -454,8 +463,8 @@ This runner qualifies production packages and templates only. It requires an exp
 the development checkout. Source fixture builds and portable tests do not produce live qualification receipts.
 
 The live qualification tests (`tests/CheatEngine.Client.Tests/LiveQualification`, `Category=LiveQualification`) build
-plugins from the packed Client packages, load them into a sandboxed copy of Cheat Engine 7.7.0.10621 x64 and drive
-disposable gtutorial targets. They run only on a maintainer workstation that opts in, with the operator present, never
+plugins from the packed Client packages, load them into a sandboxed copy of a reviewed Cheat Engine x64 profile and
+drive disposable gtutorial targets. They run only on a maintainer workstation that opts in, with the operator present, never
 in CI (they fail when `CI=true`). The procedure, from the prerequisites and the opt-in to the protection of the user's
 Cheat Engine state and the commands, is in
 [`tests/CheatEngine.Client.Tests/README.md`](tests/CheatEngine.Client.Tests/README.md#live-qualification);

@@ -75,12 +75,16 @@ otherwise.
 
 ## Prepare a release
 
-Development and PR CI use the pinned SDK submodule. Production packaging deliberately uses the separate SDK NuGet
-dependency: update its reviewed pin and package identity to a published version containing every SDK API Client uses
-before releasing. The source rollback hook added after the current package pin requires that dependency update.
-Set `CheatEngineSdkSourceMode=false` for all local release restore/build/pack/test commands below. The release workflow
-sets it through `production-packages: true` and requires package-consumer checks before publication; source CI alone
-does not qualify a package release.
+Development and PR CI use the pinned SDK submodule. Client's published packages depend on a released SDK NuGet package.
+When Client starts using an SDK API from source, record the upstream commit that provides it. Before releasing Client,
+verify that the published SDK package includes the API, then update the package pin, reviewed identity and package-mode
+locks together using `eng/CheatEngineSdk.props`. SDK 2.0.0 and 2.0.1 lack `BeginFailedEnableRollback`, which Client uses
+to clean up a failed enable. A Client release that uses this API requires a later published SDK.
+
+Set `CheatEngineSdkSourceMode=false` for all local release restore, build, pack and test commands below. Run the locked
+restore and Release build in this mode before creating a Client tag. The release workflow sets the same mode through
+`production-packages: true` and requires package-consumer checks before publication. Source CI verifies the submodule
+graph. The package checks and live qualification establish release readiness separately.
 
 1. Move the entries of `## [Unreleased]` in [CHANGELOG.md](CHANGELOG.md) to a `## [X.Y.Z] - YYYY-MM-DD` section. Its
    body becomes the GitHub release notes; a stable tag fails without it, a prerelease tag falls back to `[Unreleased]`.
