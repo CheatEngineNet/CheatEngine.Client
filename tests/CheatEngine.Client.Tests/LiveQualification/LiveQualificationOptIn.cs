@@ -65,7 +65,7 @@ internal static class LiveQualificationOptIn
 		get;
 	} = string.Join(Environment.NewLine,
 	[
-		"Live qualification copies Cheat Engine 7.7.0.10621 x64 into a sandbox and drives it against a disposable gtutorial",
+		"Live qualification copies a pinned Cheat Engine x64 profile into a sandbox and drives it against a disposable gtutorial",
 		"target. It runs only on a maintainer workstation, never in CI, and only when explicitly authorized:",
 		"  1. Close Cheat Engine, every gtutorial and DebugView.",
 		"  2. From the repository root, in PowerShell:",

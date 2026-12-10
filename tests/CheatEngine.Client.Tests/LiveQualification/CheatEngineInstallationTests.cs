@@ -61,6 +61,20 @@ public sealed partial class CheatEngineInstallationTests : IDisposable
 	}
 
 	[Fact]
+	public void HostHashSelectsMinimumOrLatestQualificationProfile()
+	{
+		Assert.Same(CheatEngineProfile.CheatEngine77,
+			CheatEngineProfile.ForHostSha256(QualificationAuthorization.ExactCheatEngineSha256));
+		CheatEngineProfile latest = Assert.IsType<CheatEngineProfile>(
+			CheatEngineProfile.ForHostSha256(QualificationAuthorization.LatestCheatEngineSha256));
+		Assert.Equal("ce-7.7.3.10978-x64-managed-hostfxr", latest.Profile);
+		Assert.Equal("7.7.3.10978", latest.HostFileVersion);
+		Assert.Equal("Amd64", latest.HostMachine);
+		Assert.Same(CheatEngineProfile.CheatEngine77.TargetSha256, latest.TargetSha256);
+		Assert.Null(CheatEngineProfile.ForHostSha256(_profile.HostSha256));
+	}
+
+	[Fact]
 	public void AMatchingInstallationVerifies()
 	{
 		Assert.Empty(CheatEngineInstallation.Verify(_source, _profile, new FakeInspector("Amd64", "7.7.0.10621")));

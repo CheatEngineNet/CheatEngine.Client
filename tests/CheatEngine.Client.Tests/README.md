@@ -137,7 +137,7 @@ activation-independent and run in the Debug and Release test legs.
 ## Live qualification
 
 `LiveQualification/` is the sandboxed Cheat Engine runner: C# test code, no script and no extra package. A live fact
-builds plugins from the packed Client packages, loads them into a private copy of Cheat Engine 7.7.0.10621 x64 and
+builds plugins from the packed Client packages, loads them into a private copy of the selected Cheat Engine x64 profile and
 drives them against a disposable gtutorial target. Live facts carry `Category=LiveQualification` and a `Session=S0`..`S6`
 trait and share the serial collection `Live qualification`. Both CI legs and every local gate exclude them by trait. They
 are never skipped: without the opt-in they fail at once with the instructions below, and they also fail when `CI=true`.
@@ -146,8 +146,8 @@ One session runs in this order:
 
 1. `HostProcessGuard` refuses to start while a `cheatengine-*`, `Cheat Engine` or `gtutorial*` process runs, or while
    another debug output listener (DebugView) owns `DBWIN_BUFFER`.
-2. `CheatEngineInstallation` verifies the source installation without writing to it: the SHA-256 of
-   `cheatengine-x86_64.exe` (`9727076D…`, the hash the harness gate pins), its file version 7.7.0.10621, its AMD64
+2. `CheatEngineInstallation` verifies the source installation without writing to it: the matching SHA-256 and file version of
+   `cheatengine-x86_64.exe` (minimum 7.7.0.10621, `9727076D…`, or newest 7.7.3.10978, `396AFC3B…`), its AMD64
    machine (read with `PEReader`) and the hashes of `gtutorial-x86_64.exe` (`2DABEFFD…`) and `gtutorial-i386.exe`
    (`9131B1CA…`). It fingerprints the host executable and the `autorun` folder before the run and again after it.
 3. `SandboxLayout` creates `<run root>/<yyyyMMddTHHmmssZ>-<4 hex>/`. `CheatEngineRegistryGuard` then protects the user

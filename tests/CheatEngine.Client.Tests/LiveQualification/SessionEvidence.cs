@@ -35,6 +35,9 @@ internal readonly record struct CheckResult(ReceiptStatus Status, string Observa
 /// <summary>The facts the runner establishes itself, next to the driver transcript, by name.</summary>
 internal static class SessionFacts
 {
+	/// <summary>The exact version of the host profile selected by the runner.</summary>
+	internal const string ExpectedHostFileVersion = "expected-host-file-version";
+
 	/// <summary>Whether every target's module list is the same after the session as at its start (<c>true</c>/<c>false</c>).</summary>
 	internal const string ModulesUnchanged = "modules-unchanged";
 

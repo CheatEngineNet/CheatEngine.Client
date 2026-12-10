@@ -70,6 +70,21 @@ public sealed class QualificationAuthorizationTests
 	}
 
 	[Fact]
+	public void LatestHostRequiresItsOwnVersionAndManifestHash()
+	{
+		FakeQualificationEnvironment environment = new();
+		const string latestHash = QualificationAuthorization.LatestCheatEngineSha256;
+		const string latestVersion = QualificationAuthorization.LatestCheatEngineFileVersion;
+		environment.SetImage(FakeQualificationEnvironment.HostProcessId, new ProcessImage(latestHash, "Amd64", latestVersion));
+		Assert.Equal(AuthorizationDenial.HostMismatch, QualificationAuthorization.Evaluate(environment).Denial);
+		environment.WriteManifest(hostSha256: latestHash);
+		Assert.True(QualificationAuthorization.Evaluate(environment).IsAllowed);
+		environment.SetImage(FakeQualificationEnvironment.HostProcessId,
+			new ProcessImage(latestHash, "Amd64", QualificationAuthorization.ExactCheatEngineFileVersion));
+		Assert.Equal(AuthorizationDenial.HostMismatch, QualificationAuthorization.Evaluate(environment).Denial);
+	}
+
+	[Fact]
 	public void AuthorizationIsDeniedForAnotherProcessId()
 	{
 		FakeQualificationEnvironment hostAsTarget = new();

@@ -4,6 +4,8 @@ using System.Reflection.PortableExecutable;
 using System.Runtime.Versioning;
 using System.Security.Cryptography;
 
+using LivePlugin.Qualification.Harness;
+
 namespace CheatEngine.Client.Tests.LiveQualification;
 
 /// <summary>The exact Cheat Engine installation a live run qualifies against.</summary>
@@ -28,20 +30,38 @@ internal sealed record CheatEngineProfile(
 	/// <summary>The x86 gtutorial target.</summary>
 	internal const string Target32 = "gtutorial-i386.exe";
 
-	/// <summary>
-	///     Cheat Engine 7.7.0.10621 x64 with its two gtutorial targets, the profile the harness gate also pins
-	///     (<c>QualificationAuthorization.ExactCheatEngineSha256</c>).
-	/// </summary>
+	/// <summary>The minimum qualification profile, including the two pinned tutorial targets.</summary>
 	internal static CheatEngineProfile CheatEngine77
 	{
 		get;
 	} = new("ce-7.7.0.10621-x64-managed-hostfxr", "cheatengine-x86_64.exe",
-		"9727076DA50924E4A097B49A02155E4B34759269C3017FF31375364B8826EB4D", "7.7.0.10621", "Amd64",
+		QualificationAuthorization.ExactCheatEngineSha256, QualificationAuthorization.ExactCheatEngineFileVersion, "Amd64",
 		new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
 		{
 			[Target64] = "2DABEFFD5DD45A3DA79697D6B8A3B7942A9EFF0EA78519A313ECB29AD5A865E3",
 			[Target32] = "9131B1CA916D6AC1FB67224A67CF0F578105D43AEEEBB03137E94D73CBE11BCA"
 		});
+
+	/// <summary>The newest qualification profile. It ships the same two tutorial binaries as the minimum profile.</summary>
+	internal static CheatEngineProfile Latest
+	{
+		get;
+	} = CheatEngine77 with
+	{
+		Profile = "ce-7.7.3.10978-x64-managed-hostfxr",
+		HostSha256 = QualificationAuthorization.LatestCheatEngineSha256,
+		HostFileVersion = QualificationAuthorization.LatestCheatEngineFileVersion
+	};
+
+	internal static CheatEngineProfile? ForHostSha256(string hash)
+	{
+		return hash switch
+		{
+			QualificationAuthorization.ExactCheatEngineSha256 => CheatEngine77,
+			QualificationAuthorization.LatestCheatEngineSha256 => Latest,
+			_ => null
+		};
+	}
 }
 
 /// <summary>The PE facts the verification needs about an executable.</summary>
@@ -89,6 +109,15 @@ internal static class CheatEngineInstallation
 {
 	/// <summary>The folder whose Lua files Cheat Engine runs at startup.</summary>
 	internal const string AutorunFolder = "autorun";
+
+	/// <summary>Selects the profile by the installed executable's hash. Verification still checks its PE facts and targets.</summary>
+	internal static CheatEngineProfile SelectProfile(string directory)
+	{
+		string host = Path.Combine(directory, CheatEngineProfile.CheatEngine77.HostExecutable);
+		string hash = Sha256(host);
+		return CheatEngineProfile.ForHostSha256(hash) ??
+			throw new InvalidOperationException($"The Cheat Engine executable has unrecognized SHA-256 {hash}.");
+	}
 
 	/// <summary>Every way <paramref name="directory" /> differs from <paramref name="profile" />; empty when it matches.</summary>
 	internal static IReadOnlyList<string> Verify(string directory, CheatEngineProfile profile, IExecutableInspector inspector)
