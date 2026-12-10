@@ -172,6 +172,10 @@ internal static class SdkApiUsage
 		_ = TargetMemory.TryWriteUInt8(address, 0, out _);
 	}
 
+	// The consumer contract checks each SDK operator overload in the compiled IL.
+	internal static (bool Equal, bool Unequal, bool Older) HostVersionOperators(CheatEngineVersion left,
+		CheatEngineVersion right) => (left == right, left != right, left < right);
+
 	internal static void RuntimeSurface(CheatEngineVersion version, PointerSize pointerSize, RuntimeCapabilityId id,
 		RuntimeCapabilities capabilities, RuntimeInfo info, CheatEngineHostObservation host,
 		TargetArchitectureObservation target)
@@ -179,9 +183,7 @@ internal static class SdkApiUsage
 		_ = version.Major;
 		_ = version.Minor;
 		_ = CheatEngineVersion.Ce77010621;
-		_ = version == CheatEngineVersion.Ce77010621;
-		_ = version != CheatEngineVersion.Ce77010621;
-		_ = version < new CheatEngineVersion(7, 7, 0, 0);
+		_ = new CheatEngineVersion(7, 7, 0, 0);
 		_ = PointerSize.Bit32;
 		_ = PointerSize.Bit64;
 		_ = PointerSize.Unknown;
