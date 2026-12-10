@@ -8,7 +8,7 @@ SDK owns CE integration; Client owns developer-facing workflows. Independent rel
 
 ## After 1.0.0
 
-1.0.0 is the first release; it consumes CheatEngine.SDK 2.0.0. Nothing below has a date or breaks 1.x: a new public API arrives in a 1.x minor release, under the versioning rules of the [README](README.md#versioning-and-compatibility), and a new CheatEngine.SDK major means a Client 2.0.
+Version 1.0.0 was the first Client release. Nothing below has a date or breaks 1.x: a new public API arrives in a 1.x minor release, under the versioning rules of the [README](README.md#versioning-and-compatibility), and a new CheatEngine.SDK major means a Client 2.0.
 
 ### Domains awaiting CheatEngine.SDK primitives
 
@@ -35,7 +35,7 @@ Each experimental id leaves experimental once every scenario its capability requ
 
 ### Lua operations
 
-Generated Lua operations take scalar inputs and return one result in 1.0 (`CECLUA1103`). The 1.1 implementation adds the Client-owned `LuaOptional<T>` contract over CheatEngine.SDK 2.0.0's optional values: omitted arguments and absent results stay distinct from explicit `nil` and present values. Optional inputs form a trailing group; optional results use the SDK's `bool` binding with one trailing `out LuaOptional<T>` parameter. Ordinary scalar returns remain supported. SDK Lua values remain inside the generated adapter.
+Generated Lua operations take scalar inputs and return one result in 1.0 (`CECLUA1103`). The 1.1 implementation adds the Client-owned `LuaOptional<T>` contract over optional values supplied by CheatEngine.SDK: omitted arguments and absent results stay distinct from explicit `nil` and present values. Optional inputs form a trailing group; optional results use the SDK's `bool` binding with one trailing `out LuaOptional<T>` parameter. Ordinary scalar returns remain supported. SDK Lua values remain inside the generated adapter.
 
 ### Benchmarks
 

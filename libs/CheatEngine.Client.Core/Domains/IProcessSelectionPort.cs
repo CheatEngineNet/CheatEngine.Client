@@ -6,7 +6,7 @@ namespace CheatEngine.Client.Core.Domains;
 /// <summary>Internal port for the one Cheat Engine call of the Processes domain that changes the selected target.</summary>
 /// <remarks>
 ///     <para>
-///         <see cref="SelectAndObserve" /> is CheatEngine.SDK 2.0.0 <c>RuntimeProcessOperations.SelectAndObserve</c>:
+///         <see cref="SelectAndObserve" /> is CheatEngine.SDK 2.0.2 <c>RuntimeProcessOperations.SelectAndObserve</c>:
 ///         <c>openProcess</c>, then the selected PID and bitness in the same Lua admission. A normal return of
 ///         <c>openProcess</c> is not success by itself: success requires the next selected-PID read to equal the
 ///         requested process. Selecting a process also resets Cheat Engine's configured pointer size.

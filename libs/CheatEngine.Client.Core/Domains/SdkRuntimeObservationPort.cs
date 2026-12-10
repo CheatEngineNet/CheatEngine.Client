@@ -5,7 +5,7 @@ using CheatEngine.SDK.Lua.Calls;
 
 namespace CheatEngine.Client.Core.Domains;
 
-/// <summary>Production runtime observation port: each member calls one read-only CheatEngine.SDK 2.0.0 operation.</summary>
+/// <summary>Production runtime observation port: each member calls one read-only CheatEngine.SDK 2.0.2 operation.</summary>
 /// <remarks>
 ///     <para>
 ///         The members copy the SDK's typed results unchanged; the Client neither re-reads a global nor derives a fact the

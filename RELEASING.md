@@ -12,9 +12,8 @@ The seven Client packages are released together, with one version, from one tag:
 | `CheatEngine.Client.Hosting`                        | The plugin host, the Lua generator and the consumer targets |
 | `CheatEngine.Client.Templates`                      | The `dotnet new ceplugin` template                          |
 
-1.0.0 is the first release: no Client version was tagged or published before it. It consumes `CheatEngine.SDK` 2.0.0
-and declares `[2.0.0, 3.0.0)`. The release workflow and this procedure come from the September 2026 audit remediation,
-whose pull request (#59) is also the 1.0.0 release pull request.
+Version 1.0.0 was the first Client release. Its pull request (#59) introduced the release workflow and procedure as
+part of the September 2026 audit remediation.
 
 ## One-time setup
 
@@ -78,8 +77,8 @@ otherwise.
 Development and PR CI use the pinned SDK submodule. Client's published packages depend on a released SDK NuGet package.
 When Client starts using an SDK API from source, record the upstream commit that provides it. Before releasing Client,
 verify that the published SDK package includes the API, then update the package pin, reviewed identity and package-mode
-locks together using `eng/CheatEngineSdk.props`. SDK 2.0.0 and 2.0.1 lack `BeginFailedEnableRollback`, which Client uses
-to clean up a failed enable. A Client release that uses this API requires a later published SDK.
+locks together using `eng/CheatEngineSdk.props`. Client uses `BeginFailedEnableRollback` for failed enable cleanup.
+The API first shipped in the pinned SDK release.
 
 Set `CheatEngineSdkSourceMode=false` for all local release restore, build, pack and test commands below. Run the locked
 restore and Release build in this mode before creating a Client tag. The release workflow sets the same mode through
@@ -134,10 +133,10 @@ graph. The package checks and live qualification establish release readiness sep
 ## Qualification gate
 
 A Client release is a claim about a tuple: the Client version, the exact `CheatEngine.SDK` package it consumes, that
-package's native bridge, the Cheat Engine host profile and the load profile. For 1.0.0 the tuple is the seven 1.0.0
-packages, `CheatEngine.SDK` 2.0.0 with the content hash and bridge SHA-256 that the install guides state, and Cheat
-Engine 7.7.0.10621 x64 (`cheatengine-x86_64.exe`) loading a managed plugin through hostfxr
-(`ce-7.7.0.10621-x64-managed-hostfxr`).
+package's native bridge, the Cheat Engine host profile and the load profile. The release tuple includes all seven
+Client packages and `CheatEngine.SDK` 2.0.2 with the content hash and bridge SHA-256 in the install guides. The
+minimum qualification profile is Cheat Engine 7.7.0.10621 x64 (`cheatengine-x86_64.exe`) loading a managed plugin
+through hostfxr (`ce-7.7.0.10621-x64-managed-hostfxr`).
 
 The gate goes through the live qualification runner of
 [`tests/CheatEngine.Client.Tests`](tests/CheatEngine.Client.Tests/README.md#live-qualification). It builds the plugins
@@ -194,6 +193,13 @@ contracts independently; they do not establish the host portion of Q40.
 This waiver permits package publication only. It does not provide a scenario result, populate
 `HostQualificationEvidence.Recorded`, satisfy a capability's qualification gate, close F05, or lift CECLIENT5001–5004.
 Runtime qualification remains `Unknown`. A later release needs its own live evidence or a newly dated release waiver.
+
+### 1.1.1 release-only host-check waiver — 2026-12-10
+
+The maintainer approved release-only waivers for Q09, Q10, Q40, Q43, Q44, Q45 and Q46. A Client plugin
+built from local candidate packages passed a read-only smoke on Cheat Engine 7.7.3.10978. The complete
+Client sessions and the minimum 7.7.0.10621 host remain unqualified for the published package tuple.
+The waiver leaves capability qualification and experimental diagnostic statuses unchanged.
 
 ## Publish
 

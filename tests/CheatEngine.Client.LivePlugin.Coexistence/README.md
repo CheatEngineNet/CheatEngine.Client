@@ -34,7 +34,7 @@ and retained-owner behavior remain `Specified_Not_Executed` until their exact co
 ## Package and host boundary
 
 The fixture references the changed Client Hosting/source-generator graph so a source build exercises the new Client
-contract. It references the released `CheatEngine.SDK` 2.0.0 package directly, which supplies the SDK entry-point
+contract. It references the released `CheatEngine.SDK` 2.0.2 package directly, which supplies the SDK entry-point
 generator and bridge assets. The default `CoexistenceSdkPackageVersion` follows the repository pin in
 `eng/CheatEngineSdk.props`. It can be overridden per fixture project only when an operator has an exact candidate SDK
 package source and tuple to qualify. A version other than the pin never rewrites this fixture's committed
@@ -47,7 +47,7 @@ The source fixture is not a replacement for a clean Client package consumer. The
 `CHEATENGINE_CLIENT_PACKAGE_SOURCE`. The coexistence fixture skips direct-package profile validation because its
 Client graph is a project reference; that distinction must remain explicit in any live qualification receipt.
 
-The resolved `CheatEngine.SDK` 2.0.0 package contains the SDK PR #56 source merge, but neither the package nor that
+The resolved `CheatEngine.SDK` 2.0.2 package contains the SDK PR #56 source merge, but neither the package nor that
 merge is a live-host qualification. Before a real run, identify the exact qualified Client/SDK package tuple,
 record package and DLL SHA-256 hashes, and keep the complete dependency closure for each plugin in its own directory.
 Never copy DLLs from one output into another, reuse a bundle directory, or infer the selected SDK version from a
@@ -62,7 +62,7 @@ observation, not a portable hosting claim.
 
 The live qualification runner of `CheatEngine.Client.Tests` prepares the bundles: its session S5 (two load orders,
 S5a and S5b) compiles each fixture's sources again in an isolated consumer against the exact packed Client packages and
-CheatEngine.SDK 2.0.0 from nuget.org (`PluginBundleBuilder`), deploys each complete closure to its own folder, adds a
+CheatEngine.SDK 2.0.2 from nuget.org (`PluginBundleBuilder`), deploys each complete closure to its own folder, adds a
 plain CheatEngine.SDK 1.x neighbour generated at run time, and drives the steps below that need no plugin toggle; it
 records the toggle steps as operator steps until its spike proves that the driver can perform them (see
 [Live qualification](../CheatEngine.Client.Tests/README.md#live-qualification)). Do not infer that a receipt exists

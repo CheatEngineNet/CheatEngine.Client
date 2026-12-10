@@ -10,7 +10,7 @@ namespace CheatEngine.Client.Lua;
 /// <remarks>
 ///     <para>
 ///         A module generated from <see cref="CheatEngineLuaModuleAttribute" /> releases its globals through its
-///         CheatEngine.SDK 2.0.0 registration lease and copies what the SDK observed: the kind of the release, in the Client
+///         CheatEngine.SDK 2.0.2 registration lease and copies what the SDK observed: the kind of the release, in the Client
 ///         lease vocabulary, and its counts and failed global names. The SDK writes a global only while it still holds the
 ///         value the registration installed (primitive identity, no <c>__eq</c> metamethod), so a global that a third party
 ///         replaced, or that is already <c>nil</c>, is counted in <see cref="ReplacementCount" /> and left untouched.

@@ -5,7 +5,7 @@ using CheatEngine.SDK.Engine.Scanning.Values;
 
 namespace CheatEngine.Client.Core.Domains.ValueScanning;
 
-/// <summary>Maps every value-scan outcome that CheatEngine.SDK 2.0.0 reports to the Client vocabulary.</summary>
+/// <summary>Maps every value-scan outcome that CheatEngine.SDK 2.0.2 reports to the Client vocabulary.</summary>
 /// <remarks>
 ///     <para>
 ///         Each mapping is total over its SDK enum, and a value this Client version does not know fails closed
@@ -249,7 +249,7 @@ internal static class ValueScanMapping
 	///     <see cref="CheatEngineFailureKind.InvalidState" />; always <see cref="CheatEngineHostEffect.NotStarted" />.
 	/// </returns>
 	/// <remarks>
-	///     CheatEngine.SDK 2.0.0 reports a session released after a change of the Lua runtime as <c>NotInvoked</c>
+	///     CheatEngine.SDK 2.0.2 reports a session released after a change of the Lua runtime as <c>NotInvoked</c>
 	///     (<see cref="LeaseReleaseKind.CleanupUnavailable" />), so such a session reports
 	///     <see cref="CheatEngineFailureKind.InvalidState" />; the <see cref="LeaseReleaseKind.RefusedRuntimeChanged" /> arm
 	///     keeps the mapping total over the lease vocabulary.

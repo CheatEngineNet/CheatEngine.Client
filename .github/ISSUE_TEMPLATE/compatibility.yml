@@ -32,7 +32,7 @@ body:
     attributes:
       label: CheatEngine.SDK version
       description: The `resolved` version of CheatEngine.SDK in your plugin's packages.lock.json.
-      placeholder: 2.0.0
+      placeholder: 2.0.2
     validations:
       required: true
   - type: input
