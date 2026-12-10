@@ -82,7 +82,8 @@ The API first shipped in the pinned SDK release.
 
 Set `CheatEngineSdkSourceMode=false` for all local release restore, build, pack and test commands below. Run the locked
 restore and Release build in this mode before creating a Client tag. The release workflow sets the same mode through
-`production-packages: true` and requires package-consumer checks before publication. Source CI verifies the submodule
+`production-packages: true` and requires package-consumer checks before publication. Rehearse from a fresh checkout
+without initializing the SDK submodule so the symbol package maps only Client sources. Source CI verifies the submodule
 graph. The package checks and live qualification establish release readiness separately.
 
 1. Move the entries of `## [Unreleased]` in [CHANGELOG.md](CHANGELOG.md) to a `## [X.Y.Z] - YYYY-MM-DD` section. Its
@@ -194,7 +195,7 @@ This waiver permits package publication only. It does not provide a scenario res
 `HostQualificationEvidence.Recorded`, satisfy a capability's qualification gate, close F05, or lift CECLIENT5001–5004.
 Runtime qualification remains `Unknown`. A later release needs its own live evidence or a newly dated release waiver.
 
-### 1.1.1 release-only host-check waiver — 2026-12-10
+### 1.2.0 release-only host-check waiver — 2026-12-10
 
 The maintainer approved release-only waivers for Q09, Q10, Q40, Q43, Q44, Q45 and Q46. A Client plugin
 built from local candidate packages passed a read-only smoke on Cheat Engine 7.7.3.10978. The complete

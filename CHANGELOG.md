@@ -31,13 +31,15 @@ ship.
 
 ### Deployment
 
-## [1.1.1] - 2026-12-10
+## [1.2.0] - 2026-12-10
 
 ### Added
 
 - **Exact Cheat Engine baseline diagnostic.** `CheatEngineRuntimeVersionInfo` now exposes
   `MatchesQualifiedCheatEngineBaseline` so consumers can distinguish the exact qualified four-part build from another
   release on the same major/minor line.
+- **Module lifecycle notifications.** Modules can implement `ICheatEngineClientResourceCleanup` to release resources
+  while the Client remains available and `ICheatEngineClientModuleDeactivationNotification` to observe deactivation.
 
 - **Pinned SDK submodule.** Repository builds, tests, plugin fixtures and PR CI build `externals/CheatEngine.SDK`
   through project references, with separate source lock files. Parent workspaces can override `CheatEngineSdkSourceRoot`.
@@ -364,4 +366,4 @@ exact surface.
   them again, and requires the lock-file guard, the NuGet audit policy (high and critical advisories fail every
   build), formatting and the workflow security checks to pass before `CI / Gate` does.
 
-[1.1.1]: https://github.com/CheatEngineNet/CheatEngine.Client/releases/tag/v1.1.1
+[1.2.0]: https://github.com/CheatEngineNet/CheatEngine.Client/releases/tag/v1.2.0

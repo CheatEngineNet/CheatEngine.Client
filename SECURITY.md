@@ -4,10 +4,10 @@
 
 | Version | Supported | Requires CheatEngine.SDK |
 |---|---|---|
-| 1.1.1 and later patches on 1.1.x | Yes | `[2.0.2, 3.0.0)` |
-| Earlier releases | Update to the latest 1.1.x patch | See the corresponding release |
+| 1.2.x | Yes | `[2.0.2, 3.0.0)` |
+| Earlier releases | Update to the latest 1.2.x patch | See the corresponding release |
 
-Security fixes ship as a new version of all seven Client packages on the current 1.1.x line. A new
+Security fixes ship as a new version of all seven Client packages on the current 1.2.x line. A new
 CheatEngine.SDK major requires a new Client major version.
 
 The SDK follows its own [security policy](https://github.com/CheatEngineNet/CheatEngine.SDK/security/policy).
