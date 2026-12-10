@@ -184,6 +184,9 @@ jobs:
           if ($env:PRODUCTION_PACKAGES -ne 'true' -or $env:CONFIGURATION -eq 'Debug') {
             $options += '--filter-not-trait', 'Category=PackageConsumption'
           }
+          if ($env:PRODUCTION_PACKAGES -eq 'true') {
+            $options += '--filter-not-trait', 'Category=SdkSourceCheckout'
+          }
           if ($env:CONFIGURATION -eq 'Debug') {
             $options += '--coverage', '--coverage-output-format', 'xml'
           }

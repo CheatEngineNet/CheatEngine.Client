@@ -68,6 +68,7 @@ public sealed class ConsumedSdkIdentityEmbeddingTests
 
 	[Fact]
 	[Trait("Qualification", "Q48")]
+	[Trait("Category", "SdkSourceCheckout")]
 	public async Task PinnedSourceSdkPassesTheConsumedSdkIdentityGuardAsync()
 	{
 		DotNetProcessResult result = await RunGuardAsync(SourceRootGuard,

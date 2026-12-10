@@ -83,8 +83,9 @@ The API first shipped in the pinned SDK release.
 Set `CheatEngineSdkSourceMode=false` for all local release restore, build, pack and test commands below. Run the locked
 restore and Release build in this mode before creating a Client tag. The release workflow sets the same mode through
 `production-packages: true` and requires package-consumer checks before publication. Rehearse from a fresh checkout
-without initializing the SDK submodule so the symbol package maps only Client sources. Source CI verifies the submodule
-graph. The package checks and live qualification establish release readiness separately.
+without initializing the SDK submodule so the symbol package maps only Client sources. Exclude
+`Category=SdkSourceCheckout` in this checkout because source CI verifies that the SDK submodule is present.
+The package checks and live qualification establish release readiness separately.
 
 1. Move the entries of `## [Unreleased]` in [CHANGELOG.md](CHANGELOG.md) to a `## [X.Y.Z] - YYYY-MM-DD` section. Its
    body becomes the GitHub release notes; a stable tag fails without it, a prerelease tag falls back to `[Unreleased]`.
