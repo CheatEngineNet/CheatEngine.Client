@@ -44,7 +44,7 @@ package at exactly its own version, and `CheatEngine.SDK` directly:
 <ItemGroup>
   <PackageReference Include="CheatEngine.Client" Version="X.Y.Z" />
   <PackageReference Include="CheatEngine.SDK" Version="2.0.0" />
-  <PackageReference Include="Microsoft.Extensions.Configuration.Json" Version="10.0.12" />
+  <PackageReference Include="Microsoft.Extensions.Configuration.Json" Version="10.0.16" />
 </ItemGroup>
 ```
 
