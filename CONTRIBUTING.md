@@ -7,9 +7,9 @@ and tests that describe the behavior you change.
 ## Prerequisites
 
 - Windows x64
-- .NET SDK 10.0.404 exactly, as pinned in [`global.json`](global.json). `rollForward` is `disable`, so any other
+- .NET SDK 10.0.405 exactly, as pinned in [`global.json`](global.json). `rollForward` is `disable`, so any other
   SDK, a newer one included, stops the build with the install command:
-  `winget install Microsoft.DotNet.SDK.10 --version 10.0.404`
+  `winget install Microsoft.DotNet.SDK.10 --version 10.0.405`
 - PowerShell 7.4 or later, to run the CI checks locally (actionlint, zizmor, the lock-file check)
 - Git
 
@@ -103,10 +103,11 @@ when a committed `packages.lock.json` no longer matches its project graph, and d
 version.
 
 For SDK or package updates, run `pwsh -File eng/Update-NuGetLocks.ps1` from the repository root on Windows.
-The **Generate NuGet lockfile patch** workflow also runs on SDK-version pull requests and can be dispatched
-on a branch for other dependency updates. If it produces a `nuget-lockfiles` artifact, download it, review
-the diff, apply `nuget-lockfiles.patch` to the same checkout with `git apply`, and commit the regenerated locks.
-The workflow only prepares an artifact; it has no repository write access and does not replace required checks.
+The **Generate NuGet lockfile patch** workflow runs on changes to dependency manifests or SDK pins.
+It also keeps the standalone plugin template's `Microsoft.Extensions.Configuration.Json` version in sync with the central pin.
+If the run produces a `nuget-lockfiles` artifact, review `nuget-lockfiles.patch`, apply it to the same checkout with
+`git apply`, and commit the changes. The workflow prepares an artifact with read-only permissions. Required CI checks
+still validate the committed dependency graph.
 
 ### The consumed CheatEngine.SDK
 

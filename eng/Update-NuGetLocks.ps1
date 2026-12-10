@@ -12,6 +12,23 @@ function Invoke-LockRestore {
     if ($LASTEXITCODE -ne 0) { throw "Restore of '$Target' failed (exit $LASTEXITCODE)." }
 }
 
+# Dependabot can move the central version without editing the standalone template project.
+$templatePath = Join-Path (Get-Location) 'templates/CheatEngine.Client.Templates/content/CheatEngine.Plugin/CheatEngine.Plugin.csproj'
+[xml] $centralVersions = Get-Content -Raw -LiteralPath 'Directory.Packages.props'
+$configurationVersions = @($centralVersions.SelectNodes('/Project/ItemGroup/PackageVersion[@Include="Microsoft.Extensions.Configuration.Json"]/@Version'))
+if ($configurationVersions.Count -ne 1 -or [string]::IsNullOrWhiteSpace($configurationVersions[0].Value)) {
+    throw 'Expected one central version of Microsoft.Extensions.Configuration.Json.'
+}
+$template = [IO.File]::ReadAllText($templatePath)
+$configurationReference = '(<PackageReference\s+Include="Microsoft\.Extensions\.Configuration\.Json"\s+Version=")[^"]+(?=")'
+if ([regex]::Matches($template, $configurationReference).Count -ne 1) {
+    throw 'Expected one versioned Microsoft.Extensions.Configuration.Json reference in the plugin template.'
+}
+$updatedTemplate = [regex]::Replace($template, $configurationReference, '${1}' + $configurationVersions[0].Value)
+if ($updatedTemplate -cne $template) {
+    [IO.File]::WriteAllText($templatePath, $updatedTemplate)
+}
+
 $projects = @(git ls-files -- '*.csproj')
 if ($LASTEXITCODE -ne 0) { throw 'Could not enumerate tracked projects.' }
 # The raw project shipped inside the dotnet-new template is not yet a buildable project.
