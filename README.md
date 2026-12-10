@@ -391,7 +391,8 @@ dependency of `CheatEngine.Client.Extensions.DependencyInjection`.
   `ToException` create them) and the CheatEngine.SDK value types a public signature may use; 1.x only adds to it.
 - **Not contractual:** the text of `CheatEngineFailure.Message`, of `CheatEngineFailure.Operation` and of exception
   messages. Classify a failure by `CheatEngineFailure.Kind` and `HostEffect`, never by text.
-- **CheatEngine.SDK:** Client 1.x depends on CheatEngine.SDK `[2.0.2, 3.0.0)`. Its descriptive value types (`Address`,
+- **CheatEngine.SDK:** Client 1.2.x depends on CheatEngine.SDK `[2.0.2, 3.0.0)`. Earlier Client releases use the
+  SDK range declared in their published packages. The SDK's descriptive value types (`Address`,
   `PointerSize`, `ModuleInfo` and the others the charter lists) are part of the Client's public signatures, so a new
   CheatEngine.SDK major version means a new Client major version, never a Client minor release.
 - Removing or changing a stable public member, or changing the meaning of a value, happens only in a new major version.

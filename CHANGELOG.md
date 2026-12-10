@@ -65,9 +65,8 @@ ship.
 ### Qualification waivers
 
 The maintainer approved release-only waivers on 2026-12-10 for Q09, Q10, Q40, Q43, Q44, Q45 and Q46.
-A package-built Client plugin passed a read-only smoke test on Cheat Engine 7.7.3.10978 with the local SDK
-2.0.2 rehearsal package. The full Client sessions and the minimum 7.7.0.10621 host remain unqualified for
-the published tuple. Capability qualification and experimental diagnostic statuses remain unchanged.
+The full Client sessions and the minimum 7.7.0.10621 host remain unqualified for the published tuple.
+Capability qualification and experimental diagnostic statuses remain unchanged.
 
 ## [1.1.0] - 2026-10-16
 

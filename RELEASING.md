@@ -198,8 +198,7 @@ Runtime qualification remains `Unknown`. A later release needs its own live evid
 
 ### 1.2.0 release-only host-check waiver — 2026-12-10
 
-The maintainer approved release-only waivers for Q09, Q10, Q40, Q43, Q44, Q45 and Q46. A Client plugin
-built from local candidate packages passed a read-only smoke on Cheat Engine 7.7.3.10978. The complete
+The maintainer approved release-only waivers for Q09, Q10, Q40, Q43, Q44, Q45 and Q46. The full
 Client sessions and the minimum 7.7.0.10621 host remain unqualified for the published package tuple.
 The waiver leaves capability qualification and experimental diagnostic statuses unchanged.
 
