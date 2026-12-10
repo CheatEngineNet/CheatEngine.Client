@@ -103,7 +103,7 @@ internal static partial class LiveSandboxSession
 
 		IReadOnlyList<string> blockers = HostProcessGuard.FindBlockers();
 		Assert.True(blockers.Count == 0, $"A live session needs a quiet workstation: {string.Join("; ", blockers)}.");
-		CheatEngineProfile profile = CheatEngineProfile.CheatEngine77;
+		CheatEngineProfile profile = CheatEngineInstallation.SelectProfile(inputs.CheatEngineDirectory);
 		IReadOnlyList<string> problems = CheatEngineInstallation.Verify(inputs.CheatEngineDirectory, profile, PortableExecutableInspector.Instance);
 		Assert.True(problems.Count == 0, $"The Cheat Engine installation is not the qualified profile: {string.Join(" ", problems)}");
 		InstallationFingerprint before = CheatEngineInstallation.Fingerprint(inputs.CheatEngineDirectory, profile);
@@ -115,7 +115,8 @@ internal static partial class LiveSandboxSession
 		string lifecyclePath = Path.Combine(sessionDirectory, "lifecycle.txt");
 		Dictionary<string, string> facts = new(StringComparer.Ordinal)
 		{
-			[SessionFacts.ClientPackageVersion] = feed.ClientVersion
+			[SessionFacts.ClientPackageVersion] = feed.ClientVersion,
+			[SessionFacts.ExpectedHostFileVersion] = profile.HostFileVersion
 		};
 		if (feed.UsesPinnedSdk)
 		{

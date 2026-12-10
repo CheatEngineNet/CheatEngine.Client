@@ -130,6 +130,8 @@ internal static class QualificationAuthorization
 	internal const string ExactCheatEngineSha256 = "9727076DA50924E4A097B49A02155E4B34759269C3017FF31375364B8826EB4D";
 
 	internal const string ExactCheatEngineFileVersion = "7.7.0.10621";
+	internal const string LatestCheatEngineSha256 = "396AFC3B9FC399B8CA317584EB4252E926CD337F8D49CFF0D19E0EF19FEAE9AA";
+	internal const string LatestCheatEngineFileVersion = "7.7.3.10978";
 
 	/// <summary>The longest remaining validity a manifest may declare; the SDK runner writes 30 minutes.</summary>
 	internal static readonly TimeSpan MaximumLifetime = TimeSpan.FromMinutes(30);
@@ -205,10 +207,16 @@ internal static class QualificationAuthorization
 			return AuthorizationDenial.HostUnavailable;
 		}
 
-		bool exactHost = string.Equals(host.Sha256, ExactCheatEngineSha256, StringComparison.Ordinal) &&
-						 string.Equals(host.Machine, "Amd64", StringComparison.Ordinal) &&
-						 string.Equals(host.FileVersion, ExactCheatEngineFileVersion, StringComparison.Ordinal);
-		return exactHost && string.Equals(manifest.HostSha256, ExactCheatEngineSha256, StringComparison.Ordinal)
+		string? expectedVersion = host.Sha256 switch
+		{
+			ExactCheatEngineSha256 => ExactCheatEngineFileVersion,
+			LatestCheatEngineSha256 => LatestCheatEngineFileVersion,
+			_ => null
+		};
+		return expectedVersion is not null &&
+			string.Equals(host.Machine, "Amd64", StringComparison.Ordinal) &&
+			string.Equals(host.FileVersion, expectedVersion, StringComparison.Ordinal) &&
+			string.Equals(manifest.HostSha256, host.Sha256, StringComparison.Ordinal)
 			? AuthorizationDenial.None
 			: AuthorizationDenial.HostMismatch;
 	}

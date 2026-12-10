@@ -96,9 +96,12 @@ A plugin project that consumes the packages needs:
 | Language | C# 14 (`<LangVersion>14.0</LangVersion>`) |
 | .NET SDK | 10.0.402 or later: the Lua generator packed in Hosting is compiled against Roslyn 5.9.0; an older compiler does not run it and reports only warning CS9057 |
 | Platform | Windows x64; `PlatformTarget` is `x64` or `AnyCPU` |
-| Cheat Engine host | 7.7.0.10621 x64 (`cheatengine-x86_64.exe`), loading the plugin through its managed .NET host |
+| Cheat Engine host | 7.7 x64 (`cheatengine-x86_64.exe`), loading the plugin through its managed .NET host |
 | Plugin form | Framework-dependent managed plugin output folder, never a Native AOT DLL |
 | `CheatEngine.SDK` | A direct `PackageReference` in `[2.0.0, 3.0.0)`: a 3.x SDK fails the build with `CECLIENT017`, a version below 2.0.0 fails the restore with `NU1605` |
+
+The live harness pins 7.7.0.10621 as the minimum profile and 7.7.3.10978 as the newest profile.
+See [live qualification](tests/CheatEngine.Client.Tests/README.md#live-qualification) for the exact host and target checks.
 
 Building this repository needs:
 

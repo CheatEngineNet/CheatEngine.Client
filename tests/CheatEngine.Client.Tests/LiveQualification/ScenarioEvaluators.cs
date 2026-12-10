@@ -354,9 +354,10 @@ internal static class ScenarioEvaluators
 				"configuredPointerSize.bytes", "configuredPointerSize.differsFromBitness"));
 
 		// Q32: target facts and instruction profiles.
-		Add("Q32", "S1", "x64-facts", "Cheat Engine 7.7.0.10621 x64 on Windows, a local x64 target of bitness 8",
+		Add("Q32", "S1", "x64-facts", "the selected Cheat Engine x64 profile on Windows, a local x64 target of bitness 8",
 			static evidence => evidence.Observe("runtime",
-				static observed => observed.Text("host.cheatEngineVersion") == "7.7.0.10621" &&
+				observed => evidence.Fact(SessionFacts.ExpectedHostFileVersion) is { } expected &&
+								   observed.Text("host.cheatEngineVersion") == expected &&
 								   observed.Number("host.cheatEngineBitnessBytes") == 8 &&
 								   observed.Text("host.operatingSystem") == "Windows" &&
 								   observed.Text("process.backend") == "LocalProcess" &&
