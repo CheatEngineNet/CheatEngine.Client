@@ -27,8 +27,8 @@ Abstractions  ←  Fluent
 
 Reference [`CheatEngine.Client`](https://www.nuget.org/packages/CheatEngine.Client), never Core on its own: the
 [CheatEngine.Client README](https://github.com/CheatEngineNet/CheatEngine.Client/blob/main/src/CheatEngine.Client/README.md)
-gives the plugin project, the requirements (`net10.0`, C# 14, a .NET SDK 10.0.401 or later, Cheat Engine 7.7.0.10621
-x64, a direct `CheatEngine.SDK` reference in `[2.0.0, 3.0.0)`) and a minimal plugin. Hosting composes Core into the
+gives the plugin project, the requirements (`net10.0`, C# 14, a .NET SDK 10.0.401 or later, Cheat Engine 7.7 or later
+on Windows x64, a direct `CheatEngine.SDK` reference in `[2.0.0, 3.0.0)`) and a minimal plugin. Hosting composes Core into the
 activation-scoped `ICheatEngineClient`; a plugin obtains that facade from Hosting and never constructs a Core service.
 
 Core has no public API. `CheatEngine.Client.Extensions.DependencyInjection` and `CheatEngine.Client.Hosting` use its

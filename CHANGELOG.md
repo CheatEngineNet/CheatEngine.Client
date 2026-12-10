@@ -37,6 +37,8 @@ ship.
 
 ### Changed
 
+- **Host qualification evidence.** Match capability receipts to the recorded Cheat Engine version and x64 managed
+  host profile. Evidence for one version does not qualify another version.
 - **Local process enumeration.** Ignore nonpositive operating-system process IDs, including the Windows idle
   pseudo-process, before filtering and truncation. Unfiltered listings now return attachable process identities
   instead of failing when the local catalog contains PID 0.

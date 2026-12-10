@@ -19,8 +19,8 @@ charter.
 A plugin references [`CheatEngine.Client`](https://www.nuget.org/packages/CheatEngine.Client), which brings this
 package at exactly its own version. The
 [CheatEngine.Client README](https://github.com/CheatEngineNet/CheatEngine.Client/blob/main/src/CheatEngine.Client/README.md)
-gives the plugin project, the requirements (`net10.0`, C# 14, a .NET SDK 10.0.401 or later, Cheat Engine 7.7.0.10621
-x64, a direct `CheatEngine.SDK` reference in `[2.0.0, 3.0.0)`), a minimal plugin and the supported host profile.
+gives the plugin project, the requirements (`net10.0`, C# 14, a .NET SDK 10.0.401 or later, Cheat Engine 7.7 or later
+on Windows x64, a direct `CheatEngine.SDK` reference in `[2.0.0, 3.0.0)`), a minimal plugin and the reference host profile.
 
 Reference `CheatEngine.Client.Abstractions` on its own only for code that depends on the contracts without an
 implementation, such as a library of Client modules or a test double, and at the same version as every other Client
