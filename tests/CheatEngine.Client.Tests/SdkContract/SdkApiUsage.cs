@@ -181,6 +181,7 @@ internal static class SdkApiUsage
 		_ = CheatEngineVersion.Ce77010621;
 		_ = version == CheatEngineVersion.Ce77010621;
 		_ = version != CheatEngineVersion.Ce77010621;
+		_ = version < new CheatEngineVersion(7, 7, 0, 0);
 		_ = PointerSize.Bit32;
 		_ = PointerSize.Bit64;
 		_ = PointerSize.Unknown;

@@ -38,6 +38,8 @@ excludes them by trait; run without that filter, they fail with the instructions
 For source builds, review the candidate from SDK `main` and advance the gitlink at `externals/CheatEngine.SDK`.
 Inspect the upstream changes and record the exact commit in the Client pull request. Run the locked restore and
 the source build and tests above. Regenerate the source-mode locks in `eng/locks/source/` if the graph changed.
+When Client starts or stops using an SDK API, review the inventory diff reported by `SdkConsumerContractTests`
+and update `ConsumedSdkSurface.cs` and the compile-only `SdkApiUsage.cs` map as needed.
 Keep the separate NuGet pin unchanged until the needed SDK APIs are available in a published package.
 
 NuGet and package-consumption tests belong to production release validation. The release workflow enables
