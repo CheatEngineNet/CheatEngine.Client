@@ -176,7 +176,7 @@ forms, structures, Mono and IL2CPP, and advanced ABI hooks are outside the scope
 
 ## Supported host profile
 
-This Client release consumes CheatEngine.SDK 2.0.0. The table records the minimum reference profile for qualification.
+This Client release consumes CheatEngine.SDK 2.0.2. The table records the minimum reference profile for qualification.
 Features depend on the running host's capabilities, and each qualification receipt covers the exact tested host and
 the scenarios the receipt records.
 

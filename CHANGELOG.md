@@ -23,6 +23,14 @@ ship.
 
 ## [Unreleased]
 
+### Added
+
+### Changed
+
+### Security
+
+### Deployment
+
 ## [1.1.1] - 2026-12-10
 
 ### Added

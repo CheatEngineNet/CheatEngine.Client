@@ -3,7 +3,7 @@ using CheatEngine.SDK.Engine.Targets;
 
 namespace CheatEngine.Client.Core.Domains.Allocations;
 
-/// <summary>Production adapter over <c>TargetMemoryAllocator</c> and <c>AllocatedRegion</c> of CheatEngine.SDK 2.0.0.</summary>
+/// <summary>Production adapter over <c>TargetMemoryAllocator</c> and <c>AllocatedRegion</c> from CheatEngine.SDK.</summary>
 /// <remarks>
 ///     <para>
 ///         Allocation goes through <see cref="TargetMemoryAllocator.TryAllocate" />, the SDK path that binds an allocation
