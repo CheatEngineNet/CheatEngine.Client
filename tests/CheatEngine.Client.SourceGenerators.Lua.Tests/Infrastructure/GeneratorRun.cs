@@ -14,6 +14,13 @@ namespace CheatEngine.Client.SourceGenerators.Lua.Tests.Infrastructure;
 
 internal sealed class GeneratorRun
 {
+	private static readonly CSharpParseOptions ParseOptions = new(LanguageVersion.CSharp14);
+	private static readonly CSharpCompilationOptions CompilationOptions = new(OutputKind.DynamicallyLinkedLibrary,
+		allowUnsafe: true);
+	private static readonly ImmutableArray<MetadataReference> MetadataReferences = CreateMetadataReferences();
+	private static readonly CSharpCompilation GeneratorCompilation = CSharpCompilation.Create(
+		"CheatEngineClientLuaGeneratorTests", references: MetadataReferences, options: CompilationOptions);
+
 	private GeneratorRun(GeneratorDriver driver, GeneratorDriverRunResult result, Compilation inputCompilation,
 		Compilation outputCompilation, ImmutableArray<Diagnostic> diagnostics)
 	{
@@ -85,19 +92,15 @@ internal sealed class GeneratorRun
 		ArgumentNullException.ThrowIfNull(files);
 		ArgumentNullException.ThrowIfNull(otherGenerators);
 
-		CSharpParseOptions parseOptions = new(LanguageVersion.CSharp14);
 		SyntaxTree[] syntaxTrees =
 		[
-			.. files.Select(file => CSharpSyntaxTree.ParseText(SourceText.From(file.Source), parseOptions, file.Path))
+			.. files.Select(static file => CSharpSyntaxTree.ParseText(SourceText.From(file.Source), ParseOptions, file.Path))
 		];
-		CSharpCompilation compilation = CSharpCompilation.Create(
-			"CheatEngineClientLuaGeneratorTests",
-			syntaxTrees,
-			[.. GetMetadataReferences(), .. additionalReferences ?? []],
-			new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary, allowUnsafe: true));
+		CSharpCompilation compilation = GeneratorCompilation.AddSyntaxTrees(syntaxTrees)
+			.AddReferences(additionalReferences ?? []);
 		GeneratorDriver driver = CSharpGeneratorDriver.Create(
 			[new CheatEngineLuaGenerator().AsSourceGenerator(), .. otherGenerators],
-			parseOptions: parseOptions,
+			parseOptions: ParseOptions,
 			driverOptions: new GeneratorDriverOptions(IncrementalGeneratorOutputKind.None,
 				true));
 		return Execute(driver, compilation);
@@ -125,15 +128,14 @@ internal sealed class GeneratorRun
 		ArgumentNullException.ThrowIfNull(source);
 		ArgumentNullException.ThrowIfNull(generatedAssembly);
 
-		CSharpParseOptions parseOptions = new(LanguageVersion.CSharp14);
 		return CSharpCompilation.Create(
 			"CheatEngineClientLuaGeneratedConsumerTests",
-			[CSharpSyntaxTree.ParseText(SourceText.From(source), parseOptions)],
-			[.. GetMetadataReferences(), MetadataReference.CreateFromImage(generatedAssembly)],
-			new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary, allowUnsafe: true));
+			[CSharpSyntaxTree.ParseText(SourceText.From(source), ParseOptions)],
+			MetadataReferences.Add(MetadataReference.CreateFromImage(generatedAssembly)),
+			CompilationOptions);
 	}
 
-	private static ImmutableArray<MetadataReference> GetMetadataReferences()
+	private static ImmutableArray<MetadataReference> CreateMetadataReferences()
 	{
 		HashSet<string> paths = new(StringComparer.OrdinalIgnoreCase);
 		string? trustedPlatformAssemblies = AppContext.GetData("TRUSTED_PLATFORM_ASSEMBLIES") as string;
