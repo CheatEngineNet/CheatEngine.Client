@@ -1,5 +1,7 @@
 # CheatEngine.Client.Fluent.Tests
 
+**[Current Client documentation](https://cheatenginenet.github.io/docs/client/)**
+
 ## Context
 
 This project tests the public fluent builders for AOB scanning and typed memory access. The builders are pure managed

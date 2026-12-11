@@ -1,5 +1,7 @@
 # CheatEngine.Client.Fluent
 
+**[Current Client documentation](https://cheatenginenet.github.io/docs/client/reference/cheatengine-client-fluent/)**
+
 ## Context
 
 `CheatEngine.Client.Fluent` supplies the immutable, handle-free syntax for common Client

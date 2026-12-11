@@ -1,5 +1,7 @@
 # CheatEngine.Client.SourceGenerators.Lua
 
+**[Current Client documentation](https://cheatenginenet.github.io/docs/client/reference/diagnostics/)**
+
 This Roslyn component turns explicit `CheatEngine.Client.Lua` declarations into activation-safe,
 handle-free Client adapters. It is an analyzer asset consumed by plugin projects; it is not a runtime
 dependency and never discovers application code through reflection.

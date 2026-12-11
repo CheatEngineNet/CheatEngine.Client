@@ -1,5 +1,7 @@
 # CheatEngine.Client.LivePlugin.Qualification
 
+**[Current Client documentation](https://cheatenginenet.github.io/docs/client/)**
+
 ## Context
 
 The Client qualification harness: a real `CheatEngineClientPlugin`, composed like an application, whose Lua functions

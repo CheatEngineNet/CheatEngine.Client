@@ -1,5 +1,7 @@
 # CheatEngine.Client.Core.Tests
 
+**[Current Client documentation](https://cheatenginenet.github.io/docs/client/)**
+
 ## Context
 
 This is the unit-test suite for Core's internal adapters and activation-bound orchestration. It uses internal ports and

@@ -2,6 +2,8 @@
 
 # CheatEngine.Client
 
+**[Current Client documentation](https://cheatenginenet.github.io/docs/client/)**
+
 **High-level, lifecycle-safe C# APIs for modern Cheat Engine plugins.**
 
 [![CI](https://img.shields.io/github/actions/workflow/status/CheatEngineNet/CheatEngine.Client/main-ci.yml?branch=main&style=flat-square&logo=githubactions&logoColor=white&labelColor=24292f)](https://github.com/CheatEngineNet/CheatEngine.Client/actions/workflows/main-ci.yml)

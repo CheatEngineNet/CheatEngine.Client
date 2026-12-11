@@ -1,5 +1,7 @@
 # CheatEngine.Plugin
 
+**[Current Client documentation](https://cheatenginenet.github.io/docs/client/getting-started/)**
+
 ## Context
 
 This project was created by `dotnet new ceplugin`. It is a C# 14, .NET 10, x64, managed in-process plugin for Cheat

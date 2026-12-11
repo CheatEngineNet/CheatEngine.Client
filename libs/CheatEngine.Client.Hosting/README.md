@@ -1,5 +1,7 @@
 # CheatEngine.Client.Hosting
 
+**[Current Client documentation](https://cheatenginenet.github.io/docs/client/reference/cheatengine-client-hosting/)**
+
 DI-first hosting for an SDK-loaded Cheat Engine plugin, with one validated Client provider per enable epoch.
 
 ## Context

@@ -1,5 +1,7 @@
 # CheatEngine.Client.Abstractions.Tests
 
+**[Current Client documentation](https://cheatenginenet.github.io/docs/client/)**
+
 ## Context
 
 This is the contract test project for the immutable public requests, snapshots, failures, and interfaces used by the

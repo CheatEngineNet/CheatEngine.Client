@@ -1,5 +1,7 @@
 # CheatEngine.Client.Hosting.Tests
 
+**[Current Client documentation](https://cheatenginenet.github.io/docs/client/)**
+
 ## Context
 
 This project tests the plugin host built on `CheatEngineClientPlugin` and `CheatEnginePluginBuilder`.

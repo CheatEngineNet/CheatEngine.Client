@@ -1,5 +1,7 @@
 # CheatEngine.Client
 
+**[Current Client documentation](https://cheatenginenet.github.io/docs/client/packages/)**
+
 High-level, lifecycle-safe C# APIs for in-process Cheat Engine plugins, built on
 [CheatEngine.SDK](https://www.nuget.org/packages/CheatEngine.SDK).
 

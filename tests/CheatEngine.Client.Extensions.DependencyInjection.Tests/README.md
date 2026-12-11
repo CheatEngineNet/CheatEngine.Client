@@ -1,5 +1,7 @@
 # CheatEngine.Client.Extensions.DependencyInjection.Tests
 
+**[Current Client documentation](https://cheatenginenet.github.io/docs/client/)**
+
 ## Context
 
 This project validates the dependency-injection composition layer that turns a service collection into an
