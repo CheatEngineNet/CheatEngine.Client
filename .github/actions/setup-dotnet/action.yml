@@ -13,7 +13,7 @@ inputs:
   cache:
     description: >-
       Cache the NuGet global-packages folder, keyed on every packages.lock.json. Keep 'false' in every workflow a
-      release, Sonar or CodeQL run can reach (a poisoned cache would feed the published packages).
+      release or CodeQL run can reach (a poisoned cache would feed the published packages).
     required: false
     default: 'false'
 

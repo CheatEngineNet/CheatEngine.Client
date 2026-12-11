@@ -158,11 +158,8 @@ Pull requests run `Pull request CI`, pushes to `main` run `Main CI`, and version
 reusable `ci.yml` through a job named `CI`. There is no merge queue. One check is required on a pull request, and no
 other:
 
-- `CI / Gate` requires every other `ci.yml` job to succeed. The only exception is `Sonar`: it must succeed when the
-  analysis is expected (`SONAR_EXPECTED`: a pull request from this repository, a push to `main`, a manual run) and must be
-  skipped otherwise (pull requests from forks or Dependabot, which receive no secrets, and the release run). A Sonar run
-  that was not expected fails the Gate too: it means that the job condition and the Gate's copy of it drifted apart. The
-  Gate's job summary lists every job with its result, the required result and the reason.
+- `CI / Gate` requires Sonda to pass on pull requests, pushes to `main`, and manual CI runs. The release workflow
+  omits Sonda and tests the production packages. The Gate summary lists every required job and its result.
 
 Drafts do not run CI until they are marked ready for review, so `CI / Gate` stays pending. CodeRabbit's automatic
 review still checks the pull request title and the changelog rule of [Pull request conventions](#pull-request-conventions)
@@ -173,7 +170,7 @@ on every push, including on drafts, but it is advisory: it never blocks a merge 
 | `Build and test (Debug)`       | `windows-2025` | Locked restore, build, one `dotnet test --solution` run with coverage (package consumption and live qualification tests excluded by trait) |
 | `Build and test (Release)`     | `windows-2025` | Locked restore, source build, benchmark discovery and portable tests. Production releases additionally pack and validate the exact package set and embedded SBOM. |
 | `Native AOT publication probe` | `windows-2025` | Publishes and runs `tests/CheatEngine.Client.AotProbe`: trim and Native AOT compatibility of the Client graph, not a Cheat Engine load |
-| `Sonar / Analyze`              | `windows-2025` | SonarQube Cloud CI-based analysis with the Debug coverage; waits for the quality gate except on pushes to `main`                  |
+| `Sonda / Analyze` | `ubuntu-24.04` | Enforces the new-code quality gate using Cobertura from the Debug tests. |
 | `Lint`                         | `ubuntu-24.04` | actionlint and the offline zizmor audits over the workflows                                                                       |
 | `Format`                       | `ubuntu-24.04` | `dotnet format whitespace . --folder --verify-no-changes --exclude artifacts externals`                                           |
 | `Dependency review`            | `ubuntu-24.04` | On pull requests, reviews dependency changes against `.github/dependency-review-config.yml`; a notice on other events             |
@@ -182,11 +179,10 @@ on every push, including on drafts, but it is advisory: it never blocks a merge 
 
 A test module that shows no activity for 15 minutes is dumped and fails; on failure, `build-test` uploads the hang and
 crash dumps and the binary logs. No CI job uses a NuGet cache, because the release run reaches every job, and every job
-that runs `dotnet` goes through `.github/actions/setup-dotnet`, which restores with `--locked-mode`. SonarQube Cloud runs
-as CI-based analysis only; Automatic Analysis stays off for the project, otherwise the scanner fails at `begin`.
+that runs `dotnet` goes through `.github/actions/setup-dotnet`, which restores with `--locked-mode`.
 
 `WorkflowContractTests` (in `tests/CheatEngine.Client.Repository.Tests/Workflows`) freezes these rules. It fails on a
-`ci.yml` job missing from the Gate's `needs`, a Sonar condition that differs from the Gate's `SONAR_EXPECTED`, an action
+`ci.yml` job missing from the Gate's `needs`, a Sonda condition that differs from the Gate's `SONDA_EXPECTED`, an action
 not pinned to a full commit SHA with a version comment, a checkout that keeps credentials, a runner label other than
 `windows-2025` or `ubuntu-24.04`, a job without a timeout, a package cache on a workflow the release reaches, a
 `pull_request_target` or `merge_group` trigger, a path filter on the required workflows, or an artifact name outside the
@@ -195,6 +191,19 @@ reserved list.
 These workflows are advisory, never required: CodeQL, OpenSSF Scorecard, the online zizmor audits and the NuGet
 dependency snapshot submission (`Dependency submission`, which runs the GitHub Component Detection action against the
 locked restore).
+
+### Static analysis with Sonda
+
+[Sonda](https://github.com/lvaoliveira/sonda) scans the repository on a Linux runner and imports Cobertura coverage
+from the Debug test run. The job summary shows the new-code gate, and the `sonda-report` artifact contains the full
+JSON report, including analyzer warnings. `sonda.toml` defines the scan scope and thresholds. Pull requests use the
+base commit's policy once it contains the configuration. Tests stay in the scan, while coverage measures product
+source and generators.
+
+For a local survey, install the version pinned in `.github/workflows/sonda.yml` using the
+[Sonda release instructions](https://github.com/lvaoliveira/sonda/blob/v0.4.1/docs/install.md) and run
+`sonda scan . --new-code none --no-gate`. For upgrades, update the version and Linux asset SHA-256 together and
+verify the upstream GitHub build attestation.
 
 ### Run the CI checks locally
 

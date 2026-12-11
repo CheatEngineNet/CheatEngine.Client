@@ -68,7 +68,7 @@ public sealed partial class ReleaseWorkflowTests
 	}
 
 	[Fact]
-	public void ReleaseCallsCiWithThePackageVersionAndNinetyDayRetentionButNoSonar()
+	public void ReleaseCallsCiWithThePackageVersionAndNinetyDayRetentionWithoutSecrets()
 	{
 		YamlMappingNode ci = Mapping(Mapping(Workflow.Value, "jobs"), "ci");
 		YamlMappingNode with = Mapping(ci, "with");
@@ -79,7 +79,7 @@ public sealed partial class ReleaseWorkflowTests
 		Assert.Equal("90", Scalar(with, "package-retention-days"));
 		Assert.Equal("true", Scalar(with, "production-packages"));
 		Assert.Equal(3, with.Children.Count);
-		Assert.False(ci.Children.ContainsKey(new YamlScalarNode("secrets")), "release.yml must not pass secrets to ci.yml (no Sonar on the release path).");
+		Assert.False(ci.Children.ContainsKey(new YamlScalarNode("secrets")), "release.yml must not pass secrets to ci.yml.");
 	}
 
 	[Fact]

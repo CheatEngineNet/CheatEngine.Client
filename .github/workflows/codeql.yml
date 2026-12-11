@@ -3,7 +3,7 @@
 # shipped assembly and the Lua source generator), so source-generator output is analysed; `build-mode: none` would skip
 # generated code. GitHub Actions workflows are analysed without a build. The Client detects no other language.
 # Keep the repository's code-scanning default setup OFF: GitHub rejects advanced uploads while it is enabled.
-# No dependency or TRAP cache (shared-contracts §1.5: no cache on any path reachable by release, sonar or codeql).
+# No dependency or TRAP cache (shared-contracts §1.5: no cache on any path reachable by release or codeql).
 name: CodeQL
 
 on:

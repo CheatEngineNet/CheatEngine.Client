@@ -3,7 +3,7 @@ name: CI
 # Reusable pipeline for pull-request-ci.yml, main-ci.yml and release.yml. Callers use the job id `ci` named `CI`, so
 # the only required check is "CI / Gate".
 #
-#   build-test (Debug, Release) ─► sonar ─┐
+#   build-test (Debug, Release) ─► sonda ─┐
 #   aot ──────────────────────────────────┤
 #   lint ─────────────────────────────────┤
 #   format ───────────────────────────────┼─► gate
@@ -14,7 +14,7 @@ name: CI
 # artifacts instead of rebuilding (names reserved, nothing else is uploaded). Normal CI compiles and tests the pinned
 # SDK submodule; only the production release path packs and consumes NuGet packages:
 #   nuget-packages                        build-test (production Release) → release.yml
-#   coverage                              build-test (Debug)   → sonar
+#   coverage                              build-test (Debug)   → sonda
 #   test-results-<configuration>          build-test           → humans
 #   test-dumps-<configuration>, binlogs-* on failure only      → humans
 #
@@ -23,8 +23,8 @@ name: CI
 on:
   workflow_call:
     inputs:
-      sonar:
-        description: Run the SonarQube Cloud analysis. Fork pull requests and Dependabot always skip it (SONAR_EXPECTED).
+      sonda:
+        description: Run the Sonda quality gate using Debug coverage.
         type: boolean
         default: false
       package-version:
@@ -41,10 +41,6 @@ on:
           pinned SDK submodule instead.
         type: boolean
         default: false
-    secrets:
-      SONAR_TOKEN:
-        description: SonarQube Cloud analysis token. Needed only when sonar is true.
-        required: false
 
 permissions:
   contents: read
@@ -188,7 +184,7 @@ jobs:
             $options += '--filter-not-trait', 'Category=SdkSourceCheckout'
           }
           if ($env:CONFIGURATION -eq 'Debug') {
-            $options += '--coverage', '--coverage-output-format', 'xml'
+            $options += '--coverage', '--coverage-output-format', 'cobertura'
           }
           elseif ($env:PRODUCTION_PACKAGES -eq 'true') {
             # Set only here: the smoke tests fail on a set-but-empty value, and the Debug leg has no packages.
@@ -213,12 +209,20 @@ jobs:
           if-no-files-found: error
           retention-days: ${{ inputs.package-retention-days }}
 
+      - name: Normalize coverage paths
+        if: matrix.configuration == 'Debug'
+        run: |
+          pwsh -NoProfile -File ./eng/Convert-SondaCoverage.ps1 -ResultsDirectory "$env:RESULTS"
+          if ($LASTEXITCODE -ne 0) {
+            throw "Coverage normalization failed with exit code $LASTEXITCODE."
+          }
+
       - name: Upload coverage
         if: matrix.configuration == 'Debug'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: coverage
-          path: ${{ env.RESULTS }}/*.xml
+          path: ${{ env.RESULTS }}/*.cobertura.xml
           if-no-files-found: error
           retention-days: 7
 
@@ -299,20 +303,11 @@ jobs:
           if-no-files-found: ignore
           retention-days: 5
 
-  # Pull requests fail on the quality gate; main only reports it. SONAR_EXPECTED below must stay identical to the gate's.
-  sonar:
-    name: Sonar
+  sonda:
+    name: Sonda
+    if: ${{ inputs.sonda }}
     needs: build-test
-    if: >-
-      inputs.sonar
-      && github.event_name != 'merge_group'
-      && github.actor != 'dependabot[bot]'
-      && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
-    uses: ./.github/workflows/sonar.yml
-    with:
-      wait-quality-gate: ${{ github.event_name != 'push' }}
-    secrets:
-      SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+    uses: ./.github/workflows/sonda.yml
 
   lint:
     name: Lint
@@ -430,7 +425,7 @@ jobs:
     name: Gate
     # always(): a failed or cancelled job must turn the required check red instead of skipping it.
     if: always()
-    needs: [ build-test, aot, sonar, lint, format, dependency-review, lock-files ]
+    needs: [ build-test, aot, sonda, lint, format, dependency-review, lock-files ]
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     permissions: {}
@@ -438,34 +433,24 @@ jobs:
       - name: Check results
         env:
           NEEDS: ${{ toJSON(needs) }}
-          SONAR_EXPECTED: >-
-            ${{ inputs.sonar
-                && github.event_name != 'merge_group'
-                && github.actor != 'dependabot[bot]'
-                && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) }}
-          EVENT: ${{ github.event_name }}
+          SONDA_EXPECTED: ${{ inputs.sonda }}
         run: |
-          # Every job must succeed. Only sonar has a required result that depends on the event: success when
-          # SONAR_EXPECTED is true, skipped otherwise (fork, Dependabot, release call). A sonar run that was not
-          # expected means its condition drifted from SONAR_EXPECTED, which fails too.
+          # The release caller can omit Sonda. A skipped analysis must fail any other CI run.
           $ErrorActionPreference = 'Stop'
           $needs = $env:NEEDS | ConvertFrom-Json -AsHashtable
-          $sonarExpected = $env:SONAR_EXPECTED -eq 'true'
+          $sondaExpected = $env:SONDA_EXPECTED -eq 'true'
           $failed = [Collections.Generic.List[string]]::new()
           $rows = foreach ($job in @($needs.Keys | Sort-Object)) {
             $result = $needs[$job].result
             $required = 'success'
             $reason = 'every job must succeed'
-            if ($job -eq 'sonar') {
-              if ($sonarExpected) {
-                $reason = 'SONAR_EXPECTED=true'
-                if ($result -eq 'skipped' -and $needs['build-test'].result -ne 'success') {
-                  $reason = 'SONAR_EXPECTED=true; skipped because build-test did not succeed'
-                }
+            if ($job -eq 'sonda') {
+              if ($sondaExpected) {
+                $reason = 'Sonda must run and pass'
               }
               else {
                 $required = 'skipped'
-                $reason = "SONAR_EXPECTED=false ($env:EVENT run: fork, Dependabot or release call)"
+                $reason = 'the release caller omits Sonda'
               }
             }
             if ($result -ne $required) {
