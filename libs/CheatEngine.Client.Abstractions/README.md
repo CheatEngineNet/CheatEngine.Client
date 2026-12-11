@@ -1,5 +1,7 @@
 # CheatEngine.Client.Abstractions
 
+**[Current Client documentation](https://cheatenginenet.github.io/docs/client/reference/cheatengine-client-abstractions/)**
+
 ## Context
 
 `CheatEngine.Client.Abstractions` is the stable, handle-free vocabulary of the in-process

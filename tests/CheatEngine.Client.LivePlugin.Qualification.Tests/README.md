@@ -1,5 +1,7 @@
 # CheatEngine.Client.LivePlugin.Qualification.Tests
 
+**[Current Client documentation](https://cheatenginenet.github.io/docs/client/)**
+
 ## Context
 
 Tests of the Client qualification harness

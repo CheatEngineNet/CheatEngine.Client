@@ -1,5 +1,7 @@
 # CheatEngine.Client.Repository.Tests
 
+**[Current Client documentation](https://cheatenginenet.github.io/docs/client/)**
+
 ## Context
 
 Repository policy tests for CheatEngine.Client: the solution inventory, the SDK pin, the lock files and the workflow

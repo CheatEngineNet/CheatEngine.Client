@@ -1,5 +1,7 @@
 # CheatEngine.Client.Tests
 
+**[Current Client documentation](https://cheatenginenet.github.io/docs/client/)**
+
 ## Context
 
 This is the consumer-facing smoke suite for the `CheatEngine.Client` meta-package project. It validates the public

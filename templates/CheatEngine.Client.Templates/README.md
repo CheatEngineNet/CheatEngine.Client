@@ -1,5 +1,7 @@
 # CheatEngine.Client.Templates
 
+**[Current Client documentation](https://cheatenginenet.github.io/docs/client/getting-started/)**
+
 ## Context
 
 `CheatEngine.Client.Templates` is the content-only NuGet package that provides the `dotnet new ceplugin` template. It

@@ -1,5 +1,7 @@
 # CheatEngine.Client.AotProbe
 
+**[Current Client documentation](https://cheatenginenet.github.io/docs/client/)**
+
 ## Context
 
 This executable publishes the complete public Client graph as a `win-x64` Native AOT application. It is a build-time

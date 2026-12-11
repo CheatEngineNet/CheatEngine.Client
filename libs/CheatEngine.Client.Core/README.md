@@ -1,5 +1,7 @@
 # CheatEngine.Client.Core
 
+**[Current Client documentation](https://cheatenginenet.github.io/docs/client/packages/)**
+
 The SDK-facing implementation of [CheatEngine.Client](https://www.nuget.org/packages/CheatEngine.Client). It is not a
 standalone package: plugins never reference it directly.
 

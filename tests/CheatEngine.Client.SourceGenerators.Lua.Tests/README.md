@@ -1,5 +1,7 @@
 # CheatEngine.Client.SourceGenerators.Lua.Tests
 
+**[Current Client documentation](https://cheatenginenet.github.io/docs/client/)**
+
 This project runs `CheatEngineLuaGenerator` directly through `CSharpGeneratorDriver`, without an attached Cheat Engine
 process. It validates the Client-owned source boundary: generated code keeps raw Lua values inside its implementation and
 emits the contracts that Core reserves before mutation.

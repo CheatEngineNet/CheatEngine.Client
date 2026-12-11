@@ -1,5 +1,7 @@
 # CheatEngine.Client.LivePlugin.Coexistence
 
+**[Current Client documentation](https://cheatenginenet.github.io/docs/client/)**
+
 This is an opt-in manual fixture for the Client-facing part of multi-plugin observation. It builds three managed plugin
 assemblies with the public `CheatEngineClientPlugin` composition path, generated Lua modules, and separate complete
 output directories:

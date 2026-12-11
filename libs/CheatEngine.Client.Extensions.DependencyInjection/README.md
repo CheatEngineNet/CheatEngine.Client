@@ -1,5 +1,7 @@
 # CheatEngine.Client.Extensions.DependencyInjection
 
+**[Current Client documentation](https://cheatenginenet.github.io/docs/client/reference/cheatengine-client-extensions-dependencyinjection/)**
+
 Explicit, AOT-aware dependency-injection composition for the high-level Cheat Engine client.
 
 ## Context
