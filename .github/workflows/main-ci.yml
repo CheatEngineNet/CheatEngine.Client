@@ -20,6 +20,4 @@ jobs:
     name: CI
     uses: ./.github/workflows/ci.yml
     with:
-      sonar: true # ci.yml reports the quality gate on push and waits for it on manual runs
-    secrets:
-      SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+      sonda: true

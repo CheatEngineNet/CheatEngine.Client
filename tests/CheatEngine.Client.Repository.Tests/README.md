@@ -61,7 +61,7 @@ read committed files: the project never builds, packs, restores or starts a proc
   `## Release X.Y.Z` section in `AnalyzerReleases.Shipped.md`, which must be a dated `CHANGELOG.md` release), and the
   files that still suppress RS0026/RS0027 may only shrink.
 - `Release/ReleaseWorkflowTests` proves that `release.yml` keeps the contract job order, calls `ci.yml` with the
-  package version and a 90-day retention but no Sonar, confines the `nuget` environment and secrets to `publish`, never
+  package version and a 90-day retention but no Sonda, confines the `nuget` environment and secrets to `publish`, never
   caches packages, and pushes the seven packages in dependency order (audit A21-06).
   `DraftAndPublishRunOnlyForTagPushesOfThisRepository` proves that `attest`, `draft-release` and `publish` share one
   condition (a push, a tag, this repository, a verified version), that `verify` receives the event name, so a
@@ -87,7 +87,7 @@ read committed files: the project never builds, packs, restores or starts a proc
   newline (`LockFilesEndExactlyAsNuGetWritesThem`).
 - `Workflows/WorkflowContractTests` freeze the CI contract shared with CheatEngine.SDK, over every workflow that
   exists: callers reach `ci.yml` through job `ci` named `CI`, so the only required check is `CI / Gate`; the Gate runs
-  `always()` without permissions and needs every other job; the Sonar condition equals the Gate's `SONAR_EXPECTED`;
+  `always()` without permissions and needs every other job; the Sonda condition equals the Gate's `SONDA_EXPECTED`;
   no `pull_request_target`, `merge_group` or path filter; pinned runner labels and a timeout on every job; read-only
   top-level permissions; every action pinned to a full SHA with its version, one pin per action; no credential left
   by checkout; no NuGet cache on a release-reachable path; locked restores through the composite setup action; the
@@ -96,9 +96,6 @@ read committed files: the project never builds, packs, restores or starts a proc
   `dotnet test` step excludes `Category=LiveQualification` by trait (in `ci.yml`, in the option array both legs share),
   with no positive filter and no workflow that sets the live qualification opt-in. `Workflows/WorkflowFile` loads the
   YAML with YamlDotNet.
-- `Workflows/SonarWorkflowTests` freezes the analysis scope of `sonar.yml`: every excluded path exists, and shipping
-  code leaves the coverage metric file by file (`ShippingCodeIsExcludedFromCoverageFileByFile`), never by a folder
-  pattern.
 - `Toolchain/TestProfileTests` prove that every `*.Tests` project references the Microsoft.Testing.Platform extension
   of every option the CI test command passes (a missing one fails the module with exit code 5).
 - `Capabilities/CapabilityDocumentationTests` keeps every capability table (the Markdown table between

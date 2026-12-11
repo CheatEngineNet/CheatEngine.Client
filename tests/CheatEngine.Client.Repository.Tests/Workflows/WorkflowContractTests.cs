@@ -9,7 +9,7 @@ namespace CheatEngine.Client.Repository.Tests.Workflows;
 
 /// <summary>
 /// Freezes the CI contract shared with CheatEngine.SDK: the required check "CI / Gate" and how it is produced, the job
-/// ids and names, the Sonar expectation, runner labels, timeouts, permissions, action pins, artifact names, the absence
+/// ids and names, the Sonda expectation, runner labels, timeouts, permissions, action pins, artifact names, the absence
 /// of NuGet caches on release-reachable paths, locked restores, and the build-test order that tests the packages CI
 /// publishes. The rules iterate the workflows that exist, so workflows added later are held to them too. They assert
 /// structure, not long literal text, so the YAML can be reformatted safely.
@@ -17,7 +17,7 @@ namespace CheatEngine.Client.Repository.Tests.Workflows;
 public sealed partial class WorkflowContractTests
 {
 	private const string CiWorkflow = ".github/workflows/ci.yml";
-	private const string SonarWorkflow = ".github/workflows/sonar.yml";
+	private const string SondaWorkflow = ".github/workflows/sonda.yml";
 	private const string MainCiWorkflow = ".github/workflows/main-ci.yml";
 	private const string PullRequestCiWorkflow = ".github/workflows/pull-request-ci.yml";
 	private const string PolicyWorkflow = ".github/workflows/pr-policy.yml";
@@ -28,13 +28,13 @@ public sealed partial class WorkflowContractTests
 
 	private static readonly string[] PinnedRunners = ["windows-2025", "ubuntu-24.04"];
 
-	/// <summary>The four workflows of the CI pipeline itself; other workflows (for example Scorecard) may omit defaults.</summary>
-	private static readonly string[] PipelineWorkflows = [CiWorkflow, SonarWorkflow, MainCiWorkflow, PullRequestCiWorkflow];
+	/// <summary>The PowerShell workflows of the CI pipeline; other workflows (for example Scorecard) may omit defaults.</summary>
+	private static readonly string[] PipelineWorkflows = [CiWorkflow, MainCiWorkflow, PullRequestCiWorkflow];
 
-	/// <summary>Workflows every job of which a release run, Sonar or CodeQL can reach: none may use a NuGet package cache.</summary>
+	/// <summary>Workflows every job of which a release run, Sonda or CodeQL can reach: none may use a NuGet package cache.</summary>
 	private static readonly string[] ReleaseReachableWorkflows =
 	[
-		CiWorkflow, SonarWorkflow, ".github/workflows/codeql.yml", ReleaseWorkflow
+		CiWorkflow, SondaWorkflow, ".github/workflows/codeql.yml", ReleaseWorkflow
 	];
 
 	/// <summary>The frozen job ids and names of ci.yml (a check is named "CI / &lt;name&gt;").</summary>
@@ -42,7 +42,7 @@ public sealed partial class WorkflowContractTests
 	{
 		["build-test"] = "Build and test (${{ matrix.configuration }})",
 		["aot"] = "Native AOT publication probe",
-		["sonar"] = "Sonar",
+		["sonda"] = "Sonda",
 		["lint"] = "Lint",
 		["format"] = "Format",
 		["dependency-review"] = "Dependency review",
@@ -65,6 +65,7 @@ public sealed partial class WorkflowContractTests
 		"nuget-packages",
 		"nuget-lockfiles",
 		"coverage",
+		"sonda-report",
 		"test-results-Debug",
 		"test-results-Release",
 		"test-dumps-Debug",
@@ -77,7 +78,7 @@ public sealed partial class WorkflowContractTests
 	};
 
 	/// <summary>Names the old pipeline used; reusing one would silently feed an obsolete consumer.</summary>
-	private static readonly string[] RetiredArtifacts = ["test-results", "sonar-coverage", "native-aot-probe"];
+	private static readonly string[] RetiredArtifacts = ["test-results", "native-aot-probe"];
 
 	/// <summary>The canonical pin of each action used by either repository (owner/repository, commit SHA, release tag).</summary>
 	private static readonly Dictionary<string, (string Sha, string Version)> CanonicalPins = new(StringComparer.Ordinal)
@@ -168,7 +169,7 @@ public sealed partial class WorkflowContractTests
 		Assert.Null(Yaml.Get(workflow.Job("ci").Node, "concurrency"));
 		string[] expectedTriggers = ["push", "workflow_dispatch"];
 		Assert.Equal(expectedTriggers, Triggers(workflow).Order(StringComparer.Ordinal).ToArray());
-		Assert.Equal("true", Yaml.Scalar(Yaml.Mapping(workflow.Job("ci").Node, "with"), "sonar"));
+		Assert.Equal("true", Yaml.Scalar(Yaml.Mapping(workflow.Job("ci").Node, "with"), "sonda"));
 	}
 
 	[Fact]
@@ -186,7 +187,7 @@ public sealed partial class WorkflowContractTests
 
 		WorkflowJob ci = workflow.Job("ci");
 		Assert.Equal("!github.event.pull_request.draft", Yaml.NormalizeExpression(ci.Condition));
-		Assert.Equal("true", Yaml.Scalar(Yaml.Mapping(ci.Node, "with"), "sonar"));
+		Assert.Equal("true", Yaml.Scalar(Yaml.Mapping(ci.Node, "with"), "sonda"));
 	}
 
 	// ---- ci.yml jobs and the Gate -------------------------------------------------------------------------------------
@@ -251,75 +252,61 @@ public sealed partial class WorkflowContractTests
 	}
 
 	[Fact]
-	public void OnlySonarAndGateHaveJobLevelConditions()
+	public void OnlySondaAndGateHaveJobLevelConditions()
 	{
 		foreach (WorkflowJob job in WorkflowFile.Load(CiWorkflow).Jobs)
 		{
-			if (job.Id is "sonar" or "gate")
+			if (job.Id is "sonda" or "gate")
 			{
 				Assert.False(string.IsNullOrWhiteSpace(job.Condition), $"ci.yml job '{job.Id}' must keep its condition.");
 				continue;
 			}
 
 			Assert.True(job.Condition is null,
-				$"ci.yml job '{job.Id}' has a job-level condition; the Gate accepts no skip except sonar, so decide per event at step level.");
+				$"ci.yml job '{job.Id}' has a job-level condition; the Gate accepts no skip except sonda, so decide per event at step level.");
 		}
 	}
 
 	[Fact]
-	public void SonarConditionEqualsTheGateSonarExpectedExpression()
+	public void SondaConditionEqualsTheGateSondaExpectedExpression()
 	{
 		WorkflowFile ci = WorkflowFile.Load(CiWorkflow);
-		string condition = Yaml.NormalizeExpression(ci.Job("sonar").Condition);
-		string expected = Yaml.NormalizeExpression(Assert.Single(ci.Job("gate").Steps).Env("SONAR_EXPECTED"));
+		string condition = Yaml.NormalizeExpression(ci.Job("sonda").Condition);
+		string expected = Yaml.NormalizeExpression(Assert.Single(ci.Job("gate").Steps).Env("SONDA_EXPECTED"));
 
 		Assert.Equal(expected, condition);
-		Assert.StartsWith("inputs.sonar &&", condition, StringComparison.Ordinal);
-		Assert.Contains("github.event_name != 'merge_group'", condition, StringComparison.Ordinal);
-		Assert.Contains("github.actor != 'dependabot[bot]'", condition, StringComparison.Ordinal);
-		Assert.Contains("github.event.pull_request.head.repo.full_name == github.repository", condition, StringComparison.Ordinal);
+		Assert.Equal("inputs.sonda", condition);
 	}
 
 	[Fact]
-	public void SonarWaitsForTheQualityGateOutsidePushEvents()
+	public void SondaConsumesCoverageAndEnforcesTheQualityGateWithoutSecrets()
 	{
-		WorkflowJob sonar = WorkflowFile.Load(CiWorkflow).Job("sonar");
-		Assert.Equal("./.github/workflows/sonar.yml", sonar.Uses);
-		Assert.Equal("github.event_name != 'push'",
-			Yaml.NormalizeExpression(Yaml.Scalar(Yaml.Mapping(sonar.Node, "with"), "wait-quality-gate")));
-		Assert.Equal("build-test", Assert.Single(sonar.Needs));
+		WorkflowJob sonda = WorkflowFile.Load(CiWorkflow).Job("sonda");
+		Assert.Equal("./.github/workflows/sonda.yml", sonda.Uses);
+		Assert.Equal("build-test", Assert.Single(sonda.Needs));
+		Assert.False(sonda.Node.Children.ContainsKey(new YamlScalarNode("secrets")));
 
-		string[] callerInputs = [.. Yaml.Keys(Yaml.Mapping(sonar.Node, "with"))];
-		Assert.Equal("wait-quality-gate", Assert.Single(callerInputs));
-
-		// CI-based analysis is the only method: no opt-out input, no repository variable deciding whether Sonar runs.
-		WorkflowFile workflow = WorkflowFile.Load(SonarWorkflow);
+		WorkflowFile workflow = WorkflowFile.Load(SondaWorkflow);
 		YamlMappingNode? call = Yaml.Mapping(Yaml.Mapping(workflow.Root, "on"), "workflow_call");
-		string[] inputs = [.. Yaml.Keys(Yaml.Mapping(call, "inputs")).Order(StringComparer.Ordinal)];
-		string[] expectedInputs = ["organization", "project-key", "wait-quality-gate"];
-		Assert.Equal(expectedInputs, inputs);
-		Assert.DoesNotContain("SONAR_CI_ENABLED", workflow.Text, StringComparison.Ordinal);
-		WorkflowJob analyze = workflow.Job("analyze");
-		Assert.Equal("inputs.wait-quality-gate",
-			Yaml.NormalizeExpression(Yaml.Scalar(Yaml.Mapping(analyze.Node, "env"), "SONAR_WAIT_QUALITY_GATE")));
-		Assert.Contains(analyze.Steps, static step => step.Run.Contains("sonar.qualitygate.wait=$env:SONAR_WAIT_QUALITY_GATE", StringComparison.Ordinal));
-	}
+		Assert.Null(Yaml.Mapping(call, "secrets"));
 
-	[Fact]
-	public void SonarRestoresLockedBeforeScannerBegin()
-	{
-		IReadOnlyList<WorkflowStep> steps = WorkflowFile.Load(SonarWorkflow).Job("analyze").Steps;
-		WorkflowStep restore = Assert.Single(steps, static step => DotnetRestore().IsMatch(step.Run));
-		WorkflowStep begin = Assert.Single(steps, static step => step.Run.Contains("dotnet-sonarscanner.exe\" begin", StringComparison.Ordinal));
-		WorkflowStep build = Assert.Single(steps, static step => DotnetBuild().IsMatch(step.Run));
-
-		Assert.Contains("--locked-mode", restore.Run, StringComparison.Ordinal);
-		Assert.Contains("--configfile", restore.Run, StringComparison.Ordinal);
-		Assert.True(restore.Index < begin.Index, "sonar.yml must restore before scanner begin, while no credential is configured.");
-		Assert.True(begin.Index < build.Index);
-		Assert.Contains("--no-restore", build.Run, StringComparison.Ordinal);
-		Assert.Contains("-c Debug", build.Run, StringComparison.Ordinal);
-		Assert.Contains(steps, static step => step.With("name") == "coverage");
+		IReadOnlyList<WorkflowStep> steps = workflow.Job("analyze").Steps;
+		WorkflowStep checkout = Assert.Single(steps, static step => step.UsesAction("actions/checkout"));
+		Assert.Equal("0", checkout.With("fetch-depth"));
+		Assert.Equal("false", checkout.With("persist-credentials"));
+		Assert.Contains(steps, static step => step.UsesAction("actions/download-artifact") && step.With("name") == "coverage");
+		WorkflowStep install = Assert.Single(steps, static step => step.Name == "Install verified Sonda");
+		Assert.Contains("sha256sum --check", install.Run, StringComparison.Ordinal);
+		Assert.Contains("gh attestation verify", install.Run, StringComparison.Ordinal);
+		WorkflowStep prepare = Assert.Single(steps, static step => step.Name == "Prepare the comparison");
+		Assert.Contains("git show", prepare.Run, StringComparison.Ordinal);
+		Assert.Contains("git worktree add", prepare.Run, StringComparison.Ordinal);
+		WorkflowStep scan = Assert.Single(steps, static step => step.Name == "Scan and enforce the quality gate");
+		Assert.Contains("--sandbox require", scan.Run, StringComparison.Ordinal);
+		Assert.Contains("--new-code", scan.Run, StringComparison.Ordinal);
+		Assert.Contains("--coverage", scan.Run, StringComparison.Ordinal);
+		Assert.DoesNotContain("--no-gate", scan.Run, StringComparison.Ordinal);
+		Assert.Contains(steps, static step => step.UsesAction("actions/upload-artifact") && step.With("name") == "sonda-report");
 	}
 
 	// ---- build-test ---------------------------------------------------------------------------------------------------
@@ -665,25 +652,10 @@ public sealed partial class WorkflowContractTests
 					{
 						string cache = step.With("cache") ?? "false";
 						Assert.True(cache == "false",
-							$"{path} job '{job.Id}' enables a NuGet cache (cache: {cache}); a release, Sonar or CodeQL run must never restore packages another run could have written.");
+							$"{path} job '{job.Id}' enables a NuGet cache (cache: {cache}); a release, Sonda or CodeQL run must never restore packages another run could have written.");
 					}
 
-					if (!step.UsesAction("actions/cache"))
-					{
-						continue;
-					}
-
-					// The single documented exception: Sonar analyzer plugins, restored on any event, saved from main only.
-					Assert.True(path == SonarWorkflow, $"{path} job '{job.Id}' uses actions/cache.");
-					Assert.Contains("sonar-user-home/cache", step.With("path") ?? string.Empty, StringComparison.Ordinal);
-					if (step.Uses!.StartsWith("actions/cache/save@", StringComparison.Ordinal))
-					{
-						Assert.Contains("github.ref == 'refs/heads/main'", Yaml.NormalizeExpression(step.Condition), StringComparison.Ordinal);
-					}
-					else
-					{
-						Assert.StartsWith("actions/cache/restore@", step.Uses, StringComparison.Ordinal);
-					}
+					Assert.False(step.UsesAction("actions/cache"), $"{path} job '{job.Id}' uses actions/cache.");
 				}
 			}
 		}
@@ -860,8 +832,7 @@ public sealed partial class WorkflowContractTests
 			foreach (WorkflowJob job in workflow.Jobs)
 			{
 				WorkflowStep[] versioned = job.Steps.Where(static step =>
-					VersionedDotnetCommand().IsMatch(step.Run) ||
-					step.Run.Contains("dotnet-sonarscanner", StringComparison.Ordinal)).ToArray();
+					VersionedDotnetCommand().IsMatch(step.Run)).ToArray();
 				// A job that never needs the package version may opt out explicitly with MinVerSkip instead.
 				if (versioned.Length == 0 || versioned.All(static step => step.Run.Contains("MinVerSkip=true", StringComparison.Ordinal)))
 				{
@@ -873,9 +844,6 @@ public sealed partial class WorkflowContractTests
 					$"{workflow.RelativePath} job '{job.Id}' builds or packs without fetch-depth: 0; a shallow clone makes the package version fall back silently.");
 			}
 		}
-
-		Assert.Equal("0", Assert.Single(WorkflowFile.Load(SonarWorkflow).Job("analyze").Steps,
-			static step => step.UsesAction("actions/checkout")).With("fetch-depth"));
 	}
 
 	// ---- Artifacts --------------------------------------------------------------------------------------------------------
@@ -905,7 +873,7 @@ public sealed partial class WorkflowContractTests
 	}
 
 	[Fact]
-	public void BinlogsAreUploadedOnlyOnFailureAndNeverFromSonarOrRelease()
+	public void BinlogsAreUploadedOnlyOnFailureAndNeverFromSondaOrRelease()
 	{
 		foreach (WorkflowFile workflow in WorkflowFile.Workflows())
 		{
@@ -924,7 +892,7 @@ public sealed partial class WorkflowContractTests
 			}
 		}
 
-		foreach (string path in new[] { SonarWorkflow, ReleaseWorkflow }.Where(WorkflowFile.Exists))
+		foreach (string path in new[] { SondaWorkflow, ReleaseWorkflow }.Where(WorkflowFile.Exists))
 		{
 			string text = WorkflowFile.Load(path).Text;
 			Assert.False(BinaryLog().IsMatch(text),
