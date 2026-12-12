@@ -120,6 +120,36 @@ public sealed class SdkSourceBuildTests
 		Assert.Contains("CheatEngine.SDK", PackageReferences(evaluation), StringComparer.OrdinalIgnoreCase);
 	}
 
+	[Theory]
+	[InlineData(false)]
+	[InlineData(true)]
+	public async Task CoexistenceCandidateKeepsItsLockSeparateFromThePinnedPackageAsync(bool candidate)
+	{
+		const string name = "CheatEngine.Client.LivePlugin.Coexistence.PluginA";
+		string project = $"tests/CheatEngine.Client.LivePlugin.Coexistence/PluginA/{name}.csproj";
+		List<string> properties = ["-p:CheatEngineImportSourceSettings=false", "-p:CheatEngineSdkSourceMode=false"];
+		if (candidate)
+		{
+			properties.Add("-p:CoexistenceSdkPackageVersion=0.0.0-test");
+		}
+		JsonObject evaluation = await EvaluateProjectAsync(project, [.. properties]);
+
+		string path = Property(evaluation, "NuGetLockFilePath");
+		if (candidate)
+		{
+			string intermediate = Property(evaluation, "MSBuildProjectExtensionsPath");
+			Assert.Equal(Path.Combine(intermediate, "coexistence-candidate.packages.lock.json"), Path.GetFullPath(path));
+		}
+		else if (Property(evaluation, "NETCoreSdkVersion") == "11.0.101")
+		{
+			Assert.Equal(RepositoryLayout.Combine($"eng/locks/net11/packages/{name}.lock.json"), Path.GetFullPath(path));
+		}
+		else
+		{
+			Assert.Empty(path);
+		}
+	}
+
 	[Fact]
 	public async Task MissingSdkSubmoduleReportsRecoveryCommandAsync()
 	{
@@ -154,12 +184,17 @@ public sealed class SdkSourceBuildTests
 		}
 	}
 
-	private static async Task<JsonObject> EvaluateHostingAsync(params string[] properties)
+	private static Task<JsonObject> EvaluateHostingAsync(params string[] properties)
+	{
+		return EvaluateProjectAsync(HostingProject, properties);
+	}
+
+	private static async Task<JsonObject> EvaluateProjectAsync(string project, params string[] properties)
 	{
 		List<string> arguments =
 		[
-			"msbuild", RepositoryLayout.Combine(HostingProject),
-			"-getProperty:NETCoreSdkVersion,CheatEngineSdkSourceMode,CheatEngineSdkSourceRoot,NuGetLockFilePath",
+			"msbuild", RepositoryLayout.Combine(project),
+			"-getProperty:NETCoreSdkVersion,CheatEngineSdkSourceMode,CheatEngineSdkSourceRoot,NuGetLockFilePath,MSBuildProjectExtensionsPath",
 			"-getItem:ProjectReference,PackageReference", "-nologo", "-nodeReuse:false", "-verbosity:quiet"
 		];
 		arguments.AddRange(properties);
