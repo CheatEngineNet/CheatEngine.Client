@@ -40,12 +40,16 @@ A parent workspace can override the submodule by placing `CheatEngine.Source.pro
   <PropertyGroup>
     <CheatEngineSdkSourceRoot>$(MSBuildThisFileDirectory)CheatEngine.SDK</CheatEngineSdkSourceRoot>
     <CheatEngineSourceLockFileDirectory>$(MSBuildThisFileDirectory)locks</CheatEngineSourceLockFileDirectory>
+    <CheatEngineSdk11SourceLockFileDirectory>$(MSBuildThisFileDirectory)locks/net11</CheatEngineSdk11SourceLockFileDirectory>
   </PropertyGroup>
 </Project>
 ```
 
-The SDK root must contain its Engine and Hosting runtime projects. Source dependency locks live in `eng/locks/source/`
-unless the parent selects another directory. Parent-workspace settings are read during both restore and build;
+The SDK root must contain its Engine and Hosting runtime projects. Source dependency locks default to
+`eng/locks/net11/source/` with SDK 11 and `eng/locks/source/` with SDK 10. An existing workspace that sets only
+`CheatEngineSourceLockFileDirectory` keeps that location. Set `CheatEngineSdk11SourceLockFileDirectory` as shown
+above when using both SDKs so each graph has its own files. Restore and build both read these settings.
+
 `CheatEngineImportSourceSettings=false` disables that import and selects the nested submodule instead.
 Command-line properties can select an explicit SDK checkout.
 

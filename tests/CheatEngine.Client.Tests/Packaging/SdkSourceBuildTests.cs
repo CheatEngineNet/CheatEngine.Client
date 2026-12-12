@@ -99,6 +99,29 @@ public sealed class SdkSourceBuildTests
 		AssertHasProjectReference(evaluation, "CheatEngine.SDK.Hosting");
 	}
 
+	[Theory]
+	[InlineData(false)]
+	[InlineData(true)]
+	public async Task WorkspaceSourceLockOverrideIsPreservedUnlessTheSdkHasItsOwnDirectoryAsync(bool separate)
+	{
+		using TemporaryDirectory directory = new("workspace-locks");
+		string sdk11 = Path.Combine(directory.Path, "net11");
+		List<string> properties =
+		[
+			"-p:CheatEngineImportSourceSettings=false",
+			$"-p:CheatEngineSourceLockFileDirectory={directory.Path}"
+		];
+		if (separate)
+		{
+			properties.Add($"-p:CheatEngineSdk11SourceLockFileDirectory={sdk11}");
+		}
+
+		JsonObject evaluation = await EvaluateHostingAsync([.. properties]);
+		string expected = separate && Property(evaluation, "NETCoreSdkVersion") == "11.0.101" ? sdk11 : directory.Path;
+		Assert.Equal(Path.Combine(expected, "CheatEngine.Client.Hosting.lock.json"),
+			Path.GetFullPath(Property(evaluation, "NuGetLockFilePath")));
+	}
+
 	[Fact]
 	public async Task ProductionPackageModeUsesSdkPackageAndCommittedLockLocationAsync()
 	{

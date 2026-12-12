@@ -75,6 +75,10 @@ another version. Pin the exact .NET SDK in a `global.json` (`"rollForward": "dis
 the plugin, or regenerate the lock with `dotnet restore .\CheatEngine.Plugin.csproj --force-evaluate` after each SDK
 update and commit it.
 
+This project targets `net11.0`. Match the managed runtime in Cheat Engine's `ce.runtimeconfig.json` to the project's
+major version. For a .NET 10 host, create the project with `dotnet new ceplugin --framework net10.0`.
+Check the [host setup guide](https://cheatenginenet.github.io/docs/compatibility/#check-the-host) before deployment.
+
 Deploy the complete managed output under `bin\Release` for the selected target framework produced by that build, including the plugin assembly,
 `.runtimeconfig.json`, `CheatEngine.SDK` assemblies, and the SDK Lua bridge assets. Do not publish this project as a
 Native AOT plugin binary: `IsAotCompatible` validates library compatibility only and is not a Cheat Engine plugin

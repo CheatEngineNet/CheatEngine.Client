@@ -439,7 +439,9 @@ jobs:
       - name: Build and test the .NET 10 source graph
         run: |
           Copy-Item eng/dotnet10/global.json global.json
-          if ((dotnet --version) -ne '10.0.405') { throw 'Expected .NET SDK 10.0.405.' }
+          $version = dotnet --version
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          if ($version -ne '10.0.405') { throw 'Expected .NET SDK 10.0.405.' }
           dotnet restore CheatEngine.Client.slnx --locked-mode
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           dotnet build CheatEngine.Client.slnx -c Debug --no-restore
