@@ -54,7 +54,8 @@ public sealed class SdkSourceBuildTests
 		Assert.Equal("true", Property(evaluation, "CheatEngineSdkSourceMode"));
 		Assert.Equal(RepositoryLayout.Combine("externals/CheatEngine.SDK"),
 			Path.TrimEndingDirectorySeparator(Path.GetFullPath(Property(evaluation, "CheatEngineSdkSourceRoot"))));
-		Assert.Equal(RepositoryLayout.Combine("eng/locks/source/CheatEngine.Client.Hosting.lock.json"),
+		string directory = Property(evaluation, "NETCoreSdkVersion") == "11.0.100" ? "eng/locks/net11/source" : "eng/locks/source";
+		Assert.Equal(RepositoryLayout.Combine($"{directory}/CheatEngine.Client.Hosting.lock.json"),
 			Path.GetFullPath(Property(evaluation, "NuGetLockFilePath")));
 		AssertHasProjectReference(evaluation, "CheatEngine.SDK.Engine");
 		AssertHasProjectReference(evaluation, "CheatEngine.SDK.Hosting");
@@ -105,7 +106,15 @@ public sealed class SdkSourceBuildTests
 			"-p:CheatEngineSdkSourceMode=false");
 
 		Assert.Equal("false", Property(evaluation, "CheatEngineSdkSourceMode"));
-		Assert.Equal(string.Empty, Property(evaluation, "NuGetLockFilePath"));
+		if (Property(evaluation, "NETCoreSdkVersion") == "11.0.100")
+		{
+			Assert.Equal(RepositoryLayout.Combine("eng/locks/net11/packages/CheatEngine.Client.Hosting.lock.json"),
+				Path.GetFullPath(Property(evaluation, "NuGetLockFilePath")));
+		}
+		else
+		{
+			Assert.Equal(string.Empty, Property(evaluation, "NuGetLockFilePath"));
+		}
 		Assert.DoesNotContain(ProjectReferences(evaluation), reference =>
 			Path.GetFileNameWithoutExtension(reference) is "CheatEngine.SDK.Engine" or "CheatEngine.SDK.Hosting");
 		Assert.Contains("CheatEngine.SDK", PackageReferences(evaluation), StringComparer.OrdinalIgnoreCase);
@@ -150,7 +159,7 @@ public sealed class SdkSourceBuildTests
 		List<string> arguments =
 		[
 			"msbuild", RepositoryLayout.Combine(HostingProject),
-			"-getProperty:CheatEngineSdkSourceMode,CheatEngineSdkSourceRoot,NuGetLockFilePath",
+			"-getProperty:NETCoreSdkVersion,CheatEngineSdkSourceMode,CheatEngineSdkSourceRoot,NuGetLockFilePath",
 			"-getItem:ProjectReference,PackageReference", "-nologo", "-nodeReuse:false", "-verbosity:quiet"
 		];
 		arguments.AddRange(properties);

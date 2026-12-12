@@ -18,11 +18,11 @@ The Client runs in process inside an enabled Cheat Engine plugin. It is not a st
 
 | Plugin project requirement | Value |
 |---|---|
-| Target framework | `net10.0` (`CECLIENT005`) |
+| Target framework | `net10.0` or `net11.0` (`CECLIENT005`) |
 | Language | C# 14, `<LangVersion>14.0</LangVersion>` (`CECLIENT006`) |
-| .NET SDK | 10.0.401 or later: the Lua generator packed in Hosting is compiled against Roslyn 5.9.0 |
+| .NET SDK | 10.0.401 or later for net10.0, or .NET SDK 11 for net11.0: the Lua generator packed in Hosting is compiled against Roslyn 5.9.0 |
 | Platform | Windows x64; `PlatformTarget` is `x64` or `AnyCPU` (`CECLIENT007`) |
-| Cheat Engine | 7.7 or later, Windows x64, loading the plugin through its managed .NET 10 host |
+| Cheat Engine | 7.7 or later, Windows x64, loading the plugin through a compatible managed .NET host |
 | `CheatEngine.SDK` | A direct `PackageReference` in `[2.0.2, 3.0.0)` (`CECLIENT001`, `CECLIENT017`, `NU1605`) |
 | Other Client packages | None: `CheatEngine.Client` brings them, each at exactly its own version |
 
@@ -46,7 +46,7 @@ To add the Client to an existing plugin project, keep these properties and direc
 
 ```xml
 <PropertyGroup>
-  <TargetFramework>net10.0</TargetFramework>
+  <TargetFramework>net11.0</TargetFramework>
   <LangVersion>14.0</LangVersion>
   <Nullable>enable</Nullable>
   <ImplicitUsings>enable</ImplicitUsings>

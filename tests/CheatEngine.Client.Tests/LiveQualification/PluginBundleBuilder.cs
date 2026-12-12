@@ -153,7 +153,7 @@ internal sealed partial class PluginBundleBuilder
 		string project = Path.Combine(consumer, TemplateProjectName + ".csproj");
 		string output = Path.Combine(_pluginsDirectory, Name);
 		await RunAsync(home, isolatedHome, "new", "install", _feed.Package(PackagedClientFeedFixture.TemplatePackageId).Path);
-		await RunAsync(home, isolatedHome, "new", "ceplugin", "--name", TemplateProjectName, "--output", consumer);
+		await RunAsync(home, isolatedHome, "new", "ceplugin", "--framework", "net10.0", "--name", TemplateProjectName, "--output", consumer);
 		await RunAsync(consumer, isolatedHome, "restore", project, "--configfile", _feed.NuGetConfiguration, "--packages",
 			_feed.PackageCache);
 		await RunAsync(consumer, isolatedHome, "build", project, "--configuration", "Release", "--no-restore",

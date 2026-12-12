@@ -7,7 +7,7 @@
   ],
   "identity": "CheatEngineNet.CheatEngine.Client.Plugin",
   "name": "CheatEngine Client Plugin",
-  "description": "A C# 14 .NET 10 Cheat Engine plugin hosted by CheatEngine.Client.",
+  "description": "A C# 14 .NET 11 Cheat Engine plugin hosted by CheatEngine.Client.",
   "shortName": "ceplugin",
   "sourceName": "CheatEngine.Plugin",
   "defaultName": "CheatEngine.Plugin",
@@ -31,6 +31,17 @@
     }
   },
   "symbols": {
+    "framework": {
+      "type": "parameter",
+      "datatype": "choice",
+      "description": "Target framework; choose net10.0 for a .NET 10 host.",
+      "choices": [
+        { "choice": "net11.0", "description": ".NET 11" },
+        { "choice": "net10.0", "description": ".NET 10" }
+      ],
+      "defaultValue": "net11.0",
+      "replaces": "net11.0"
+    },
     "skipRestore": {
       "type": "parameter",
       "datatype": "bool",

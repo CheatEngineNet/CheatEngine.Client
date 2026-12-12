@@ -100,10 +100,13 @@ public sealed partial class PackageConsumptionSmokeTests(PackagedClientFeedFixtu
 				continue;
 			}
 
-			PackageDependency dependency = Assert.Single(sdk);
-			Assert.Equal(range, dependency.Version.Replace(" ", string.Empty, StringComparison.Ordinal));
-			Assert.Equal(exclude, dependency.Exclude);
-			PackagedClientFeedFixture.Evidence(nameof(SdkFacingPackagesDeclareThePinnedSdkRange), $"package={id} sdk={dependency.Version} exclude={dependency.Exclude}");
+			Assert.Equal(PackageFrameworks(), sdk.Select(static dependency => dependency.Framework).Order(StringComparer.Ordinal));
+			foreach (PackageDependency dependency in sdk)
+			{
+				Assert.Equal(range, dependency.Version.Replace(" ", string.Empty, StringComparison.Ordinal));
+				Assert.Equal(exclude, dependency.Exclude);
+				PackagedClientFeedFixture.Evidence(nameof(SdkFacingPackagesDeclareThePinnedSdkRange), $"package={id} framework={dependency.Framework} sdk={dependency.Version} exclude={dependency.Exclude}");
+			}
 		}
 	}
 
@@ -119,7 +122,13 @@ public sealed partial class PackageConsumptionSmokeTests(PackagedClientFeedFixtu
 				.Where(static dependency => dependency.Id.StartsWith(PackagedClientFeedFixture.ClientPackageId, StringComparison.Ordinal))
 				.ToArray();
 
-			Assert.Equal(InterClientDependencies[id], client.Select(static dependency => dependency.Id).Order(StringComparer.Ordinal));
+			string[] frameworks = PackageFrameworks();
+			Assert.Equal(InterClientDependencies[id].Length * frameworks.Length, client.Length);
+			foreach (string framework in frameworks)
+			{
+				Assert.Equal(InterClientDependencies[id], client.Where(dependency => dependency.Framework == framework)
+					.Select(static dependency => dependency.Id).Order(StringComparer.Ordinal));
+			}
 			foreach (PackageDependency dependency in client)
 			{
 				Assert.True(dependency.Version == exact,
@@ -163,7 +172,16 @@ public sealed partial class PackageConsumptionSmokeTests(PackagedClientFeedFixtu
 			}
 		}
 
-		Assert.Equal(6, assemblies);
+		// Five runtime assemblies per target and one shared Lua generator.
+		Assert.Equal((5 * PackageFrameworks().Length) + 1, assemblies);
+	}
+
+	private static string[] PackageFrameworks()
+	{
+		using JsonDocument pin = JsonDocument.Parse(File.ReadAllText(RepositoryLayout.Combine("global.json")));
+		return pin.RootElement.GetProperty("sdk").GetProperty("version").GetString() == "10.0.405"
+			? ["net10.0"]
+			: ["net10.0", "net11.0"];
 	}
 
 	[Fact]
@@ -242,9 +260,23 @@ public sealed partial class PackageConsumptionSmokeTests(PackagedClientFeedFixtu
 
 				Assert.True(sourceLink is not null, $"{symbol.Id}/{pdb} has no Source Link information.");
 				using JsonDocument documents = JsonDocument.Parse(sourceLink!);
+				// A checked-out SDK submodule adds a Source Link mapping even in package mode. The packaged PDB must
+				// still contain Client documents only; the extra mapping describes no source shipped by this package.
+				foreach (DocumentHandle documentHandle in reader.Documents)
+				{
+					string document = reader.GetString(reader.GetDocument(documentHandle).Name);
+					Assert.DoesNotContain("/externals/CheatEngine.SDK/", document.Replace('\\', '/'), StringComparison.OrdinalIgnoreCase);
+				}
 				foreach (JsonProperty mapping in documents.RootElement.GetProperty("documents").EnumerateObject())
 				{
-					Assert.StartsWith(expectedPrefix, mapping.Value.GetString(), StringComparison.Ordinal);
+					if (mapping.Name.Replace('\\', '/').Contains("/externals/CheatEngine.SDK/", StringComparison.OrdinalIgnoreCase))
+					{
+						Assert.StartsWith("https://raw.githubusercontent.com/CheatEngineNet/CheatEngine.SDK/", mapping.Value.GetString(), StringComparison.Ordinal);
+					}
+					else
+					{
+						Assert.StartsWith(expectedPrefix, mapping.Value.GetString(), StringComparison.Ordinal);
+					}
 				}
 			}
 		}

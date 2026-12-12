@@ -1,4 +1,5 @@
 <Project>
+  <Import Project="$(RepoRoot)eng/dotnet11/locks.targets" Condition="'$(NETCoreSdkVersion)' == '11.0.100'"/>
   <!-- NuGet adds transitive ProjectReferences during execution, after the project body's direct references.
        Normalize both sets before MSBuild assigns configurations. The global override must also reach references
        inside the SDK, whose projects are not listed in Client's solution. -->
@@ -31,9 +32,9 @@
   <Target Name="CheatEngineClientValidateShippingPackageSettings"
           BeforeTargets="Pack"
           Condition="$(_CheatEngineClientFolder.StartsWith('src/', System.StringComparison.OrdinalIgnoreCase)) or $(_CheatEngineClientFolder.StartsWith('libs/', System.StringComparison.OrdinalIgnoreCase))">
-    <Error Condition="'$(TargetFramework)' != 'net10.0'"
+    <Error Condition="('$(NETCoreSdkVersion)' == '11.0.100' and '$(TargetFrameworks)' != 'net11.0;net10.0') or ('$(NETCoreSdkVersion)' != '11.0.100' and '$(TargetFramework)' != 'net10.0')"
            Code="CHEATENGINECLIENT9002"
-           Text="Shipping projects must target net10.0."/>
+           Text="Shipping projects must target net11.0 and net10.0 on SDK 11, or net10.0 on SDK 10."/>
     <Error Condition="'$(LangVersion)' != '14.0'"
            Code="CHEATENGINECLIENT9003"
            Text="Shipping projects must use C# 14."/>

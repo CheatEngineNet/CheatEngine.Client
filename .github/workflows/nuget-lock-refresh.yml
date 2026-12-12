@@ -4,6 +4,8 @@ on:
   pull_request:
     paths:
       - global.json
+      - eng/dotnet11/**
+      - eng/dotnet10/global.json
       - Directory.Packages.props
       - eng/CheatEngineSdk.props
       - externals/CheatEngine.SDK
@@ -31,6 +33,10 @@ jobs:
       - name: Sync the plugin template and regenerate locks
         run: ./eng/Update-NuGetLocks.ps1
 
+      - name: Regenerate .NET 10 compatibility locks
+        run: |
+          Copy-Item eng/dotnet10/global.json global.json
+          ./eng/Update-NuGetLocks.ps1
       - name: Prepare dependency metadata patch
         id: patch
         run: |

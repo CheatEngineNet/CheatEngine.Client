@@ -1,0 +1,11 @@
+{
+  "sdk": {
+    "version": "10.0.405",
+    "rollForward": "disable",
+    "allowPrerelease": false,
+    "errorMessage": "CheatEngine.Client builds only with .NET SDK 10.0.405 exactly (global.json rollForward: disable, NuGet lock files). Install it with: winget install Microsoft.DotNet.SDK.10 --version 10.0.405"
+  },
+  "test": {
+    "runner": "Microsoft.Testing.Platform"
+  }
+}

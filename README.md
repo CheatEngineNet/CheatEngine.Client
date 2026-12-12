@@ -9,7 +9,7 @@
 [![CI](https://img.shields.io/github/actions/workflow/status/CheatEngineNet/CheatEngine.Client/main-ci.yml?branch=main&style=flat-square&logo=githubactions&logoColor=white&labelColor=24292f)](https://github.com/CheatEngineNet/CheatEngine.Client/actions/workflows/main-ci.yml)
 [![OpenSSF Scorecard](https://img.shields.io/ossf-scorecard/github.com/CheatEngineNet/CheatEngine.Client?style=flat-square&label=OpenSSF%20Scorecard&labelColor=24292f)](https://scorecard.dev/viewer/?uri=github.com/CheatEngineNet/CheatEngine.Client)
 [![NuGet](https://img.shields.io/nuget/v/CheatEngine.Client?style=flat-square&logo=nuget&logoColor=white&labelColor=24292f&color=004880)](https://www.nuget.org/packages/CheatEngine.Client)
-[![.NET 10](https://img.shields.io/badge/.NET-10.0-512BD4?style=flat-square&logo=dotnet&logoColor=white&labelColor=24292f)](https://dotnet.microsoft.com/download/dotnet/10.0)
+[![.NET 11 and 10](https://img.shields.io/badge/.NET-11.0%20%7C%2010.0-512BD4?style=flat-square&logo=dotnet&logoColor=white&labelColor=24292f)](https://dotnet.microsoft.com/download/dotnet/11.0)
 [![Windows x64](https://img.shields.io/badge/platform-Windows%20x64-0078D4?style=flat-square&labelColor=24292f)](#requirements)
 
 [Quick start](#quick-start) · [Lifecycle](#the-plugin-lifecycle) · [Packages](#packages-and-direct-sdk-reference) · [Capabilities](#capability-status) · [Contributing](CONTRIBUTING.md)
@@ -94,9 +94,9 @@ A plugin project that consumes the packages needs:
 
 | Plugin project requirement | Value |
 |---|---|
-| Target framework | `net10.0` |
+| Target framework | `net10.0` or `net11.0` |
 | Language | C# 14 (`<LangVersion>14.0</LangVersion>`) |
-| .NET SDK | 10.0.402 or later: the Lua generator packed in Hosting is compiled against Roslyn 5.9.0; an older compiler does not run it and reports only warning CS9057 |
+| .NET SDK | 10.0.402 or later for net10.0, or .NET SDK 11 for net11.0: the Lua generator packed in Hosting is compiled against Roslyn 5.9.0; an older compiler does not run it and reports only warning CS9057 |
 | Platform | Windows x64; `PlatformTarget` is `x64` or `AnyCPU` |
 | Cheat Engine host | 7.7 x64 (`cheatengine-x86_64.exe`), loading the plugin through its managed .NET host |
 | Plugin form | Framework-dependent managed plugin output folder, never a Native AOT DLL |
@@ -110,7 +110,7 @@ Building this repository needs:
 | Repository build requirement | Value |
 |---|---|
 | Operating system | Windows x64 |
-| .NET SDK | 10.0.405 exactly (`global.json` `rollForward: disable`); install it with `winget install Microsoft.DotNet.SDK.10 --version 10.0.405` |
+| .NET SDK | 11.0.100 for the default build and 10.0.405 for compatibility tests |
 | `CheatEngine.SDK` | The Git commit pinned by `externals/CheatEngine.SDK`; production packages use the reviewed SDK 2.0.2 from NuGet |
 | Tools | PowerShell 7.4 or later and Git, to run the CI checks locally ([CONTRIBUTING](CONTRIBUTING.md#prerequisites)) |
 | Cheat Engine | Only for the opt-in live qualification tests, never for an ordinary build or test run |
@@ -120,6 +120,10 @@ standalone executable; it runs only in process inside an enabled Cheat Engine pl
 `luaclient` library nor an RPC client of `ceserver`.
 
 ## Quick start
+
+New plugins default to `net11.0`. Use `dotnet new ceplugin --framework net10.0` for a .NET 10 host.
+Match the TFM and all three framework versions in Cheat Engine's `ce.runtimeconfig.json` to the plugin's major version.
+Existing .NET 10 projects can keep their target. NuGet selects the matching Client assemblies automatically.
 
 The maintained starting point is the `ceplugin` template. It is both a usable project and the repository's executable
 example of the required plugin shape.
@@ -135,7 +139,7 @@ The generated project intentionally retains these direct dependencies:
 
 ```xml
 <PropertyGroup>
-  <TargetFramework>net10.0</TargetFramework>
+  <TargetFramework>net11.0</TargetFramework>
   <LangVersion>14.0</LangVersion>
   <Nullable>enable</Nullable>
   <ImplicitUsings>enable</ImplicitUsings>
@@ -401,7 +405,7 @@ dependency of `CheatEngine.Client.Extensions.DependencyInjection`.
 
 ## AOT, trimming, and deployment
 
-Shipping Client projects target `net10.0`, enable nullable analysis, warnings as errors, trim/AOT compatibility
+Shipping Client projects target `net11.0` and `net10.0`, enable nullable analysis, warnings as errors, trim/AOT compatibility
 analysis, trim and AOT compatibility verification of every referenced assembly, deterministic builds, XML documentation,
 Source Link, symbol packages, and package/API validation. `CheatEngine.Client.AotProbe` publishes the complete Client
 graph as Native AOT for `win-x64` to validate those library constraints.
@@ -416,8 +420,9 @@ files, package validation, and the probe described above.
 
 ## Build and validation
 
-The repository pins the .NET SDK in [global.json](global.json) (10.0.405 exactly), uses Central Package Management, and
-commits NuGet lock files. [CONTRIBUTING](CONTRIBUTING.md#build-and-test) gives the exact Windows validation sequence,
+The repository pins .NET SDK 11.0.100 in [global.json](global.json). Windows CI also
+[checks .NET SDK 10.0.405](CONTRIBUTING.md#net-11-compatibility-lane). Both builds use Central Package Management
+and committed NuGet lock files. [CONTRIBUTING](CONTRIBUTING.md#build-and-test) gives the exact Windows validation sequence,
 from the locked restore to the package consumption tests and the Native AOT probe, and describes each job of the
 required `CI / Gate` check ([Continuous integration](CONTRIBUTING.md#continuous-integration)).
 

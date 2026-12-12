@@ -1,0 +1,8 @@
+<Project>
+  <!-- Keep the multi-target and SDK-specific AOT graphs separate from SDK 10. -->
+  <PropertyGroup Condition="'$(NETCoreSdkVersion)' == '11.0.100' and ('$(IsAotCompatible)' == 'true' or '$(PublishAot)' == 'true')">
+    <CheatEngineSdk11SourceLockFileDirectory Condition="'$(CheatEngineSdk11SourceLockFileDirectory)' == ''">$(MSBuildThisFileDirectory)../locks/net11/source</CheatEngineSdk11SourceLockFileDirectory>
+    <NuGetLockFilePath Condition="'$(CheatEngineSdkSourceMode)' != 'false'">$(CheatEngineSdk11SourceLockFileDirectory)/$(MSBuildProjectName).lock.json</NuGetLockFilePath>
+    <NuGetLockFilePath Condition="'$(CheatEngineSdkSourceMode)' == 'false'">$(MSBuildThisFileDirectory)../locks/net11/packages/$(MSBuildProjectName).lock.json</NuGetLockFilePath>
+  </PropertyGroup>
+</Project>

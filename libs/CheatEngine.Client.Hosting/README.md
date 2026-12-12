@@ -26,16 +26,16 @@ package at exactly its own version, and `CheatEngine.SDK` directly:
 
 | Plugin project requirement | Value |
 |---|---|
-| Target framework | `net10.0` |
+| Target framework | `net10.0` or `net11.0` |
 | Language | C# 14 (`<LangVersion>14.0</LangVersion>`) |
-| .NET SDK | 10.0.401 or later: the Lua generator packed in this package is compiled against Roslyn 5.9.0; an older compiler does not run it and reports only warning CS9057 |
+| .NET SDK | 10.0.401 or later for net10.0, or .NET SDK 11 for net11.0: the Lua generator packed in this package is compiled against Roslyn 5.9.0; an older compiler does not run it and reports only warning CS9057 |
 | Platform | Windows x64; `PlatformTarget` is `x64` or `AnyCPU` |
-| Cheat Engine | 7.7 or later, Windows x64, loading the plugin through its managed .NET 10 host |
+| Cheat Engine | 7.7 or later, Windows x64, loading the plugin through a compatible managed .NET host |
 | `CheatEngine.SDK` | A direct `PackageReference` in `[2.0.2, 3.0.0)` |
 
 ```xml
 <PropertyGroup>
-  <TargetFramework>net10.0</TargetFramework>
+  <TargetFramework>net11.0</TargetFramework>
   <LangVersion>14.0</LangVersion>
   <Nullable>enable</Nullable>
   <ImplicitUsings>enable</ImplicitUsings>
@@ -189,7 +189,7 @@ deployment folder"). `CheatEngineClientSkipPluginProjectValidation=true` skips t
 | <a id="CECLIENT002"></a>`CECLIENT002` | Error | The plugin has neither a direct Client package reference nor the canonical Client facade project reference | Reference `CheatEngine.Client` directly |
 | <a id="CECLIENT003"></a>`CECLIENT003` | Error | The compiled assembly declares no `[CheatEnginePlugin]` type derived from `CheatEngineClientPlugin` | Declare exactly one |
 | <a id="CECLIENT004"></a>`CECLIENT004` | Error | The compiled assembly declares more than one such type | Keep one plugin type per assembly |
-| <a id="CECLIENT005"></a>`CECLIENT005` | Error | `TargetFramework` is not exactly `net10.0`, for example `net10.0-windows` | Target `net10.0` |
+| <a id="CECLIENT005"></a>`CECLIENT005` | Error | `TargetFramework` is neither `net10.0` nor `net11.0`, for example `net10.0-windows` | Target `net10.0` or `net11.0` |
 | <a id="CECLIENT006"></a>`CECLIENT006` | Error | `LangVersion` is not exactly `14.0` | Set `<LangVersion>14.0</LangVersion>` |
 | <a id="CECLIENT007"></a>`CECLIENT007` | Error | `PlatformTarget` is neither `x64` nor `AnyCPU`: Cheat Engine hosts the plugin in an x64 process | Set `x64` or `AnyCPU` |
 | <a id="CECLIENT008"></a>`CECLIENT008` | Error | `CheatEngineSdkGenerateEntryPoint=false` without `CheatEngineClientManualBootstrap=true` | Keep the generated entry point, or write the exact `CESDK.CESDK.CEPluginInitialize` bootstrap that `CESDK0003` validates and set `CheatEngineClientManualBootstrap=true` |
