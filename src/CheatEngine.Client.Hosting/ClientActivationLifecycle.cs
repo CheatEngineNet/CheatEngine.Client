@@ -94,25 +94,8 @@ internal sealed class ClientActivationLifecycle
 		}
 
 		_notificationStarted = true;
-		List<Exception> failures = [];
-		for (int index = _enabledModuleCount - 1; index >= 0; index--)
-		{
-			if (_modules[index] is not ICheatEngineClientModuleDeactivationNotification notification)
-			{
-				continue;
-			}
-
-			try
-			{
-				notification.OnDeactivated(_client);
-			}
-			catch (Exception exception)
-			{
-				failures.Add(exception);
-			}
-		}
-
-		return failures;
+		return InvokeReverse<ICheatEngineClientModuleDeactivationNotification>(
+			static (notification, client) => notification.OnDeactivated(client));
 	}
 
 	/// <summary>Releases enabled modules' owned resources in reverse order before Client leases are drained.</summary>
@@ -124,17 +107,24 @@ internal sealed class ClientActivationLifecycle
 		}
 
 		_resourceCleanupStarted = true;
+		return InvokeReverse<ICheatEngineClientResourceCleanup>(
+			static (owner, client) => owner.OnReleasingResources(client));
+	}
+
+	// Only modules whose enable callback was entered can participate in rollback.
+	private List<Exception> InvokeReverse<T>(Action<T, ICheatEngineClient> callback)
+	{
 		List<Exception> failures = [];
 		for (int index = _enabledModuleCount - 1; index >= 0; index--)
 		{
-			if (_modules[index] is not ICheatEngineClientResourceCleanup owner)
+			if (_modules[index] is not T participant)
 			{
 				continue;
 			}
 
 			try
 			{
-				owner.OnReleasingResources(_client);
+				callback(participant, _client);
 			}
 			catch (Exception exception)
 			{

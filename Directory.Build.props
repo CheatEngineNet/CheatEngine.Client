@@ -85,7 +85,7 @@
     <_CheatEngineClientFolder>$([MSBuild]::MakeRelative('$(RepoRoot)', '$(MSBuildProjectDirectory)').Replace('\', '/'))/</_CheatEngineClientFolder>
   </PropertyGroup>
   <Import Project="$(RepoRoot)eng/Shipping.props"
-          Condition="$(_CheatEngineClientFolder.StartsWith('src/', System.StringComparison.OrdinalIgnoreCase)) or $(_CheatEngineClientFolder.StartsWith('libs/', System.StringComparison.OrdinalIgnoreCase))"/>
+          Condition="$(_CheatEngineClientFolder.StartsWith('src/', System.StringComparison.OrdinalIgnoreCase))"/>
   <Import Project="$(RepoRoot)eng/Tests.props"
           Condition="$(_CheatEngineClientFolder.StartsWith('tests/', System.StringComparison.OrdinalIgnoreCase))"/>
   <Import Project="$(RepoRoot)eng/Templates.props"

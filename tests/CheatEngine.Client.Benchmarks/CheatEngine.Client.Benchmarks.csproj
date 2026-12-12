@@ -6,8 +6,8 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <ProjectReference Include="../../libs/CheatEngine.Client.Extensions.DependencyInjection/CheatEngine.Client.Extensions.DependencyInjection.csproj"/>
-    <ProjectReference Include="../../libs/CheatEngine.Client.Fluent/CheatEngine.Client.Fluent.csproj"/>
+    <ProjectReference Include="../../src/CheatEngine.Client.Extensions.DependencyInjection/CheatEngine.Client.Extensions.DependencyInjection.csproj"/>
+    <ProjectReference Include="../../src/CheatEngine.Client.Fluent/CheatEngine.Client.Fluent.csproj"/>
     <PackageReference Include="BenchmarkDotNet"/>
   </ItemGroup>
 

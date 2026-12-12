@@ -20,8 +20,8 @@ namespace CheatEngine.Client.Tests.SdkContract;
 public sealed class ConsumedSdkIdentityEmbeddingTests
 {
 	private const string MetadataPrefix = "CheatEngine.Client.ConsumedSdk.";
-	private const string CoreProject = "libs/CheatEngine.Client.Core/CheatEngine.Client.Core.csproj";
-	private const string CoreLockFile = "libs/CheatEngine.Client.Core/packages.lock.json";
+	private const string CoreProject = "src/CheatEngine.Client.Core/CheatEngine.Client.Core.csproj";
+	private const string CoreLockFile = "src/CheatEngine.Client.Core/packages.lock.json";
 	private const string PackageIdentityGuard = "CheatEngineClientRequireConsumedSdkIdentity";
 	private const string SourceRootGuard = "CheatEngineClientValidateSdkSourceRoot";
 

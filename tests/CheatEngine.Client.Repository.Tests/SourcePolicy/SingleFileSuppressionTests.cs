@@ -14,7 +14,7 @@ namespace CheatEngine.Client.Repository.Tests.SourcePolicy;
 /// </summary>
 public sealed partial class SingleFileSuppressionTests
 {
-	private const string PluginBuilderSource = "libs/CheatEngine.Client.Hosting/CheatEnginePluginBuilder.cs";
+	private const string PluginBuilderSource = "src/CheatEngine.Client.Hosting/CheatEnginePluginBuilder.cs";
 
 	/// <summary>This policy test, which names the diagnostic in order to look for it.</summary>
 	private const string PolicySource =

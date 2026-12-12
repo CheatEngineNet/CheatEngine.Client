@@ -38,8 +38,8 @@ public sealed partial class AotProbeCoverageTests
 
 	private static readonly string[] FluentBaselines =
 	[
-		"libs/CheatEngine.Client.Fluent/PublicAPI.Shipped.txt",
-		"libs/CheatEngine.Client.Fluent/PublicAPI.Unshipped.txt"
+		"src/CheatEngine.Client.Fluent/PublicAPI.Shipped.txt",
+		"src/CheatEngine.Client.Fluent/PublicAPI.Unshipped.txt"
 	];
 
 	/// <summary>A PublicAPI excerpt in the baseline format, with a short namespace.</summary>

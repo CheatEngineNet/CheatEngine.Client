@@ -49,7 +49,7 @@ and the mapping of every SDK release kind onto a lease whose `Dispose` never thr
 proves that diagnostic events are never emitted inside a dispatched callback, carry only closed names, counts and
 epochs (Q46), and that a throwing sink changes no result.
 
-`Composition/FluentAobTerminalCompositionTests` compiles in the Fluent AOB terminals (`libs/CheatEngine.Client.Fluent/Scanning`)
+`Composition/FluentAobTerminalCompositionTests` compiles in the Fluent AOB terminals (`src/CheatEngine.Client.Fluent/Scanning`)
 and runs `FirstOrNone`, `RequireSingle` and `Take` against the real `PatternScanner` on the bounded, managed-filter and
 unscoped routes: factual zeros, `nil` results, a bounded destination full of rows outside the request, and a match next
 to rows that straddle the module end, which `RequireSingle` never reports as ambiguous.

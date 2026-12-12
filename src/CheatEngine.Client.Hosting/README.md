@@ -242,7 +242,7 @@ it is the reviewed package, another release of the supported major that the pack
 that range, the package evidence state, and the supported host profile id `ce-7.7.0.10621-x64-managed-hostfxr`. It is
 built from assembly metadata only: no path, no file read, and no Lua call. The Core diagnostic events (1000–1800) are
 described in the
-[`CheatEngine.Client.Core` README](https://github.com/CheatEngineNet/CheatEngine.Client/blob/main/libs/CheatEngine.Client.Core/README.md#diagnostics-events).
+[`CheatEngine.Client.Core` README](https://github.com/CheatEngineNet/CheatEngine.Client/blob/main/src/CheatEngine.Client.Core/README.md#diagnostics-events).
 
 Each failed stage is logged as event 6 with the activation epoch, the stable stage name, and the exception **type**
 name only; event 7 reports how many stages were attempted and how many failed; event 5 reports the failure count.

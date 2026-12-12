@@ -29,6 +29,8 @@ ship.
 
 ### Changed
 
+- Runtime projects now live under `src/`, alongside the Client facade.
+
 - New `ceplugin` projects default to `net11.0`. Use `--framework net10.0` for a host configured for .NET 10.
 
 ### Security

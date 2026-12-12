@@ -12,7 +12,7 @@ namespace CheatEngine.Client.Tests.Packaging;
 public sealed class SourceConsumerProfileTests
 {
 	private const string ValidationTarget = "CheatEngineClientValidatePluginProjectProfile";
-	private const string HostingTargets = "libs/CheatEngine.Client.Hosting/buildTransitive/CheatEngine.Client.Hosting.targets";
+	private const string HostingTargets = "src/CheatEngine.Client.Hosting/buildTransitive/CheatEngine.Client.Hosting.targets";
 	private const string ClientFacade = "src/CheatEngine.Client/CheatEngine.Client.csproj";
 
 	[Fact]
@@ -28,6 +28,22 @@ public sealed class SourceConsumerProfileTests
 		Assert.True(result.ExitCode == 0, result.ToString());
 		Assert.DoesNotContain("CECLIENT001", result.StandardOutput, StringComparison.Ordinal);
 		Assert.DoesNotContain("CECLIENT002", result.StandardOutput, StringComparison.Ordinal);
+	}
+
+	[Theory]
+	[InlineData("libs")]
+	[InlineData("src")]
+	public async Task PluginGuardAcceptsBothSdkSourceLayoutsAsync(string layout)
+	{
+		using TemporaryDirectory directory = new("source-consumer-layout");
+		string root = directory.CreateDirectory("sdk");
+		string engine = await CreateProjectFileAsync(Path.Combine(root, layout, "CheatEngine.SDK.Engine"), "CheatEngine.SDK.Engine");
+		string hosting = await CreateProjectFileAsync(Path.Combine(root, layout, "CheatEngine.SDK.Hosting"), "CheatEngine.SDK.Hosting");
+		string project = await CreateConsumerProjectAsync(directory, root, [RepositoryLayout.Combine(ClientFacade), engine, hosting]);
+
+		DotNetProcessResult result = await RunValidationAsync(project);
+
+		Assert.True(result.ExitCode == 0, result.ToString());
 	}
 
 	[Fact]

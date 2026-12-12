@@ -163,8 +163,7 @@ public sealed partial class PublicApiFileTests
 	public void PendingOverloadSuppressionsOnlyShrink()
 	{
 		string[] suppressing = RepositoryRoot.EnumerateSourceFiles("*.cs")
-			.Where(static file => file.StartsWith("libs/", StringComparison.Ordinal) ||
-								  file.StartsWith("src/", StringComparison.Ordinal))
+			.Where(static file => file.StartsWith("src/", StringComparison.Ordinal))
 			.Where(static file => OverloadSuppression().IsMatch(File.ReadAllText(Path.Combine(RepositoryRoot.Path, file))))
 			.Order(StringComparer.Ordinal)
 			.ToArray();
@@ -181,8 +180,7 @@ public sealed partial class PublicApiFileTests
 	private static IEnumerable<string> ShippingProjects()
 	{
 		return RepositoryRoot.EnumerateSourceFiles("*.csproj")
-			.Where(static project => project.StartsWith("libs/", StringComparison.Ordinal) ||
-									 project.StartsWith("src/", StringComparison.Ordinal))
+			.Where(static project => project.StartsWith("src/", StringComparison.Ordinal))
 			.Order(StringComparer.Ordinal);
 	}
 

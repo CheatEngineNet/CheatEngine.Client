@@ -10,7 +10,7 @@ using CheatEngine.SDK.Engine.Values;
 namespace CheatEngine.Client.Core.Tests.Composition;
 
 /// <summary>
-///     Runs the Fluent AOB terminals, compiled in from <c>libs/CheatEngine.Client.Fluent/Scanning</c>, against Core's real
+///     Runs the Fluent AOB terminals, compiled in from <c>src/CheatEngine.Client.Fluent/Scanning</c>, against Core's real
 ///     <see cref="PatternScanner" /> and the AOB port doubles, route by route: <c>FirstOrNone</c>, <c>RequireSingle</c>
 ///     and <c>Take</c> judge the shapes Core publishes, not a scanner double's model of them.
 /// </summary>

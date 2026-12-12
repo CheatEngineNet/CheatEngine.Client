@@ -27,7 +27,7 @@ The Client runs in process inside an enabled Cheat Engine plugin. It is not a st
 | Other Client packages | None: `CheatEngine.Client` brings them, each at exactly its own version |
 
 The codes in parentheses are the build or restore errors that enforce a row; the
-[Hosting README](https://github.com/CheatEngineNet/CheatEngine.Client/blob/main/libs/CheatEngine.Client.Hosting/README.md#build-diagnostics)
+[Hosting README](https://github.com/CheatEngineNet/CheatEngine.Client/blob/main/src/CheatEngine.Client.Hosting/README.md#build-diagnostics)
 lists every `CECLIENT` build diagnostic. No build error enforces the .NET SDK row: an older compiler does not run the
 Lua generator and reports only warning CS9057, and only `dotnet new ceplugin` refuses an older SDK.
 
@@ -170,7 +170,7 @@ exist for the scenarios named below.
 
 The activation lifecycle, main-thread dispatch (`client.Dispatcher`), runtime facts (`client.Runtime`), dependency
 injection, options and modules are always available. The
-[Abstractions README](https://github.com/CheatEngineNet/CheatEngine.Client/blob/main/libs/CheatEngine.Client.Abstractions/README.md)
+[Abstractions README](https://github.com/CheatEngineNet/CheatEngine.Client/blob/main/src/CheatEngine.Client.Abstractions/README.md)
 is the reference for every contract, its failures and its limits, and describes each experimental API under its
 diagnostic id.
 
@@ -250,11 +250,11 @@ Extensions.DependencyInjection, Hosting and Fluent assemblies it brings. They li
 
 | Package | Read it for |
 |---|---|
-| [`CheatEngine.Client.Hosting`](https://github.com/CheatEngineNet/CheatEngine.Client/blob/main/libs/CheatEngine.Client.Hosting/README.md) | The plugin base class, the per-enable provider, logging, deployment and every `CECLIENT` build diagnostic |
-| [`CheatEngine.Client.Extensions.DependencyInjection`](https://github.com/CheatEngineNet/CheatEngine.Client/blob/main/libs/CheatEngine.Client.Extensions.DependencyInjection/README.md) | `builder.Client`, options, opt-ins, memory codecs and memory budgets |
-| [`CheatEngine.Client.Fluent`](https://github.com/CheatEngineNet/CheatEngine.Client/blob/main/libs/CheatEngine.Client.Fluent/README.md) | `Aob(...)`, `At(...)` and `Batch<T>()` builders |
-| [`CheatEngine.Client.Abstractions`](https://github.com/CheatEngineNet/CheatEngine.Client/blob/main/libs/CheatEngine.Client.Abstractions/README.md) | Every contract, failure and limit, the experimental APIs and the public API charter |
-| [`CheatEngine.Client.Core`](https://github.com/CheatEngineNet/CheatEngine.Client/blob/main/libs/CheatEngine.Client.Core/README.md) | The diagnostic events and the cost of Cheat Engine calls |
+| [`CheatEngine.Client.Hosting`](https://github.com/CheatEngineNet/CheatEngine.Client/blob/main/src/CheatEngine.Client.Hosting/README.md) | The plugin base class, the per-enable provider, logging, deployment and every `CECLIENT` build diagnostic |
+| [`CheatEngine.Client.Extensions.DependencyInjection`](https://github.com/CheatEngineNet/CheatEngine.Client/blob/main/src/CheatEngine.Client.Extensions.DependencyInjection/README.md) | `builder.Client`, options, opt-ins, memory codecs and memory budgets |
+| [`CheatEngine.Client.Fluent`](https://github.com/CheatEngineNet/CheatEngine.Client/blob/main/src/CheatEngine.Client.Fluent/README.md) | `Aob(...)`, `At(...)` and `Batch<T>()` builders |
+| [`CheatEngine.Client.Abstractions`](https://github.com/CheatEngineNet/CheatEngine.Client/blob/main/src/CheatEngine.Client.Abstractions/README.md) | Every contract, failure and limit, the experimental APIs and the public API charter |
+| [`CheatEngine.Client.Core`](https://github.com/CheatEngineNet/CheatEngine.Client/blob/main/src/CheatEngine.Client.Core/README.md) | The diagnostic events and the cost of Cheat Engine calls |
 | [`CheatEngine.Client.Templates`](https://github.com/CheatEngineNet/CheatEngine.Client/blob/main/templates/CheatEngine.Client.Templates/README.md) | `dotnet new ceplugin` |
 
 Changes are listed in the [CHANGELOG](https://github.com/CheatEngineNet/CheatEngine.Client/blob/main/CHANGELOG.md).

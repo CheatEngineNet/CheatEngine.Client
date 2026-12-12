@@ -8,13 +8,13 @@ namespace CheatEngine.Client.Tests.Packaging;
 /// </summary>
 public sealed class BuildGuardTests
 {
-	private const string SdkFacingLibrary = "libs/CheatEngine.Client.Hosting/CheatEngine.Client.Hosting.csproj";
+	private const string SdkFacingLibrary = "src/CheatEngine.Client.Hosting/CheatEngine.Client.Hosting.csproj";
 	private const string SdkPinGuard = "CheatEngineClientValidateSdkPin";
 	private const string SdkPackGuard = "CheatEngineClientRefuseUnsupportedSdkPack";
 	private const string GeneratorProject =
 		"source-generators/CheatEngine.Client.SourceGenerators.Lua/CheatEngine.Client.SourceGenerators.Lua.csproj";
 	private const string RoslynPinGuard = "CheatEngineClientCheckRoslynPin";
-	private const string PackableLibrary = "libs/CheatEngine.Client.Fluent/CheatEngine.Client.Fluent.csproj";
+	private const string PackableLibrary = "src/CheatEngine.Client.Fluent/CheatEngine.Client.Fluent.csproj";
 	private const string LockstepGuard = "CheatEngineClientValidateLockstepVersion";
 	private const string SbomGuard = "CheatEngineClientRequireSbom";
 	private const string ShippingSettingsGuard = "CheatEngineClientValidateShippingPackageSettings";

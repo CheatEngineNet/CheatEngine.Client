@@ -8,11 +8,11 @@ public sealed class PackageMetadataTests
 	/// <summary>The seven packable projects, one per shipped package id; the release workflow tests compare their ids.</summary>
 	internal static readonly string[] PackableProjects =
 	[
-		"libs/CheatEngine.Client.Abstractions/CheatEngine.Client.Abstractions.csproj",
-		"libs/CheatEngine.Client.Core/CheatEngine.Client.Core.csproj",
-		"libs/CheatEngine.Client.Extensions.DependencyInjection/CheatEngine.Client.Extensions.DependencyInjection.csproj",
-		"libs/CheatEngine.Client.Fluent/CheatEngine.Client.Fluent.csproj",
-		"libs/CheatEngine.Client.Hosting/CheatEngine.Client.Hosting.csproj",
+		"src/CheatEngine.Client.Abstractions/CheatEngine.Client.Abstractions.csproj",
+		"src/CheatEngine.Client.Core/CheatEngine.Client.Core.csproj",
+		"src/CheatEngine.Client.Extensions.DependencyInjection/CheatEngine.Client.Extensions.DependencyInjection.csproj",
+		"src/CheatEngine.Client.Fluent/CheatEngine.Client.Fluent.csproj",
+		"src/CheatEngine.Client.Hosting/CheatEngine.Client.Hosting.csproj",
 		"src/CheatEngine.Client/CheatEngine.Client.csproj",
 		"templates/CheatEngine.Client.Templates/CheatEngine.Client.Templates.csproj"
 	];

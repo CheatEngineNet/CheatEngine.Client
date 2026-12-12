@@ -17,7 +17,7 @@ public sealed partial class InterfaceStabilityRemarkTests
 	private const string ImplementableMarker = "<b>Implementable.</b>";
 	private const string FrozenBullet = "- **Frozen for all of 1.x:**";
 
-	private static readonly string[] VersioningReadmes = ["README.md", "src/CheatEngine.Client/README.md"];
+	private static readonly string[] VersioningReadmes = ["README.md", "CLIENT-GUIDE.md", "src/CheatEngine.Client/README.md"];
 
 	[Fact]
 	public void EveryPublicInterfaceStatesWhetherItIsCallOnlyOrImplementable()
@@ -70,8 +70,7 @@ public sealed partial class InterfaceStabilityRemarkTests
 	{
 		List<PublicInterface> interfaces = [];
 		foreach (string file in RepositoryRoot.EnumerateSourceFiles("*.cs")
-					 .Where(static path => path.StartsWith("libs/", StringComparison.Ordinal) ||
-										   path.StartsWith("src/", StringComparison.Ordinal))
+					 .Where(static path => path.StartsWith("src/", StringComparison.Ordinal))
 					 .Order(StringComparer.Ordinal))
 		{
 			string[] lines = File.ReadAllLines(Path.Combine(RepositoryRoot.Path, file));

@@ -25,9 +25,9 @@ public sealed partial class ClientExperimentalDiagnosticsTests
 	private const string ExperimentalAttributeType = "System.Diagnostics.CodeAnalysis.ExperimentalAttribute";
 
 	private const string ExpectedUrlFormat =
-		"https://github.com/CheatEngineNet/CheatEngine.Client/blob/main/libs/CheatEngine.Client.Abstractions/README.md#{0}";
+		"https://github.com/CheatEngineNet/CheatEngine.Client/blob/main/src/CheatEngine.Client.Abstractions/README.md#{0}";
 
-	private const string AbstractionsReadme = "libs/CheatEngine.Client.Abstractions/README.md";
+	private const string AbstractionsReadme = "src/CheatEngine.Client.Abstractions/README.md";
 
 	private const string DiagnosticsType = "CheatEngine.Client.ClientExperimentalDiagnostics";
 
@@ -51,8 +51,8 @@ public sealed partial class ClientExperimentalDiagnosticsTests
 	/// <summary>The only places that may suppress an experimental Client diagnostic.</summary>
 	private static readonly string[] SuppressionRoots =
 	[
-		"libs/CheatEngine.Client.Core/",
-		"libs/CheatEngine.Client.Extensions.DependencyInjection/",
+		"src/CheatEngine.Client.Core/",
+		"src/CheatEngine.Client.Extensions.DependencyInjection/",
 		"tests/"
 	];
 
@@ -122,7 +122,7 @@ public sealed partial class ClientExperimentalDiagnosticsTests
 		foreach (string file in EnumerateScannedFiles())
 		{
 			string relative = Path.GetRelativePath(RepositoryLayout.Root, file).Replace('\\', '/');
-			if (!relative.StartsWith("libs/", StringComparison.Ordinal) ||
+			if (!relative.StartsWith("src/", StringComparison.Ordinal) ||
 				!relative.EndsWith(".cs", StringComparison.OrdinalIgnoreCase))
 			{
 				continue;
@@ -217,7 +217,7 @@ public sealed partial class ClientExperimentalDiagnosticsTests
 		];
 
 		// Core implements the experimental APIs, so the scan cannot pass vacuously.
-		Assert.Contains("libs/CheatEngine.Client.Core/CheatEngine.Client.Core.csproj", suppressing);
+		Assert.Contains("src/CheatEngine.Client.Core/CheatEngine.Client.Core.csproj", suppressing);
 		Assert.True(offenders.Length == 0,
 			"Only Core, DI and tests/ may suppress an experimental Client diagnostic (CECLIENT5xxx); a consumer-facing " +
 			"project, the template or Fluent must not:" + Environment.NewLine + string.Join(Environment.NewLine, offenders));
@@ -286,7 +286,7 @@ public sealed partial class ClientExperimentalDiagnosticsTests
 	{
 		foreach (string file in (string[]) ["PublicAPI.Shipped.txt", "PublicAPI.Unshipped.txt"])
 		{
-			string path = RepositoryLayout.Combine($"libs/{assemblyName}/{file}");
+			string path = RepositoryLayout.Combine($"src/{assemblyName}/{file}");
 			Assert.True(File.Exists(path), $"{assemblyName} ships experimental APIs but has no {file}.");
 			foreach (string line in File.ReadAllLines(path))
 			{

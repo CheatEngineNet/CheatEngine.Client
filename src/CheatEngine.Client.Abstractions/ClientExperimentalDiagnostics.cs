@@ -21,7 +21,7 @@ internal static class ClientExperimentalDiagnostics
 {
 	/// <summary>The documentation address of every experimental API; <c>{0}</c> is the diagnostic id.</summary>
 	internal const string UrlFormat =
-		"https://github.com/CheatEngineNet/CheatEngine.Client/blob/main/libs/CheatEngine.Client.Abstractions/README.md#{0}";
+		"https://github.com/CheatEngineNet/CheatEngine.Client/blob/main/src/CheatEngine.Client.Abstractions/README.md#{0}";
 
 	/// <summary>Value scans over Cheat Engine scan sessions (<c>IValueScanner</c> and its types).</summary>
 	internal const string ValueScans = "CECLIENT5001";

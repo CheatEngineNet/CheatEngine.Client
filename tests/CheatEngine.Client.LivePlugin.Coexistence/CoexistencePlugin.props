@@ -29,7 +29,7 @@
 
   <ItemGroup>
     <!-- Exercise the changed Client source graph; a future package smoke remains the package-consumer gate. -->
-    <ProjectReference Include="$(MSBuildThisFileDirectory)..\..\libs\CheatEngine.Client.Hosting\CheatEngine.Client.Hosting.csproj"/>
+    <ProjectReference Include="$(MSBuildThisFileDirectory)..\..\src\CheatEngine.Client.Hosting\CheatEngine.Client.Hosting.csproj"/>
     <ProjectReference Include="$(MSBuildThisFileDirectory)..\..\source-generators\CheatEngine.Client.SourceGenerators.Lua\CheatEngine.Client.SourceGenerators.Lua.csproj"
                       OutputItemType="Analyzer"
                       ReferenceOutputAssembly="false"
@@ -43,6 +43,6 @@
 
   <!-- Use the same complete-closure deployment mechanics as the Hosting package without misrepresenting this
        source-graph fixture as an isolated Client package consumer. -->
-  <Import Project="$(MSBuildThisFileDirectory)..\..\libs\CheatEngine.Client.Hosting\buildTransitive\CheatEngine.Client.Hosting.targets"/>
+  <Import Project="$(MSBuildThisFileDirectory)..\..\src\CheatEngine.Client.Hosting\buildTransitive\CheatEngine.Client.Hosting.targets"/>
 
 </Project>

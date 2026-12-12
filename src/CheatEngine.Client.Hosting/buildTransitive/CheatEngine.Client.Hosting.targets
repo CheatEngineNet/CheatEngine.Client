@@ -12,7 +12,7 @@
   -->
   <PropertyGroup>
     <_CheatEngineClientHelpLink>https://github.com/CheatEngineNet/CheatEngine.Client</_CheatEngineClientHelpLink>
-    <_CheatEngineClientHelpLink>$(_CheatEngineClientHelpLink)/blob/main/libs</_CheatEngineClientHelpLink>
+    <_CheatEngineClientHelpLink>$(_CheatEngineClientHelpLink)/blob/main/src</_CheatEngineClientHelpLink>
     <_CheatEngineClientHelpLink>$(_CheatEngineClientHelpLink)/CheatEngine.Client.Hosting</_CheatEngineClientHelpLink>
     <_CheatEngineClientHelpLink>$(_CheatEngineClientHelpLink)/README.md#</_CheatEngineClientHelpLink>
   </PropertyGroup>
@@ -21,8 +21,10 @@
           BeforeTargets="CheatEngineSdkRequireX64Platform;BeforeBuild;PrepareForBuild;CoreCompile"
           Condition="'$(CheatEngineClientPluginProject)' == 'true' and '$(CheatEngineClientSkipPluginProjectValidation)' != 'true'">
     <PropertyGroup>
-      <_CheatEngineClientExpectedEngineSource Condition="'$(CheatEngineSdkSourceRoot)' != ''">$([MSBuild]::NormalizePath('$(CheatEngineSdkSourceRoot)', 'libs', 'CheatEngine.SDK.Engine', 'CheatEngine.SDK.Engine.csproj'))</_CheatEngineClientExpectedEngineSource>
-      <_CheatEngineClientExpectedHostingSource Condition="'$(CheatEngineSdkSourceRoot)' != ''">$([MSBuild]::NormalizePath('$(CheatEngineSdkSourceRoot)', 'libs', 'CheatEngine.SDK.Hosting', 'CheatEngine.SDK.Hosting.csproj'))</_CheatEngineClientExpectedHostingSource>
+      <_CheatEngineClientSdkRuntimeDirectory Condition="Exists('$(CheatEngineSdkSourceRoot)/src/CheatEngine.SDK.Engine/CheatEngine.SDK.Engine.csproj')">src</_CheatEngineClientSdkRuntimeDirectory>
+      <_CheatEngineClientSdkRuntimeDirectory Condition="'$(_CheatEngineClientSdkRuntimeDirectory)' == ''">libs</_CheatEngineClientSdkRuntimeDirectory>
+      <_CheatEngineClientExpectedEngineSource Condition="'$(CheatEngineSdkSourceRoot)' != ''">$([MSBuild]::NormalizePath('$(CheatEngineSdkSourceRoot)', '$(_CheatEngineClientSdkRuntimeDirectory)', 'CheatEngine.SDK.Engine', 'CheatEngine.SDK.Engine.csproj'))</_CheatEngineClientExpectedEngineSource>
+      <_CheatEngineClientExpectedHostingSource Condition="'$(CheatEngineSdkSourceRoot)' != ''">$([MSBuild]::NormalizePath('$(CheatEngineSdkSourceRoot)', '$(_CheatEngineClientSdkRuntimeDirectory)', 'CheatEngine.SDK.Hosting', 'CheatEngine.SDK.Hosting.csproj'))</_CheatEngineClientExpectedHostingSource>
       <_CheatEngineClientExpectedFacadeSource>$([MSBuild]::NormalizePath('$(MSBuildThisFileDirectory)', '../../../src/CheatEngine.Client/CheatEngine.Client.csproj'))</_CheatEngineClientExpectedFacadeSource>
     </PropertyGroup>
     <ItemGroup>

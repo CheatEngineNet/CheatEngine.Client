@@ -149,6 +149,23 @@ public sealed class ClientActivationLifecycleTests
 			events);
 	}
 
+	[Fact]
+	public void CleanupPhasesSelectOnlyTheirParticipantsAndRemainIndependent()
+	{
+		List<string> events = [];
+		ClientActivationLifecycle lifecycle = CreateLifecycle(events, out _,
+			new RecordingResourceModule("resources", events),
+			new RecordingModule("ordinary", events),
+			new RecordingNotificationModule("notification", events));
+		lifecycle.Enable(_ => { });
+
+		Assert.Empty(lifecycle.NotifyDeactivated());
+		Assert.Empty(lifecycle.ReleaseOwnedResources());
+		Assert.Empty(lifecycle.NotifyDeactivated());
+		Assert.Empty(lifecycle.ReleaseOwnedResources());
+		Assert.Equal(["resources.enabled", "ordinary.enabled", "notification.enabled", "notification.notified", "resources.resources"], events);
+	}
+
 	private static ClientActivationLifecycle CreateLifecycle(
 		List<string> events,
 		out ICheatEngineClient client,

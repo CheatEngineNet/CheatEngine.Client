@@ -23,7 +23,7 @@ public sealed partial class QualificationEvidenceTests
 	private const string TableEnd = "<!-- capability-table:end -->";
 	private const int RegexTimeoutMilliseconds = 1000;
 
-	private static readonly string[] ClaimDocumentNames = ["README.md", "CHANGELOG.md", "RELEASING.md"];
+	private static readonly string[] ClaimDocumentNames = ["README.md", "CLIENT-GUIDE.md", "CHANGELOG.md", "RELEASING.md"];
 
 	[Fact]
 	public void NoQualificationClaimWithoutCommittedEvidence()

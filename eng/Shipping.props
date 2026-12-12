@@ -1,5 +1,5 @@
 <Project>
-  <!-- Profile for src/ and libs/: the assemblies a consumer builds against. -->
+  <!-- Shared profile for the assemblies under src/ that consumers build against. -->
 
   <PropertyGroup>
     <TargetFrameworks Condition="'$(NETCoreSdkVersion)' == '11.0.101'">net11.0;net10.0</TargetFrameworks>

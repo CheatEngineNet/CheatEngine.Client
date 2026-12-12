@@ -18,14 +18,12 @@
     <File Path="eng/Templates.props" />
     <File Path="eng/Tests.props" />
   </Folder>
-  <Folder Name="/libs/">
-    <Project Path="libs/CheatEngine.Client.Abstractions/CheatEngine.Client.Abstractions.csproj" />
-    <Project Path="libs/CheatEngine.Client.Core/CheatEngine.Client.Core.csproj" />
-    <Project Path="libs/CheatEngine.Client.Extensions.DependencyInjection/CheatEngine.Client.Extensions.DependencyInjection.csproj" />
-    <Project Path="libs/CheatEngine.Client.Fluent/CheatEngine.Client.Fluent.csproj" />
-    <Project Path="libs/CheatEngine.Client.Hosting/CheatEngine.Client.Hosting.csproj" />
-  </Folder>
   <Folder Name="/src/">
+    <Project Path="src/CheatEngine.Client.Abstractions/CheatEngine.Client.Abstractions.csproj" />
+    <Project Path="src/CheatEngine.Client.Core/CheatEngine.Client.Core.csproj" />
+    <Project Path="src/CheatEngine.Client.Extensions.DependencyInjection/CheatEngine.Client.Extensions.DependencyInjection.csproj" />
+    <Project Path="src/CheatEngine.Client.Fluent/CheatEngine.Client.Fluent.csproj" />
+    <Project Path="src/CheatEngine.Client.Hosting/CheatEngine.Client.Hosting.csproj" />
     <Project Path="src/CheatEngine.Client/CheatEngine.Client.csproj" />
   </Folder>
   <Folder Name="/source-generators/">

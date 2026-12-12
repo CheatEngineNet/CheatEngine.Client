@@ -9,7 +9,7 @@ namespace CheatEngine.Client.Repository.Tests.Packaging;
 /// The shipped sources and the template never describe a CheatEngine.SDK the Client no longer consumes, nor a move to
 /// the one it already consumes: no "SDK 1.0.0", no "SDK 2.0" owners still to come, no migration guide, and no promise
 /// of what happens "when the Client migrates" or "until the SDK 2.0". The phrases are found across wrapped lines and
-/// comment markers, in every text file of <c>libs/</c>, <c>src/</c>, <c>source-generators/</c> and <c>templates/</c>.
+/// comment markers, in every text file of <c>src/</c>, <c>source-generators/</c> and <c>templates/</c>.
 /// </summary>
 public sealed partial class NoStaleSdkWordingTests
 {

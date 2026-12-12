@@ -809,7 +809,7 @@ an address, expression, path, script, message, exception, or failure object. The
 (runtime snapshots, capability refusals, target-selection changes, pointer-width refusals, batch counts, table
 generations, activation and symbol outcomes, scan metrics, Lua durations, cleanup failures, lease releases, and the
 warning for an Auto Assembler patch applied after a target change) follow the same rule; the
-[`CheatEngine.Client.Core` README](https://github.com/CheatEngineNet/CheatEngine.Client/blob/main/libs/CheatEngine.Client.Core/README.md#diagnostics-events)
+[`CheatEngine.Client.Core` README](https://github.com/CheatEngineNet/CheatEngine.Client/blob/main/src/CheatEngine.Client.Core/README.md#diagnostics-events)
 lists them.
 
 ### Typed memory routes

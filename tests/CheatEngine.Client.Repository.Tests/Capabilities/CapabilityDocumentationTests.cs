@@ -21,11 +21,11 @@ public sealed partial class CapabilityDocumentationTests
 {
 	private const string StartMarker = "<!-- capability-table:start -->";
 	private const string EndMarker = "<!-- capability-table:end -->";
-	private const string AbstractionsReadme = "libs/CheatEngine.Client.Abstractions/README.md";
-	private const string CapabilityIdSource = "libs/CheatEngine.Client.Abstractions/Runtime/ClientCapabilityId.cs";
+	private const string AbstractionsReadme = "src/CheatEngine.Client.Abstractions/README.md";
+	private const string CapabilityIdSource = "src/CheatEngine.Client.Abstractions/Runtime/ClientCapabilityId.cs";
 	private const string CapabilityIdDeclarationPrefix = "public static ClientCapabilityId ";
-	private const string CatalogSource = "libs/CheatEngine.Client.Core/Domains/ClientCapabilityCatalog.cs";
-	private const string CoreLockFile = "libs/CheatEngine.Client.Core/packages.lock.json";
+	private const string CatalogSource = "src/CheatEngine.Client.Core/Domains/ClientCapabilityCatalog.cs";
+	private const string CoreLockFile = "src/CheatEngine.Client.Core/packages.lock.json";
 	private const string QualificationColumn = "Qualification";
 
 	/// <summary>The optional column of a plugin-author table that says what 1.0 offers for each capability.</summary>
