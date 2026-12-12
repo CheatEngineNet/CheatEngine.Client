@@ -52,10 +52,10 @@
            Code="CECLIENT002"
            HelpLink="$(_CheatEngineClientHelpLink)CECLIENT002"
            Text="Cheat Engine plugin projects must reference CheatEngine.Client directly so the supported high-level plugin contract is explicit."/>
-    <Error Condition="'$(TargetFramework)' != 'net10.0'"
+    <Error Condition="'$(TargetFramework)' != 'net10.0' and '$(TargetFramework)' != 'net11.0'"
            Code="CECLIENT005"
            HelpLink="$(_CheatEngineClientHelpLink)CECLIENT005"
-           Text="Cheat Engine Client plugin projects must target net10.0."/>
+           Text="Cheat Engine Client plugin projects must target net10.0 or net11.0."/>
     <Error Condition="'$(LangVersion)' != '14.0'"
            Code="CECLIENT006"
            HelpLink="$(_CheatEngineClientHelpLink)CECLIENT006"

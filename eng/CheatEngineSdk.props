@@ -62,6 +62,8 @@
     <_CheatEngineSdkSourceDirectory Condition="'$(CheatEngineSdkSourceMode)' == 'true'">$([MSBuild]::EnsureTrailingSlash($([System.IO.Path]::GetFullPath('$(CheatEngineSdkSourceRoot)'))))</_CheatEngineSdkSourceDirectory>
     <CheatEngineSdkEngineProject Condition="'$(CheatEngineSdkSourceMode)' == 'true'">$(_CheatEngineSdkSourceDirectory)libs/CheatEngine.SDK.Engine/CheatEngine.SDK.Engine.csproj</CheatEngineSdkEngineProject>
     <CheatEngineSdkHostingProject Condition="'$(CheatEngineSdkSourceMode)' == 'true'">$(_CheatEngineSdkSourceDirectory)libs/CheatEngine.SDK.Hosting/CheatEngine.SDK.Hosting.csproj</CheatEngineSdkHostingProject>
+    <!-- Capture a workspace override before assigning the SDK 10 default. A separate SDK 11 path wins. -->
+    <CheatEngineSdk11SourceLockFileDirectory Condition="'$(CheatEngineSdkSourceMode)' == 'true' and '$(CheatEngineSdk11SourceLockFileDirectory)' == '' and '$(CheatEngineSourceLockFileDirectory)' != ''">$(CheatEngineSourceLockFileDirectory)</CheatEngineSdk11SourceLockFileDirectory>
     <CheatEngineSourceLockFileDirectory Condition="'$(CheatEngineSdkSourceMode)' == 'true' and '$(CheatEngineSourceLockFileDirectory)' == ''">$(MSBuildThisFileDirectory)locks/source</CheatEngineSourceLockFileDirectory>
     <NuGetLockFilePath Condition="'$(CheatEngineSdkSourceMode)' == 'true' and '$(CheatEngineSourceLockFileDirectory)' != ''">$(CheatEngineSourceLockFileDirectory)/$(MSBuildProjectName).lock.json</NuGetLockFilePath>
     <CheatEngineSdkVersion>2.0.2</CheatEngineSdkVersion>

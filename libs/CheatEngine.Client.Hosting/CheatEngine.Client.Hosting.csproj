@@ -36,7 +36,8 @@
   </ItemGroup>
 
   <!-- Pack only the generator's own DLL. Roslyn supplies its compiler dependencies at consumer build time. -->
-  <Target Name="_CheatEngineClientHostingPackLuaGenerator" DependsOnTargets="ResolveProjectReferences">
+  <Target Name="_CheatEngineClientHostingPackLuaGenerator" DependsOnTargets="ResolveProjectReferences"
+          Condition="'$(TargetFramework)' == 'net10.0'">
     <ItemGroup>
       <TfmSpecificPackageFile Include="@(Analyzer-&gt;WithMetadataValue('PackAsAnalyzer', 'true'))"
                               PackagePath="analyzers/dotnet/cs"/>

@@ -61,11 +61,7 @@ public sealed partial class ToolchainPinTests
 		Assert.Matches(RecommendedAnalysisLevel(), pin);
 		Assert.Equal("$(_CheatEngineClientPinnedAnalysisLevel)", SingleUnconditionalProperty(props, "AnalysisLevel"));
 
-		using JsonDocument globalJson = ReadGlobalJson();
-		string sdkVersion = globalJson.RootElement.GetProperty("sdk").GetProperty("version").GetString() ?? string.Empty;
-		string sdkMajorMinor = string.Join('.', sdkVersion.Split('.').Take(2));
-		Assert.True(pin.StartsWith(sdkMajorMinor + "-", StringComparison.Ordinal),
-			$"AnalysisLevel pin '{pin}' must follow the pinned SDK {sdkVersion}: raise both together.");
+		Assert.Equal("10.0-recommended", pin);
 	}
 
 	[Fact]

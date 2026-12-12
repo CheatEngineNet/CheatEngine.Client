@@ -5,7 +5,7 @@
 ## Context
 
 `CheatEngine.Client.Templates` is the content-only NuGet package that provides the `dotnet new ceplugin` template. It
-creates a C# 14, .NET 10, x64, managed in-process Cheat Engine plugin whose composition starts from
+creates a C# 14, .NET 11, x64, managed in-process Cheat Engine plugin whose composition starts from
 `CheatEngineClientPlugin`.
 
 ## Why this project exists
@@ -19,8 +19,10 @@ Cheat Engine plugins need a direct reference to both packages below:
 
 The template makes that deployment-critical relationship explicit. Its
 `<CheatEngineClientPluginProject>true</CheatEngineClientPluginProject>` marker activates Hosting's full plugin profile:
-both references remain direct, exactly one Client plugin is required, and the `net10.0`/C# 14/x64-or-AnyCPU host
-contract is checked before compilation.
+both references remain direct, exactly one Client plugin is required, and the framework, C# 14 and x64-or-AnyCPU
+profile is checked before compilation. The template defaults to `net11.0`; use
+`dotnet new ceplugin --framework net10.0` for a .NET 10 host or with only the .NET 10 SDK. Each plugin needs a
+compatible host runtime.
 
 ## How it helps improve CheatEngine.Client
 
@@ -36,7 +38,11 @@ the opt-in live gate, so the template does not use them.
 
 ## Create a plugin
 
-Install the published template, then instantiate it from the directory that should contain the new project:
+The template built from `main` defaults to .NET 11. The published 1.2.0 template creates a .NET 10 plugin.
+For the .NET 11 version, follow the [local package instructions](https://cheatenginenet.github.io/docs/client/getting-started/#build-the-net-11-template).
+Use `dotnet new ceplugin --framework net10.0` with the dual-target template for a .NET 10 host.
+
+For the published template, run the following commands in your project directory.
 
 ```powershell
 dotnet new install CheatEngine.Client.Templates

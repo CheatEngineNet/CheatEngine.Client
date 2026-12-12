@@ -157,7 +157,7 @@ public sealed partial class TemplateInstantiationTests(PackagedClientFeedFixture
 		string root = fixture.CreateDirectory("template-name-folder");
 
 		DotNetProcessResult created =
-			await fixture.RunAsync(root, "new", "ceplugin", "--name", "Named.Plugin", "--no-restore");
+			await fixture.RunAsync(root, "new", "ceplugin", "--framework", "net10.0", "--name", "Named.Plugin", "--no-restore");
 
 		Assert.True(created.ExitCode == 0, created.ToString());
 		Assert.True(File.Exists(Path.Combine(root, "Named.Plugin", "Named.Plugin.csproj")), created.ToString());
@@ -205,7 +205,7 @@ public sealed partial class TemplateInstantiationTests(PackagedClientFeedFixture
 	private async Task<string> InstantiateAsync(string root, string name, params string[] options)
 	{
 		string directory = Path.Combine(root, name);
-		string[] arguments = ["new", "ceplugin", "--name", name, "--output", directory, .. options];
+		string[] arguments = ["new", "ceplugin", "--framework", "net10.0", "--name", name, "--output", directory, .. options];
 		DotNetProcessResult created = await fixture.RunAsync(root, arguments);
 		Assert.True(created.ExitCode == 0, created.ToString());
 		Assert.True(File.Exists(Path.Combine(directory, name + ".csproj")), created.ToString());

@@ -1,15 +1,14 @@
 # Contributing to CheatEngine.Client
 
-Thanks for contributing. CheatEngine.Client is a Windows x64, .NET 10 layer for in-process Cheat Engine 7.7 plugins,
+Thanks for contributing. CheatEngine.Client is a Windows x64 library targeting .NET 11 and .NET 10 for in-process Cheat Engine 7.7 plugins,
 built on the pinned `CheatEngine.SDK` Git submodule. Keep changes focused, preserve existing patterns, and update the documentation
 and tests that describe the behavior you change.
 
 ## Prerequisites
 
 - Windows x64
-- .NET SDK 10.0.405 exactly, as pinned in [`global.json`](global.json). `rollForward` is `disable`, so any other
-  SDK, a newer one included, stops the build with the install command:
-  `winget install Microsoft.DotNet.SDK.10 --version 10.0.405`
+- .NET SDK 11.0.101 exactly, as pinned in [`global.json`](global.json), and .NET SDK 10.0.405 for the
+  compatibility build and .NET 10 tests. Check both versions with `dotnet --list-sdks`.
 - PowerShell 7.4 or later, to run the CI checks locally (actionlint, zizmor, the lock-file check)
 - Git
 
@@ -32,6 +31,22 @@ also builds the submodule graph. Normal PR CI tests both configurations without 
 deleted, never skipped. The live qualification tests start a sandboxed Cheat Engine, so every command here, like CI,
 excludes them by trait; run without that filter, they fail with the instructions of their opt-in (see
 [Live qualification](#live-qualification)).
+
+### .NET 11 compatibility lane
+
+The default build uses .NET SDK 11.0.101. CI installs .NET SDK 10.0.405 alongside it and
+runs `pwsh -NoProfile -File eng/dotnet11/Verify.ps1` on Windows with both SDKs installed. The lane restores and builds
+both source and production package graphs, runs portable tests, publishes and runs the Native AOT probe,
+packs the production graph and checks package and template consumption. The template defaults to a `net11.0` plugin.
+Use `--framework net10.0` for a .NET 10 host.
+Two isolated applications restore and run the packed Client on `net10.0` and `net11.0`. Live host checks are separate.
+
+The Client runtime libraries ship both targets. A .NET SDK 10 source build selects only `net10.0`.
+SDK 11 uses the [additional locks](eng/locks/net11) for multi-target projects and SDK-specific tools.
+The SDK submodule selects its own locks. After dependency changes run `pwsh -NoProfile -File eng/Update-NuGetLocks.ps1`
+under both SDKs. To reproduce the compatibility job in a disposable checkout, copy
+[`eng/dotnet10/global.json`](eng/dotnet10/global.json) over the root pin and repeat the restore and Debug checks.
+Keep the SDK 11 pin in the commit. The lock refresh workflow generates a patch for both SDKs.
 
 ### Updating the SDK dependency
 
@@ -237,6 +252,10 @@ pull request that finds it; there is no scheduled job that re-runs threading-sen
 - Use file-scoped namespaces, explicit types instead of `var`, braces, explicit accessibility and `_camelCase` private
   fields. Constants and `static readonly` fields are PascalCase at every accessibility, and async methods end with
   `Async`. Test names are PascalCase sentences; async tests keep the `Async` suffix.
+- Keep consumer code building with warnings as errors. Describe parameters, results, errors and lifetime in XML.
+  Before deprecating a stable member, ship a compatible alternative and document the migration. When introducing
+  a warning-only `[Obsolete]` diagnostic, include a stable ID, help link and replacement in the message, XML summary
+  and changelog. Keep existing signatures and behavior throughout 1.x. Experimental opt-ins are a separate contract.
 - Public APIs require XML documentation. A public API change in Abstractions, Fluent, Hosting or the DI extensions is
   declared in that project's `PublicAPI.Unshipped.txt` (RS0016/RS0017 are errors); Core has no public API and the
   `CheatEngine.Client` facade ships no assembly. `PublicAPI.Shipped.txt` changes only in a release pull request, which

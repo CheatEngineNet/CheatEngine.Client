@@ -47,6 +47,7 @@ public sealed partial class WorkflowContractTests
 		["format"] = "Format",
 		["dependency-review"] = "Dependency review",
 		["lock-files"] = "Lock files",
+		["compatibility"] = ".NET 11 and .NET 10 compatibility",
 		["gate"] = "Gate"
 	};
 
@@ -605,6 +606,7 @@ public sealed partial class WorkflowContractTests
 		IReadOnlyList<WorkflowStep> steps = action.CompositeSteps;
 		WorkflowStep install = Assert.Single(steps, static step => step.UsesAction("actions/setup-dotnet"));
 		Assert.Equal("global.json", install.With("global-json-file"));
+		Assert.Equal("10.0.405", install.With("dotnet-version"));
 		Assert.Equal("inputs.cache", Yaml.NormalizeExpression(install.With("cache")));
 
 		WorkflowStep restore = Assert.Single(steps, static step => DotnetRestore().IsMatch(step.Run));

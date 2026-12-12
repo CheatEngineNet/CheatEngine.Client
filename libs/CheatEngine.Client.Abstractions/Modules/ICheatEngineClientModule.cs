@@ -7,12 +7,18 @@ namespace CheatEngine.Client.Modules;
 /// </remarks>
 public interface ICheatEngineClientModule
 {
-	/// <summary>Runs after the client scope and Lua runtime are active.</summary>
-	/// <param name="client">The client of the activation.</param>
+	/// <summary>Runs once per enable after the client scope and Lua runtime are active.</summary>
+	/// <param name="client">
+	///     The client for this activation. Use it only until <see cref="OnDisabling" /> returns.
+	///     A later enable supplies a new client.
+	/// </param>
 	public void OnEnabled(ICheatEngineClient client);
 
 	/// <summary>Runs before the client scope is disposed and the Lua runtime is detached.</summary>
-	/// <param name="client">The client of the activation that is stopping.</param>
+	/// <param name="client">
+	///     The client of the activation that is stopping. Release owned resources here and discard references
+	///     to this client before the callback returns.
+	/// </param>
 	/// <remarks>
 	///     When the plugin disables, it runs on Cheat Engine's main thread after
 	///     <see cref="ICheatEngineClient.Stopping" /> was cancelled and before the activation releases what it owns.

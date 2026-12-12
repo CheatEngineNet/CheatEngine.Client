@@ -9,7 +9,7 @@
 [![CI](https://img.shields.io/github/actions/workflow/status/CheatEngineNet/CheatEngine.Client/main-ci.yml?branch=main&style=flat-square&logo=githubactions&logoColor=white&labelColor=24292f)](https://github.com/CheatEngineNet/CheatEngine.Client/actions/workflows/main-ci.yml)
 [![OpenSSF Scorecard](https://img.shields.io/ossf-scorecard/github.com/CheatEngineNet/CheatEngine.Client?style=flat-square&label=OpenSSF%20Scorecard&labelColor=24292f)](https://scorecard.dev/viewer/?uri=github.com/CheatEngineNet/CheatEngine.Client)
 [![NuGet](https://img.shields.io/nuget/v/CheatEngine.Client?style=flat-square&logo=nuget&logoColor=white&labelColor=24292f&color=004880)](https://www.nuget.org/packages/CheatEngine.Client)
-[![.NET 10](https://img.shields.io/badge/.NET-10.0-512BD4?style=flat-square&logo=dotnet&logoColor=white&labelColor=24292f)](https://dotnet.microsoft.com/download/dotnet/10.0)
+[![.NET 11 and 10](https://img.shields.io/badge/.NET-11.0%20%7C%2010.0-512BD4?style=flat-square&logo=dotnet&logoColor=white&labelColor=24292f)](https://dotnet.microsoft.com/download/dotnet/11.0)
 [![Windows x64](https://img.shields.io/badge/platform-Windows%20x64-0078D4?style=flat-square&labelColor=24292f)](#requirements)
 
 [Quick start](#quick-start) · [Lifecycle](#the-plugin-lifecycle) · [Packages](#packages-and-direct-sdk-reference) · [Capabilities](#capability-status) · [Contributing](CONTRIBUTING.md)
@@ -40,12 +40,16 @@ A parent workspace can override the submodule by placing `CheatEngine.Source.pro
   <PropertyGroup>
     <CheatEngineSdkSourceRoot>$(MSBuildThisFileDirectory)CheatEngine.SDK</CheatEngineSdkSourceRoot>
     <CheatEngineSourceLockFileDirectory>$(MSBuildThisFileDirectory)locks</CheatEngineSourceLockFileDirectory>
+    <CheatEngineSdk11SourceLockFileDirectory>$(MSBuildThisFileDirectory)locks/net11</CheatEngineSdk11SourceLockFileDirectory>
   </PropertyGroup>
 </Project>
 ```
 
-The SDK root must contain its Engine and Hosting runtime projects. Source dependency locks live in `eng/locks/source/`
-unless the parent selects another directory. Parent-workspace settings are read during both restore and build;
+The SDK root must contain its Engine and Hosting runtime projects. Source dependency locks default to
+`eng/locks/net11/source/` with SDK 11 and `eng/locks/source/` with SDK 10. An existing workspace that sets only
+`CheatEngineSourceLockFileDirectory` keeps that location. Set `CheatEngineSdk11SourceLockFileDirectory` as shown
+above when using both SDKs so each graph has its own files. Restore and build both read these settings.
+
 `CheatEngineImportSourceSettings=false` disables that import and selects the nested submodule instead.
 Command-line properties can select an explicit SDK checkout.
 
@@ -94,9 +98,9 @@ A plugin project that consumes the packages needs:
 
 | Plugin project requirement | Value |
 |---|---|
-| Target framework | `net10.0` |
+| Target framework | `net11.0` by default, or `net10.0` |
 | Language | C# 14 (`<LangVersion>14.0</LangVersion>`) |
-| .NET SDK | 10.0.402 or later: the Lua generator packed in Hosting is compiled against Roslyn 5.9.0; an older compiler does not run it and reports only warning CS9057 |
+| .NET SDK | 10.0.402 or later for net10.0, or .NET SDK 11 for net11.0: the Lua generator packed in Hosting is compiled against Roslyn 5.9.0; an older compiler does not run it and reports only warning CS9057 |
 | Platform | Windows x64; `PlatformTarget` is `x64` or `AnyCPU` |
 | Cheat Engine host | 7.7 x64 (`cheatengine-x86_64.exe`), loading the plugin through its managed .NET host |
 | Plugin form | Framework-dependent managed plugin output folder, never a Native AOT DLL |
@@ -110,7 +114,7 @@ Building this repository needs:
 | Repository build requirement | Value |
 |---|---|
 | Operating system | Windows x64 |
-| .NET SDK | 10.0.405 exactly (`global.json` `rollForward: disable`); install it with `winget install Microsoft.DotNet.SDK.10 --version 10.0.405` |
+| .NET SDK | 11.0.101 for the default build and 10.0.405 for compatibility tests |
 | `CheatEngine.SDK` | The Git commit pinned by `externals/CheatEngine.SDK`; production packages use the reviewed SDK 2.0.2 from NuGet |
 | Tools | PowerShell 7.4 or later and Git, to run the CI checks locally ([CONTRIBUTING](CONTRIBUTING.md#prerequisites)) |
 | Cheat Engine | Only for the opt-in live qualification tests, never for an ordinary build or test run |
@@ -121,8 +125,13 @@ standalone executable; it runs only in process inside an enabled Cheat Engine pl
 
 ## Quick start
 
-The maintained starting point is the `ceplugin` template. It is both a usable project and the repository's executable
-example of the required plugin shape.
+The template built from `main` defaults to .NET 11. The published 1.2.0 template creates a .NET 10 plugin.
+For the .NET 11 version, follow the [local package instructions](https://cheatenginenet.github.io/docs/client/getting-started/#build-the-net-11-template).
+Use `dotnet new ceplugin --framework net10.0` with the dual-target template for a .NET 10 host.
+Match the TFM and all three framework versions in Cheat Engine's `ce.runtimeconfig.json` to the plugin's major version.
+Existing .NET 10 projects can keep their target. NuGet selects the matching Client assemblies automatically.
+
+To use the published version of the `ceplugin` template, run the following commands.
 
 ```powershell
 dotnet new install CheatEngine.Client.Templates
@@ -131,11 +140,11 @@ cd MyPlugin
 dotnet build --configuration Release
 ```
 
-The generated project intentionally retains these direct dependencies:
+The template on `main` generates the following .NET 11 project settings. Keep both direct package references.
 
 ```xml
 <PropertyGroup>
-  <TargetFramework>net10.0</TargetFramework>
+  <TargetFramework>net11.0</TargetFramework>
   <LangVersion>14.0</LangVersion>
   <Nullable>enable</Nullable>
   <ImplicitUsings>enable</ImplicitUsings>
@@ -372,6 +381,10 @@ protects. Reference `CheatEngine.Client` and let it bring the others; a Client p
 same version. `CheatEngine.Client.Core` is not a standalone package: it has no public API and is published only as a
 dependency of `CheatEngine.Client.Extensions.DependencyInjection`.
 
+The .NET 11 update retains the .NET 10 target and adds no deprecation warnings. Both targets ship XML
+documentation for IntelliSense. Keep existing plugins on `net10.0` while their host uses .NET 10. When moving
+to .NET 11, update the host and the project target together and restore all Client packages at the same version.
+
 - **Patch releases (1.0.x)** fix behavior and documentation without changing the public API.
 - **Minor releases (1.x)** add API without breaking code compiled against an earlier 1.x:
   - new types, members, overloads and namespaces;
@@ -401,7 +414,7 @@ dependency of `CheatEngine.Client.Extensions.DependencyInjection`.
 
 ## AOT, trimming, and deployment
 
-Shipping Client projects target `net10.0`, enable nullable analysis, warnings as errors, trim/AOT compatibility
+Shipping Client projects target `net11.0` and `net10.0`, enable nullable analysis, warnings as errors, trim/AOT compatibility
 analysis, trim and AOT compatibility verification of every referenced assembly, deterministic builds, XML documentation,
 Source Link, symbol packages, and package/API validation. `CheatEngine.Client.AotProbe` publishes the complete Client
 graph as Native AOT for `win-x64` to validate those library constraints.
@@ -416,8 +429,9 @@ files, package validation, and the probe described above.
 
 ## Build and validation
 
-The repository pins the .NET SDK in [global.json](global.json) (10.0.405 exactly), uses Central Package Management, and
-commits NuGet lock files. [CONTRIBUTING](CONTRIBUTING.md#build-and-test) gives the exact Windows validation sequence,
+The repository pins .NET SDK 11.0.101 in [global.json](global.json). Windows CI also
+[checks .NET SDK 10.0.405](CONTRIBUTING.md#net-11-compatibility-lane). Both builds use Central Package Management
+and committed NuGet lock files. [CONTRIBUTING](CONTRIBUTING.md#build-and-test) gives the exact Windows validation sequence,
 from the locked restore to the package consumption tests and the Native AOT probe, and describes each job of the
 required `CI / Gate` check ([Continuous integration](CONTRIBUTING.md#continuous-integration)).
 

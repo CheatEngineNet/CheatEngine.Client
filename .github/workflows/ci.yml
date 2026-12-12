@@ -421,11 +421,39 @@ jobs:
             throw "Locked restore failed with exit code $LASTEXITCODE. The committed packages.lock.json files do not match the project graph: regenerate the affected ones with 'dotnet restore <project> --force-evaluate' and commit the result."
           }
 
+  compatibility:
+    name: .NET 11 and .NET 10 compatibility
+    runs-on: windows-2025
+    timeout-minutes: 45
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          submodules: recursive
+          persist-credentials: false
+      - name: Install both SDKs
+        uses: ./.github/actions/setup-dotnet
+      - name: Verify both graphs and package consumption
+        run: ./eng/dotnet11/Verify.ps1
+      - name: Build and test the .NET 10 source graph
+        run: |
+          Copy-Item eng/dotnet10/global.json global.json
+          $version = dotnet --version
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          if ($version -ne '10.0.405') { throw 'Expected .NET SDK 10.0.405.' }
+          dotnet restore CheatEngine.Client.slnx --locked-mode
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          dotnet build CheatEngine.Client.slnx -c Debug --no-restore
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          dotnet test --solution CheatEngine.Client.slnx -c Debug --no-build --fail-skips on --filter-not-trait Category=PackageConsumption --filter-not-trait Category=LiveQualification
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+
   gate:
     name: Gate
     # always(): a failed or cancelled job must turn the required check red instead of skipping it.
     if: always()
-    needs: [ build-test, aot, sonda, lint, format, dependency-review, lock-files ]
+    needs: [ build-test, aot, sonda, lint, format, dependency-review, lock-files, compatibility ]
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     permissions: {}

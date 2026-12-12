@@ -5,7 +5,7 @@ using System.Xml.Linq;
 namespace CheatEngine.Client.Tests.Packaging;
 
 /// <summary>One dependency declared by a nuspec.</summary>
-internal sealed record PackageDependency(string Id, string Version, string? Exclude);
+internal sealed record PackageDependency(string Id, string Version, string? Exclude, string? Framework);
 
 /// <summary>A .nupkg or .snupkg read once into memory: file hash, nuspec metadata and every entry.</summary>
 internal sealed class PackageArchive
@@ -31,7 +31,7 @@ internal sealed class PackageArchive
 		foreach (XElement dependency in Metadata.Descendants(ns + "dependency"))
 		{
 			dependencies.Add(new PackageDependency((string) dependency.Attribute("id")!, (string) dependency.Attribute("version")!,
-				(string?) dependency.Attribute("exclude")));
+				(string?) dependency.Attribute("exclude"), (string?) dependency.Parent?.Attribute("targetFramework")));
 		}
 
 		Dependencies = dependencies;

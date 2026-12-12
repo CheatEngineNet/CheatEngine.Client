@@ -564,9 +564,9 @@ public sealed class PackagedClientFeedFixture : IAsyncLifetime
 		string project = Path.Combine(TemplateDirectory, $"{ConsumerName}.csproj");
 		TemplateSucceeded = await StepAsync("template install", TemplateHome, "new", "install", templatePackage, "--force")
 							&& await StepAsync("template dry run", TemplateHome,
-								"new", "ceplugin", "--dry-run", "--name", ConsumerName, "--output", Path.Combine(TemplateHome, "dry-run"))
+								"new", "ceplugin", "--framework", "net10.0", "--dry-run", "--name", ConsumerName, "--output", Path.Combine(TemplateHome, "dry-run"))
 							&& await StepAsync("template instantiate", TemplateHome,
-								"new", "ceplugin", "--name", ConsumerName, "--output", TemplateDirectory)
+								"new", "ceplugin", "--framework", "net10.0", "--name", ConsumerName, "--output", TemplateDirectory)
 							&& await StepAsync("template restore", TemplateDirectory,
 								"restore", project, "--configfile", NuGetConfiguration, "--packages", PackageCache)
 							&& await StepAsync("template build", TemplateDirectory,

@@ -54,7 +54,8 @@ public sealed class SdkSourceBuildTests
 		Assert.Equal("true", Property(evaluation, "CheatEngineSdkSourceMode"));
 		Assert.Equal(RepositoryLayout.Combine("externals/CheatEngine.SDK"),
 			Path.TrimEndingDirectorySeparator(Path.GetFullPath(Property(evaluation, "CheatEngineSdkSourceRoot"))));
-		Assert.Equal(RepositoryLayout.Combine("eng/locks/source/CheatEngine.Client.Hosting.lock.json"),
+		string directory = Property(evaluation, "NETCoreSdkVersion") == "11.0.101" ? "eng/locks/net11/source" : "eng/locks/source";
+		Assert.Equal(RepositoryLayout.Combine($"{directory}/CheatEngine.Client.Hosting.lock.json"),
 			Path.GetFullPath(Property(evaluation, "NuGetLockFilePath")));
 		AssertHasProjectReference(evaluation, "CheatEngine.SDK.Engine");
 		AssertHasProjectReference(evaluation, "CheatEngine.SDK.Hosting");
@@ -98,6 +99,29 @@ public sealed class SdkSourceBuildTests
 		AssertHasProjectReference(evaluation, "CheatEngine.SDK.Hosting");
 	}
 
+	[Theory]
+	[InlineData(false)]
+	[InlineData(true)]
+	public async Task WorkspaceSourceLockOverrideIsPreservedUnlessTheSdkHasItsOwnDirectoryAsync(bool separate)
+	{
+		using TemporaryDirectory directory = new("workspace-locks");
+		string sdk11 = Path.Combine(directory.Path, "net11");
+		List<string> properties =
+		[
+			"-p:CheatEngineImportSourceSettings=false",
+			$"-p:CheatEngineSourceLockFileDirectory={directory.Path}"
+		];
+		if (separate)
+		{
+			properties.Add($"-p:CheatEngineSdk11SourceLockFileDirectory={sdk11}");
+		}
+
+		JsonObject evaluation = await EvaluateHostingAsync([.. properties]);
+		string expected = separate && Property(evaluation, "NETCoreSdkVersion") == "11.0.101" ? sdk11 : directory.Path;
+		Assert.Equal(Path.Combine(expected, "CheatEngine.Client.Hosting.lock.json"),
+			Path.GetFullPath(Property(evaluation, "NuGetLockFilePath")));
+	}
+
 	[Fact]
 	public async Task ProductionPackageModeUsesSdkPackageAndCommittedLockLocationAsync()
 	{
@@ -105,10 +129,48 @@ public sealed class SdkSourceBuildTests
 			"-p:CheatEngineSdkSourceMode=false");
 
 		Assert.Equal("false", Property(evaluation, "CheatEngineSdkSourceMode"));
-		Assert.Equal(string.Empty, Property(evaluation, "NuGetLockFilePath"));
+		if (Property(evaluation, "NETCoreSdkVersion") == "11.0.101")
+		{
+			Assert.Equal(RepositoryLayout.Combine("eng/locks/net11/packages/CheatEngine.Client.Hosting.lock.json"),
+				Path.GetFullPath(Property(evaluation, "NuGetLockFilePath")));
+		}
+		else
+		{
+			Assert.Equal(string.Empty, Property(evaluation, "NuGetLockFilePath"));
+		}
 		Assert.DoesNotContain(ProjectReferences(evaluation), reference =>
 			Path.GetFileNameWithoutExtension(reference) is "CheatEngine.SDK.Engine" or "CheatEngine.SDK.Hosting");
 		Assert.Contains("CheatEngine.SDK", PackageReferences(evaluation), StringComparer.OrdinalIgnoreCase);
+	}
+
+	[Theory]
+	[InlineData(false)]
+	[InlineData(true)]
+	public async Task CoexistenceCandidateKeepsItsLockSeparateFromThePinnedPackageAsync(bool candidate)
+	{
+		const string name = "CheatEngine.Client.LivePlugin.Coexistence.PluginA";
+		string project = $"tests/CheatEngine.Client.LivePlugin.Coexistence/PluginA/{name}.csproj";
+		List<string> properties = ["-p:CheatEngineImportSourceSettings=false", "-p:CheatEngineSdkSourceMode=false"];
+		if (candidate)
+		{
+			properties.Add("-p:CoexistenceSdkPackageVersion=0.0.0-test");
+		}
+		JsonObject evaluation = await EvaluateProjectAsync(project, [.. properties]);
+
+		string path = Property(evaluation, "NuGetLockFilePath");
+		if (candidate)
+		{
+			string intermediate = Property(evaluation, "MSBuildProjectExtensionsPath");
+			Assert.Equal(Path.Combine(intermediate, "coexistence-candidate.packages.lock.json"), Path.GetFullPath(path));
+		}
+		else if (Property(evaluation, "NETCoreSdkVersion") == "11.0.101")
+		{
+			Assert.Equal(RepositoryLayout.Combine($"eng/locks/net11/packages/{name}.lock.json"), Path.GetFullPath(path));
+		}
+		else
+		{
+			Assert.Empty(path);
+		}
 	}
 
 	[Fact]
@@ -145,12 +207,17 @@ public sealed class SdkSourceBuildTests
 		}
 	}
 
-	private static async Task<JsonObject> EvaluateHostingAsync(params string[] properties)
+	private static Task<JsonObject> EvaluateHostingAsync(params string[] properties)
+	{
+		return EvaluateProjectAsync(HostingProject, properties);
+	}
+
+	private static async Task<JsonObject> EvaluateProjectAsync(string project, params string[] properties)
 	{
 		List<string> arguments =
 		[
-			"msbuild", RepositoryLayout.Combine(HostingProject),
-			"-getProperty:CheatEngineSdkSourceMode,CheatEngineSdkSourceRoot,NuGetLockFilePath",
+			"msbuild", RepositoryLayout.Combine(project),
+			"-getProperty:NETCoreSdkVersion,CheatEngineSdkSourceMode,CheatEngineSdkSourceRoot,NuGetLockFilePath,MSBuildProjectExtensionsPath",
 			"-getItem:ProjectReference,PackageReference", "-nologo", "-nodeReuse:false", "-verbosity:quiet"
 		];
 		arguments.AddRange(properties);

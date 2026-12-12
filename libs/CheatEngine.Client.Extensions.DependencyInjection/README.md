@@ -26,7 +26,7 @@ A plugin references [`CheatEngine.Client`](https://www.nuget.org/packages/CheatE
 package at exactly its own version through Hosting, and uses it as `builder.Client` in
 `CheatEngineClientPlugin.Configure`. The
 [CheatEngine.Client README](https://github.com/CheatEngineNet/CheatEngine.Client/blob/main/src/CheatEngine.Client/README.md)
-gives the plugin project, the requirements (`net10.0`, C# 14, a .NET SDK 10.0.401 or later, Cheat Engine 7.7 or later
+gives the plugin project, the requirements (`net11.0` by default or `net10.0`, C# 14, Cheat Engine 7.7 or later
 on Windows x64, a direct `CheatEngine.SDK` reference in `[2.0.2, 3.0.0)`) and a minimal plugin. Do not reference this package on
 its own: composing the Client outside Hosting is not supported in 1.0, and every Client package takes the same version
 (the seven packages ship in lockstep).

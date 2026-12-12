@@ -4,7 +4,7 @@
 
 ## Context
 
-This project was created by `dotnet new ceplugin`. It is a C# 14, .NET 10, x64, managed in-process plugin for Cheat
+This project was created by `dotnet new ceplugin`. It is a C# 14, x64, managed in-process plugin for Cheat
 Engine, built on the functional `CheatEngine.Client` API surface and hosted by `CheatEngineClientPlugin`.
 
 It is also the canonical executable example for the CheatEngine.Client repository. The repository intentionally keeps
@@ -37,7 +37,7 @@ The project provides a minimal but production-shaped plugin boundary:
 The project references `CheatEngine.Client` **and** `CheatEngine.SDK` directly. The SDK reference must remain direct:
 its plugin generator and native Lua bridge assets are build inputs, not a transitive implementation detail.
 `<CheatEngineClientPluginProject>true</CheatEngineClientPluginProject>` enables the complete Hosting profile: it guards
-both direct references, requires exactly one attributed `CheatEngineClientPlugin`, and checks `net10.0`, C# 14, and an
+both direct references, requires exactly one attributed `CheatEngineClientPlugin`, and checks the selected target framework, C# 14, and an
 x64 or AnyCPU target. Leave `CheatEngineSdkGenerateEntryPoint` enabled unless you deliberately write the exact SDK
 manual bootstrap and explicitly set `CheatEngineClientManualBootstrap=true`.
 
@@ -75,7 +75,11 @@ another version. Pin the exact .NET SDK in a `global.json` (`"rollForward": "dis
 the plugin, or regenerate the lock with `dotnet restore .\CheatEngine.Plugin.csproj --force-evaluate` after each SDK
 update and commit it.
 
-Deploy the complete `bin\Release\net10.0` managed output produced by that build, including the plugin assembly,
+This project targets `net11.0`. Match the managed runtime in Cheat Engine's `ce.runtimeconfig.json` to the project's
+major version. For a .NET 10 host, create the project with `dotnet new ceplugin --framework net10.0`.
+Check the [host setup guide](https://cheatenginenet.github.io/docs/compatibility/#check-the-host) before deployment.
+
+Deploy the complete managed output under `bin\Release` for the selected target framework produced by that build, including the plugin assembly,
 `.runtimeconfig.json`, `CheatEngine.SDK` assemblies, and the SDK Lua bridge assets. Do not publish this project as a
 Native AOT plugin binary: `IsAotCompatible` validates library compatibility only and is not a Cheat Engine plugin
 loader guarantee.
