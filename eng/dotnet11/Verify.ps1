@@ -9,7 +9,7 @@ foreach ($name in @('CheatEngineSdkSourceMode', 'CHEATENGINE_CLIENT_PACKAGE_SOUR
 }
 try {
     Push-Location $root
-    if ((dotnet --version) -ne '11.0.100') { throw 'Expected .NET SDK 11.0.100.' }
+    if ((dotnet --version) -ne '11.0.101') { throw 'Expected .NET SDK 11.0.101.' }
     foreach ($mode in @('true', 'false')) {
         $env:CheatEngineSdkSourceMode = $mode
         dotnet restore "$root/CheatEngine.Client.slnx" --locked-mode

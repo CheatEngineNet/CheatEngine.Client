@@ -54,7 +54,7 @@ public sealed class SdkSourceBuildTests
 		Assert.Equal("true", Property(evaluation, "CheatEngineSdkSourceMode"));
 		Assert.Equal(RepositoryLayout.Combine("externals/CheatEngine.SDK"),
 			Path.TrimEndingDirectorySeparator(Path.GetFullPath(Property(evaluation, "CheatEngineSdkSourceRoot"))));
-		string directory = Property(evaluation, "NETCoreSdkVersion") == "11.0.100" ? "eng/locks/net11/source" : "eng/locks/source";
+		string directory = Property(evaluation, "NETCoreSdkVersion") == "11.0.101" ? "eng/locks/net11/source" : "eng/locks/source";
 		Assert.Equal(RepositoryLayout.Combine($"{directory}/CheatEngine.Client.Hosting.lock.json"),
 			Path.GetFullPath(Property(evaluation, "NuGetLockFilePath")));
 		AssertHasProjectReference(evaluation, "CheatEngine.SDK.Engine");
@@ -106,7 +106,7 @@ public sealed class SdkSourceBuildTests
 			"-p:CheatEngineSdkSourceMode=false");
 
 		Assert.Equal("false", Property(evaluation, "CheatEngineSdkSourceMode"));
-		if (Property(evaluation, "NETCoreSdkVersion") == "11.0.100")
+		if (Property(evaluation, "NETCoreSdkVersion") == "11.0.101")
 		{
 			Assert.Equal(RepositoryLayout.Combine("eng/locks/net11/packages/CheatEngine.Client.Hosting.lock.json"),
 				Path.GetFullPath(Property(evaluation, "NuGetLockFilePath")));

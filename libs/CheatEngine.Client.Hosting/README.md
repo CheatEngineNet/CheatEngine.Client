@@ -28,7 +28,7 @@ package at exactly its own version, and `CheatEngine.SDK` directly:
 |---|---|
 | Target framework | `net10.0` or `net11.0` |
 | Language | C# 14 (`<LangVersion>14.0</LangVersion>`) |
-| .NET SDK | 10.0.401 or later for net10.0, or .NET SDK 11 for net11.0: the Lua generator packed in this package is compiled against Roslyn 5.9.0; an older compiler does not run it and reports only warning CS9057 |
+| .NET SDK | 11.0.101 for `net11.0`, or 10.0.402 or later for `net10.0`: the Lua generator packed in this package is compiled against Roslyn 5.9.0; an older compiler does not run it and reports only warning CS9057 |
 | Platform | Windows x64; `PlatformTarget` is `x64` or `AnyCPU` |
 | Cheat Engine | 7.7 or later, Windows x64, loading the plugin through a compatible managed .NET host |
 | `CheatEngine.SDK` | A direct `PackageReference` in `[2.0.2, 3.0.0)` |

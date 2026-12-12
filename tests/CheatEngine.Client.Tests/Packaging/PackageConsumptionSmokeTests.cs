@@ -155,6 +155,26 @@ public sealed partial class PackageConsumptionSmokeTests(PackagedClientFeedFixtu
 	}
 
 	[Fact]
+	public void EachRuntimeAssemblyShipsMatchingXmlDocumentation()
+	{
+		fixture.RequirePackages();
+		foreach (string id in PackagedClientFeedFixture.SymbolPackageIds)
+		{
+			PackageArchive package = fixture.Package(id);
+			foreach (string framework in PackageFrameworks())
+			{
+				string path = $"lib/{framework}/{id}";
+				Assert.Contains($"{path}.dll", package.EntryNames, StringComparer.Ordinal);
+				XDocument docs = XDocument.Parse(package.EntryText($"{path}.xml"));
+				Assert.Equal(id, docs.Root?.Element("assembly")?.Element("name")?.Value);
+				Assert.NotEmpty(docs.Descendants("member"));
+				Assert.DoesNotContain(docs.Descendants().Attributes("cref"),
+					static reference => reference.Value.StartsWith("!:", StringComparison.Ordinal));
+			}
+		}
+	}
+
+	[Fact]
 	public void PackedAssembliesCarryTheMajorMinorAssemblyVersion()
 	{
 		fixture.RequirePackages();

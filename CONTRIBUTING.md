@@ -1,13 +1,13 @@
 # Contributing to CheatEngine.Client
 
-Thanks for contributing. CheatEngine.Client is a Windows x64, .NET 10 layer for in-process Cheat Engine 7.7 plugins,
+Thanks for contributing. CheatEngine.Client is a Windows x64 library targeting .NET 11 and .NET 10 for in-process Cheat Engine 7.7 plugins,
 built on the pinned `CheatEngine.SDK` Git submodule. Keep changes focused, preserve existing patterns, and update the documentation
 and tests that describe the behavior you change.
 
 ## Prerequisites
 
 - Windows x64
-- .NET SDK 11.0.100 exactly, as pinned in [`global.json`](global.json), and .NET SDK 10.0.405 for the
+- .NET SDK 11.0.101 exactly, as pinned in [`global.json`](global.json), and .NET SDK 10.0.405 for the
   compatibility build and .NET 10 tests. Check both versions with `dotnet --list-sdks`.
 - PowerShell 7.4 or later, to run the CI checks locally (actionlint, zizmor, the lock-file check)
 - Git
@@ -34,7 +34,7 @@ excludes them by trait; run without that filter, they fail with the instructions
 
 ### .NET 11 compatibility lane
 
-The default build uses .NET SDK 11.0.100. CI installs .NET SDK 10.0.405 alongside it and
+The default build uses .NET SDK 11.0.101. CI installs .NET SDK 10.0.405 alongside it and
 runs `pwsh -NoProfile -File eng/dotnet11/Verify.ps1` on Windows with both SDKs installed. The lane restores and builds
 both source and production package graphs, runs portable tests, publishes and runs the Native AOT probe,
 packs the production graph and checks package and template consumption. The template defaults to a `net11.0` plugin.
@@ -252,6 +252,10 @@ pull request that finds it; there is no scheduled job that re-runs threading-sen
 - Use file-scoped namespaces, explicit types instead of `var`, braces, explicit accessibility and `_camelCase` private
   fields. Constants and `static readonly` fields are PascalCase at every accessibility, and async methods end with
   `Async`. Test names are PascalCase sentences; async tests keep the `Async` suffix.
+- Keep consumer code building with warnings as errors. Describe parameters, results, errors and lifetime in XML.
+  Before deprecating a stable member, ship a compatible alternative and document the migration. When introducing
+  a warning-only `[Obsolete]` diagnostic, include a stable ID, help link and replacement in the message, XML summary
+  and changelog. Keep existing signatures and behavior throughout 1.x. Experimental opt-ins are a separate contract.
 - Public APIs require XML documentation. A public API change in Abstractions, Fluent, Hosting or the DI extensions is
   declared in that project's `PublicAPI.Unshipped.txt` (RS0016/RS0017 are errors); Core has no public API and the
   `CheatEngine.Client` facade ships no assembly. `PublicAPI.Shipped.txt` changes only in a release pull request, which

@@ -20,7 +20,7 @@ The Client runs in process inside an enabled Cheat Engine plugin. It is not a st
 |---|---|
 | Target framework | `net10.0` or `net11.0` (`CECLIENT005`) |
 | Language | C# 14, `<LangVersion>14.0</LangVersion>` (`CECLIENT006`) |
-| .NET SDK | 10.0.401 or later for net10.0, or .NET SDK 11 for net11.0: the Lua generator packed in Hosting is compiled against Roslyn 5.9.0 |
+| .NET SDK | 11.0.101 for `net11.0`, or 10.0.402 or later for `net10.0`: the Lua generator packed in Hosting is compiled against Roslyn 5.9.0 |
 | Platform | Windows x64; `PlatformTarget` is `x64` or `AnyCPU` (`CECLIENT007`) |
 | Cheat Engine | 7.7 or later, Windows x64, loading the plugin through a compatible managed .NET host |
 | `CheatEngine.SDK` | A direct `PackageReference` in `[2.0.2, 3.0.0)` (`CECLIENT001`, `CECLIENT017`, `NU1605`) |
@@ -33,7 +33,11 @@ Lua generator and reports only warning CS9057, and only `dotnet new ceplugin` re
 
 ## Installation
 
-Start from the `ceplugin` template, which writes the project below and a complete example plugin:
+The template built from `main` defaults to .NET 11. The published 1.2.0 template creates a .NET 10 plugin.
+For the .NET 11 version, follow the [local package instructions](https://cheatenginenet.github.io/docs/client/getting-started/#build-the-net-11-template).
+Use `dotnet new ceplugin --framework net10.0` with the dual-target template for a .NET 10 host.
+
+To install the published template and build a plugin, run the following commands.
 
 ```powershell
 dotnet new install CheatEngine.Client.Templates

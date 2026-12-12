@@ -94,7 +94,7 @@ A plugin project that consumes the packages needs:
 
 | Plugin project requirement | Value |
 |---|---|
-| Target framework | `net10.0` or `net11.0` |
+| Target framework | `net11.0` by default, or `net10.0` |
 | Language | C# 14 (`<LangVersion>14.0</LangVersion>`) |
 | .NET SDK | 10.0.402 or later for net10.0, or .NET SDK 11 for net11.0: the Lua generator packed in Hosting is compiled against Roslyn 5.9.0; an older compiler does not run it and reports only warning CS9057 |
 | Platform | Windows x64; `PlatformTarget` is `x64` or `AnyCPU` |
@@ -110,7 +110,7 @@ Building this repository needs:
 | Repository build requirement | Value |
 |---|---|
 | Operating system | Windows x64 |
-| .NET SDK | 11.0.100 for the default build and 10.0.405 for compatibility tests |
+| .NET SDK | 11.0.101 for the default build and 10.0.405 for compatibility tests |
 | `CheatEngine.SDK` | The Git commit pinned by `externals/CheatEngine.SDK`; production packages use the reviewed SDK 2.0.2 from NuGet |
 | Tools | PowerShell 7.4 or later and Git, to run the CI checks locally ([CONTRIBUTING](CONTRIBUTING.md#prerequisites)) |
 | Cheat Engine | Only for the opt-in live qualification tests, never for an ordinary build or test run |
@@ -121,12 +121,13 @@ standalone executable; it runs only in process inside an enabled Cheat Engine pl
 
 ## Quick start
 
-New plugins default to `net11.0`. Use `dotnet new ceplugin --framework net10.0` for a .NET 10 host.
+The template built from `main` defaults to .NET 11. The published 1.2.0 template creates a .NET 10 plugin.
+For the .NET 11 version, follow the [local package instructions](https://cheatenginenet.github.io/docs/client/getting-started/#build-the-net-11-template).
+Use `dotnet new ceplugin --framework net10.0` with the dual-target template for a .NET 10 host.
 Match the TFM and all three framework versions in Cheat Engine's `ce.runtimeconfig.json` to the plugin's major version.
 Existing .NET 10 projects can keep their target. NuGet selects the matching Client assemblies automatically.
 
-The maintained starting point is the `ceplugin` template. It is both a usable project and the repository's executable
-example of the required plugin shape.
+To use the published version of the `ceplugin` template, run the following commands.
 
 ```powershell
 dotnet new install CheatEngine.Client.Templates
@@ -135,7 +136,7 @@ cd MyPlugin
 dotnet build --configuration Release
 ```
 
-The generated project intentionally retains these direct dependencies:
+The template on `main` generates the following .NET 11 project settings. Keep both direct package references.
 
 ```xml
 <PropertyGroup>
@@ -376,6 +377,10 @@ protects. Reference `CheatEngine.Client` and let it bring the others; a Client p
 same version. `CheatEngine.Client.Core` is not a standalone package: it has no public API and is published only as a
 dependency of `CheatEngine.Client.Extensions.DependencyInjection`.
 
+The .NET 11 update retains the .NET 10 target and adds no deprecation warnings. Both targets ship XML
+documentation for IntelliSense. Keep existing plugins on `net10.0` while their host uses .NET 10. When moving
+to .NET 11, update the host and the project target together and restore all Client packages at the same version.
+
 - **Patch releases (1.0.x)** fix behavior and documentation without changing the public API.
 - **Minor releases (1.x)** add API without breaking code compiled against an earlier 1.x:
   - new types, members, overloads and namespaces;
@@ -420,7 +425,7 @@ files, package validation, and the probe described above.
 
 ## Build and validation
 
-The repository pins .NET SDK 11.0.100 in [global.json](global.json). Windows CI also
+The repository pins .NET SDK 11.0.101 in [global.json](global.json). Windows CI also
 [checks .NET SDK 10.0.405](CONTRIBUTING.md#net-11-compatibility-lane). Both builds use Central Package Management
 and committed NuGet lock files. [CONTRIBUTING](CONTRIBUTING.md#build-and-test) gives the exact Windows validation sequence,
 from the locked restore to the package consumption tests and the Native AOT probe, and describes each job of the

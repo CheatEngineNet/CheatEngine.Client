@@ -38,7 +38,11 @@ the opt-in live gate, so the template does not use them.
 
 ## Create a plugin
 
-Install the published template, then instantiate it from the directory that should contain the new project:
+The template built from `main` defaults to .NET 11. The published 1.2.0 template creates a .NET 10 plugin.
+For the .NET 11 version, follow the [local package instructions](https://cheatenginenet.github.io/docs/client/getting-started/#build-the-net-11-template).
+Use `dotnet new ceplugin --framework net10.0` with the dual-target template for a .NET 10 host.
+
+For the published template, run the following commands in your project directory.
 
 ```powershell
 dotnet new install CheatEngine.Client.Templates

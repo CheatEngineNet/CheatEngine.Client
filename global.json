@@ -1,9 +1,9 @@
 {
   "sdk": {
-    "version": "11.0.100",
+    "version": "11.0.101",
     "rollForward": "disable",
     "allowPrerelease": false,
-    "errorMessage": "Install .NET SDK 11.0.100 for CheatEngine.Client with winget install Microsoft.DotNet.SDK.11 --version 11.0.100"
+    "errorMessage": "Install .NET SDK 11.0.101 for CheatEngine.Client with winget install Microsoft.DotNet.SDK.11 --version 11.0.101"
   },
   "test": {
     "runner": "Microsoft.Testing.Platform"
