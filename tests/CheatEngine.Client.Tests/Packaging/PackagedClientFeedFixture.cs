@@ -109,9 +109,9 @@ public sealed class PackagedClientFeedFixture : IAsyncLifetime
 	private static readonly JsonDocument PinnedSdkIdentity = JsonDocument.Parse("""
 		{
 		  "version": "3.0.0",
-		  "contentHashSha512": "KKTSL8DHdPkCamw51nBtL5OXCd0in+fCqmj9GlNEQlwr6wicxKpzyVnDD4DR0pfotHWeTRGH+5f1NJkGNxksig==",
-		  "nugetOrgSignedSha512": null,
-		  "nativeBridge": { "sha256": "889dc4c231d182f9b7baa9e29880555aad949f42023dde232fe327542c3c5387" }
+		  "contentHashSha512": "RSoqt4JKDdRC01BLhezuCDLoDBEIVIWh/jT/IKQmOJBCak/sHvEP020RVA/7qDOGhiJziMym/92+eNqgnfVCPg==",
+		  "nugetOrgSignedSha512": "mZ8whzs9i4markHzXRMZZeAXf7uO3vR8s54oNX6JlfQ49AhLZWjM+3mXtMKPBdVSFEwbk10rAUaLi+Vl8PsEkQ==",
+		  "nativeBridge": { "sha256": "aba0a8d106e5517b77a17801452f7940698f8270d2ada78cf45057a85d43ccc9" }
 		}
 		""");
 
@@ -526,7 +526,7 @@ public sealed class PackagedClientFeedFixture : IAsyncLifetime
 		SdkVersion = Assert.Single(pin.Descendants("CheatEngineSdkVersion")).Value.Trim();
 		Assert.Equal(PinnedSdkIdentity.RootElement.GetProperty("version").GetString(), SdkVersion);
 		Assert.False(string.IsNullOrEmpty(PinnedSdkIdentity.RootElement.GetProperty("nugetOrgSignedSha512").GetString()),
-			"Use the local SDK candidate until the signed SDK 3 NuGet identity has been recorded.");
+			"The production feed requires the reviewed SDK package signature hash.");
 		_hasConsumedSdkIdentity = true;
 		return null;
 	}

@@ -14,8 +14,8 @@ CheatEngine.Client.Hosting.CheatEnginePluginBuilder.Logging.get -> Microsoft.Ext
 CheatEngine.Client.Hosting.CheatEnginePluginBuilder.PluginDirectory.get -> string!
 CheatEngine.Client.Hosting.CheatEnginePluginBuilder.Services.get -> Microsoft.Extensions.DependencyInjection.IServiceCollection!
 abstract CheatEngine.Client.Hosting.CheatEngineClientPlugin.Configure(CheatEngine.Client.Hosting.CheatEnginePluginBuilder! builder) -> void
-override sealed CheatEngine.Client.Hosting.CheatEngineClientPlugin.OnDisable() -> void
-override sealed CheatEngine.Client.Hosting.CheatEngineClientPlugin.OnEnable() -> void
+override sealed CheatEngine.Client.Hosting.CheatEngineClientPlugin.OnDisable(CheatEngine.SDK.Hosting.Context.PluginContext! context) -> void
+override sealed CheatEngine.Client.Hosting.CheatEngineClientPlugin.OnEnable(CheatEngine.SDK.Hosting.Context.PluginContext! context) -> void
 static CheatEngine.Client.Hosting.CheatEngineHostLogExtensions.AddCheatEngineHostLog(this Microsoft.Extensions.Logging.ILoggingBuilder! builder) -> Microsoft.Extensions.Logging.ILoggingBuilder!
 static CheatEngine.Client.Hosting.CheatEngineHostLogExtensions.AddCheatEngineHostLog(this Microsoft.Extensions.Logging.ILoggingBuilder! builder, System.Action<CheatEngine.Client.Hosting.CheatEngineHostLogOptions!>! configure) -> Microsoft.Extensions.Logging.ILoggingBuilder!
 virtual CheatEngine.Client.Hosting.CheatEngineClientPlugin.OnClientDisabling(CheatEngine.Client.ICheatEngineClient! client) -> void

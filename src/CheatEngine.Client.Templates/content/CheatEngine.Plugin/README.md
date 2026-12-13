@@ -107,9 +107,9 @@ runtime does not qualify this profile.
 | Host executable | `cheatengine-x86_64.exe` 7.7.0.10621, machine AMD64, SHA-256 `9727076da50924e4a097b49a02155e4b34759269c3017ff31375364b8826eb4d`; not the `Cheat Engine.exe` launcher and not the `cheatengine-x86_64-SSE4-AVX2.exe` variant |
 | Load profile | `managed-hostfxr`: the plugin is a framework-dependent .NET component started by Cheat Engine's nethost/hostfxr route |
 | Runtime configuration | The qualification host's `ce.runtimeconfig.json` (`net10.0`), SHA-256 `68f5d81c0a17cc5bdac40bb3d5d88a624f4d31b414f7195ad847d57b0126ac2b`, is a local modification, not an installer baseline |
-| Consumed SDK package | `CheatEngine.SDK` 3.0.0, local candidate from the SDK submodule, NuGet content hash (SHA-512, base64) `KKTSL8DHdPkCamw51nBtL5OXCd0in+fCqmj9GlNEQlwr6wicxKpzyVnDD4DR0pfotHWeTRGH+5f1NJkGNxksig==` |
-| SDK native bridge | `build/native/cheatengine-sdk-lua-bridge.dll`, SHA-256 `889dc4c231d182f9b7baa9e29880555aad949f42023dde232fe327542c3c5387` |
-| Client qualification | `NotExecuted` for this Client tuple until Client qualification receipts exist for it (there is no separate qualification documentation tree; receipts, when they exist, are test-owned data under the relevant `*.Repository.Tests` project) |
+| Consumed SDK package | `CheatEngine.SDK` 3.0.0, [source commit 42105478](https://github.com/CheatEngineNet/CheatEngine.SDK/commit/421054787390d54c710e0c12c16eb5252bad44ac) on NuGet.org, NuGet content hash (SHA-512, base64) `RSoqt4JKDdRC01BLhezuCDLoDBEIVIWh/jT/IKQmOJBCak/sHvEP020RVA/7qDOGhiJziMym/92+eNqgnfVCPg==` |
+| SDK native bridge | `build/native/cheatengine-sdk-lua-bridge.dll`, SHA-256 `aba0a8d106e5517b77a17801452f7940698f8270d2ada78cf45057a85d43ccc9` |
+| Client qualification | The minimum profile remains `NotExecuted`. See [the separate .NET 11 results for 7.7.3.10978](https://github.com/CheatEngineNet/CheatEngine.Client/tree/v2.0.0/tests/CheatEngine.Client.Tests/LiveQualification/Evidence). |
 
 Never edit an installed Cheat Engine to match this profile: its runtime configuration applies to every managed plugin of
 the installation, and CheatEngine.Client never treats such an edit as a setup step. A stock installation is not a

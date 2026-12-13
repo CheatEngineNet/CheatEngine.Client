@@ -4,14 +4,13 @@
 
 | Version | Supported | Requires CheatEngine.SDK |
 |---|---|---|
-| 2.0.x | Development fixes only until release | [3.0.0, 4.0.0) |
-| 1.2.x | Current published line, report issues privately | 2.0.2 or newer in the 2.x line |
-| Earlier releases | Update to the latest 1.2.x patch | See the corresponding release |
+| 2.0.x | Current release line | [3.0.0, 4.0.0) |
+| 1.2.x | Legacy line, report issues privately | 2.0.2 or newer in the 2.x line |
+| Earlier releases | Update to the latest compatible release | See the corresponding release |
 
-We triage reports for the published 1.2.x line while Client 2 is in development. All seven Client packages
-ship together. The [release workflow](.github/workflows/release.yml) accepts only tags on the first-parent
-history of `main`. Client 2 requires SDK 3, so a compatible 1.2.x backport would require a separately reviewed
-release path based on the published source. Check the advisory for mitigations and fixed versions.
+All seven Client packages ship together. The [release workflow](.github/workflows/release.yml) accepts only
+tags on the first-parent history of `main`. Client 2 requires SDK 3, so a compatible 1.2.x backport would
+require a separately reviewed release path based on the published source. Check the advisory for mitigations and fixed versions.
 
 The SDK follows its own [security policy](https://github.com/CheatEngineNet/CheatEngine.SDK/security/policy).
 Reference it directly and take fixes within the SDK range for your Client version.

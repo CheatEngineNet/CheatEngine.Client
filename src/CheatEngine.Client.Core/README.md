@@ -70,12 +70,17 @@ See the [public contracts](https://github.com/CheatEngineNet/CheatEngine.Client/
 
 ## Capability status
 
-Every capability composes one operational adapter, so every implementation gate is satisfied. No Client qualification
-receipt exists yet, so every qualification gate reports `Unknown` and no capability reports `Available`. The package
-gate compares the CheatEngine.SDK identity this build consumed with the `CheatEngine.SDK.Engine` assembly actually
-loaded: it is `Satisfied` for a release of the supported major at or above the consumed version, by SemVer precedence,
-and its reason says whether the loaded assembly is exactly the reviewed package. The per-capability evidence and the
-experimental APIs are in the
+Every capability has an operational adapter. The package gate accepts a compatible release of the supported SDK
+major at or above the consumed version. Its reason tells you whether the loaded `CheatEngine.SDK.Engine` matches
+the reviewed package exactly.
+
+Live qualification is stricter. For a `net11.0` plugin running on .NET 11, check that the Client version, reviewed
+SDK package identity and Windows x64 Cheat Engine build match the recorded run and the target is a local x64
+process. Each scenario required by the capability must have passed without a waiver. Otherwise the qualification
+gate stays `Unknown`. Source builds never inherit package evidence. A capability reports `Available` only when
+all six gates are satisfied, including host observation, policy and the lifetime of the activation.
+
+See the scenario requirements and experimental API warnings in the
 [Abstractions README](https://github.com/CheatEngineNet/CheatEngine.Client/blob/main/src/CheatEngine.Client.Abstractions/README.md#capability-boundary).
 
 ## Cost of Cheat Engine calls

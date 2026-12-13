@@ -176,13 +176,13 @@ disagree.
   instead of reporting a CECLUA diagnostic.
 - The registrar and the adapter are internal types with fixed names. Two assemblies that both declare Lua modules and
   see each other's internals (`InternalsVisibleTo`) get the compiler warning CS0436 for them.
-- Evidence level: C0 (the exact SDK surface of the adapter and its confinement, compile) and C1 (EndToEnd execution of
-  the module and the registrar against a managed double of the SDK registration set, which compares values by object
-  identity). There is no Lua 5.3 fixture in this repository, so there is no C2 evidence, and nothing here is
-  host-qualified; the C4 observation is the Q16 scenario of the Coexistence protocol
-  (tests/CheatEngine.Client.LivePlugin.Coexistence). The epoch-capturing closure of a kept function runs inside the
-  SDK registration set, so its only evidence here is that the module publishes through `LuaRegistrationSet` (the
-  composition test); the host behaviour is Q16.
+- The compile checks cover the adapter's SDK surface and confinement (C0). The managed tests exercise the module
+  and registrar against a registration set that compares values by object identity (C1). The composition test
+  checks publication through `LuaRegistrationSet`. This repository has no native Lua 5.3 fixture (C2).
+- Check the live Q16 results (C4) for export collisions, replacement globals and a retained function called after
+  disable. Evidence requires S2 and both coexistence orders (S5a and S5b) for the exact Client and SDK packages
+  and Cheat Engine build under test. A .NET 11 run covers that runtime only. Source builds never inherit package
+  evidence.
 
 ## Tests
 

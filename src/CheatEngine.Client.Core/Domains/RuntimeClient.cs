@@ -12,7 +12,7 @@ namespace CheatEngine.Client.Core.Domains;
 
 /// <summary>Captures only independently observed, synchronous runtime facts from the active Cheat Engine host.</summary>
 /// <remarks>
-///     The facts are the read-only runtime observations of the CheatEngine.SDK 3.0.0 candidate, through
+///     The facts are the read-only runtime observations of the CheatEngine.SDK 3.0.0 package, through
 ///     <see cref="RuntimeObserver" />:
 ///     the snapshot reports what the SDK established and leaves every other fact unknown.
 /// </remarks>
@@ -97,7 +97,8 @@ internal sealed class RuntimeClient : ICheatEngineRuntime
 			throw new InvalidOperationException("The Client assembly does not declare an assembly version.");
 		_sdkAssemblyVersion = sdkAssemblyVersion ?? typeof(RuntimeInfo).Assembly.GetName().Version ??
 			throw new InvalidOperationException("The SDK runtime assembly does not declare an assembly version.");
-		_qualificationEvidence = qualificationEvidence;
+		// A matching SDK source commit does not establish that the signed package was loaded.
+		_qualificationEvidence = _sdkIdentity.IsSource ? null : qualificationEvidence;
 		_clientVersion = clientVersion ?? HostQualificationGate.WithoutMetadata(typeof(ICheatEngineRuntime).Assembly
 			.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion);
 	}
@@ -112,6 +113,11 @@ internal sealed class RuntimeClient : ICheatEngineRuntime
 	internal static string QualificationUnknownReason(ConsumedSdkIdentity sdkIdentity)
 	{
 		ArgumentNullException.ThrowIfNull(sdkIdentity);
+		if (sdkIdentity.IsSource)
+		{
+			return "Client package qualification does not cover builds that use SDK sources.";
+		}
+
 		string package = sdkIdentity.ExpectedInformationalVersion is { } identity
 			? "CheatEngine.SDK " + identity
 			: "the consumed CheatEngine.SDK (this build embeds no identity for it)";

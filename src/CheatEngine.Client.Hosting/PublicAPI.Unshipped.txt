@@ -1,5 +1,1 @@
 #nullable enable
-*REMOVED*override sealed CheatEngine.Client.Hosting.CheatEngineClientPlugin.OnDisable() -> void
-*REMOVED*override sealed CheatEngine.Client.Hosting.CheatEngineClientPlugin.OnEnable() -> void
-override sealed CheatEngine.Client.Hosting.CheatEngineClientPlugin.OnDisable(CheatEngine.SDK.Hosting.Context.PluginContext! context) -> void
-override sealed CheatEngine.Client.Hosting.CheatEngineClientPlugin.OnEnable(CheatEngine.SDK.Hosting.Context.PluginContext! context) -> void

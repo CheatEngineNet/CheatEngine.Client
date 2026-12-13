@@ -178,8 +178,9 @@ does not make a second scope in the same provider a fresh Client activation.
 
 A fresh provider per enable does not isolate CheatEngine.SDK static state (`PluginHost` and the current plugin
 context) or Cheat Engine's Lua globals: every plugin that loads the same SDK assemblies into the Cheat Engine process
-shares them, whatever its container. Coexistence of two plugins that share or do not share the SDK assemblies is
-the live scenario Q09 (two plugins in one Cheat Engine process), for which no Client receipt exists yet.
+shares them, whatever its container. For evidence that two Client plugins can enable and disable independently in one
+Cheat Engine process, check Q09 in both plugin load orders (S5a and S5b). Use results for the exact Client and
+SDK packages and Cheat Engine build tested on .NET 11. Source builds never inherit package evidence.
 
 Two scopes made from one external provider are ordinary sibling DI scopes. Their scoped services and modules differ,
 while provider singletons, options, and Client services remain shared until the provider is disposed. Do not reuse such

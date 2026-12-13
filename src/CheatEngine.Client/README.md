@@ -33,14 +33,13 @@ Lua generator and reports only warning CS9057, and only `dotnet new ceplugin` re
 
 ## Installation
 
-The template built from this checkout defaults to .NET 11. The published 1.2.0 template creates a .NET 10 plugin.
-For the .NET 11 version, follow the [local package instructions](https://cheatenginenet.github.io/docs/client/getting-started/#build-the-net-11-template).
-Use `dotnet new ceplugin --framework net10.0` with the dual-target template for a .NET 10 host.
+The Client 2 template targets .NET 11 by default. If your Cheat Engine host loads .NET 10,
+add `--framework net10.0` to `dotnet new ceplugin`. Both targets use the same Client package version.
 
 To install the published template and build a plugin, run the following commands.
 
 ```powershell
-dotnet new install CheatEngine.Client.Templates
+dotnet new install CheatEngine.Client.Templates@2.0.0
 dotnet new ceplugin --name MyPlugin
 cd MyPlugin
 dotnet build --configuration Release
@@ -68,7 +67,8 @@ To add the Client to an existing plugin project, keep these properties and direc
 For a .NET 10 host, set `TargetFramework` to `net10.0`, use C# 14 and reference Microsoft.Extensions.Configuration.Json 10.0.16.
 The same Client package selects its .NET 10 assemblies automatically.
 
-Replace `X.Y.Z` with the CheatEngine.Client version you install; the template writes it for you.
+Replace `X.Y.Z` with `2.0.0` for this release. Use the same version for all Client packages.
+The template writes these references for you.
 `Microsoft.Extensions.Configuration.Json` is needed only to load an `appsettings.json` file, as below.
 
 `CheatEngine.SDK` must be referenced **directly** by the plugin project: its build assets generate the Cheat Engine
@@ -157,27 +157,30 @@ pass; suppressing the diagnostic is the opt-in. At run time, `ICheatEngineRuntim
 capability with its evidence, and none reports the runtime state `Available` before Client qualification receipts
 exist for the scenarios named below.
 
+The [2.0.0 live results](https://github.com/CheatEngineNet/CheatEngine.Client/tree/v2.0.0/tests/CheatEngine.Client.Tests/LiveQualification/Evidence) apply to the .NET 11 packages on Cheat Engine 7.7.3.10978 with SDK 3.0.0 and a local x64 target.
+The last column names the checks required to qualify each capability. A source build or a different host cannot inherit those results.
+
 <!-- capability-table:start -->
 | Capability id | Implementation | API status | What you get | Qualification |
 |---|---|---|---|---|
-| `Client.ProcessSelection` | Operational adapter | Available | `client.Processes`: the selected target, attach, the local process catalog | Unknown until Client receipts for Q30.a, Q31 and Q32 exist |
-| `Client.TypedMemory` | Operational adapter | Available | `client.Memory`: primitives, codecs, bytes, strings, pointer chains, batches | Unknown until Client receipts for Q20, Q21 and Q33 exist |
-| `Client.PatternScanning` | Operational adapter | Available | `client.Patterns`: AOB scans with a bounded copy | Unknown until Client receipts for Q27, Q28 and Q29 exist |
-| `Client.Inspection` | Operational adapter | Available | `client.Inspection`: modules, regions, symbols and symbol leases | Unknown until Client receipts for Q16.b and Q28 exist |
-| `Client.Tables` | Operational adapter | Available | `client.Tables`: Address List records and trusted table files | Unknown until Client receipts for Q34 exist |
-| `Client.ProtectedLua` | Operational adapter | Available | `client.Lua`: typed Lua operations and generated Lua modules | Unknown until Client receipts for Q05, Q16 and Q19 exist |
+| `Client.ProcessSelection` | Operational adapter | Available | `client.Processes`: the selected target, attach, the local process catalog | Q30.a, Q31 and Q32 |
+| `Client.TypedMemory` | Operational adapter | Available | `client.Memory`: primitives, codecs, bytes, strings, pointer chains, batches | Q20, Q21 and Q33 |
+| `Client.PatternScanning` | Operational adapter | Available | `client.Patterns`: AOB scans with a bounded copy | Q27, Q28 and Q29 |
+| `Client.Inspection` | Operational adapter | Available | `client.Inspection`: modules, regions, symbols and symbol leases | Q16.b and Q28 |
+| `Client.Tables` | Operational adapter | Available | `client.Tables`: Address List records and trusted table files | Q34 |
+| `Client.ProtectedLua` | Operational adapter | Available | `client.Lua`: typed Lua operations and generated Lua modules | Q05, Q16 and Q19 |
 | `Client.UnsafeLuaExecution` | Operational, policy opt-in | Available with `EnableUnsafeLuaExecution()` | `IUnsafeLuaClient`: trusted Lua source, never a Lua state | Stays `Unknown`: no scenario covers arbitrary Lua |
-| `Client.ValueScanning` | Operational adapter, experimental (CECLIENT5001) | Experimental | `client.ValueScans` supports saved comparisons, progress, summaries and bounded pages | Unknown until Client receipts for Q25, Q26 and Q54 exist |
-| `Client.Allocations` | Operational adapter, experimental (CECLIENT5002) | Experimental | `client.Allocations`: target allocations owned by leases | Unknown until Client receipts for Q30.a exist |
-| `Client.Assembly` | Operational adapter, experimental (CECLIENT5003) | Experimental | `client.Assembly`: single-instruction assembly and disassembly | Unknown until Client receipts for Q32 exist |
-| `Client.AutoAssemblerPatches` | Operational, policy opt-in, experimental (CECLIENT5004) | Experimental, with `EnableAutoAssemblerPatches()` | `IAutoAssemblerClient`: Auto Assembler patches owned by leases | Unknown until Client receipts for Q35 and Q44 exist |
-| `Client.AssemblyComments` | Operational adapter | Available | `IAssemblyCommentClient` reads, writes and clears host annotations | Unknown until Client receipts for Q49 exist |
-| `Client.HostDiagnostics` | Operational adapter | Available | `IHostDiagnosticsClient` reads debugger, breakpoint, speed and DBVM state | Unknown until Client receipts for Q50 exist |
-| `Client.TableDetails` | Operational adapter | Available | `ITableDetailsClient` reads table format, record details and attachment metadata | Unknown until Client receipts for Q51 exist |
-| `Client.InspectionDetails` | Operational adapter | Available | `IInspectionDetailsClient` reads registered symbols, module membership and debugger observations | Unknown until Client receipts for Q52 exist |
-| `Client.InstructionDetails` | Operational adapter | Available | `IInstructionDetailsClient` previews bytes and reads headers, instruction fields and estimated ranges | Unknown until Client receipts for Q53 exist |
-| `Client.PluginEvents` | Operational adapter | Available | `IPluginEventsClient` owns timer, hotkey and record subscriptions | Unknown until Client receipts for Q55 exist |
-| `Client.LocalDebugger` | Operational adapter | Available | `ILocalDebuggerClient` manages an owned Windows debugger session on a local development target | Unknown until Client receipts for Q56 exist |
+| `Client.ValueScanning` | Operational adapter, experimental (CECLIENT5001) | Experimental | `client.ValueScans` supports saved comparisons, progress, summaries and bounded pages | Q25, Q26 and Q54 |
+| `Client.Allocations` | Operational adapter, experimental (CECLIENT5002) | Experimental | `client.Allocations`: target allocations owned by leases | Q30.a |
+| `Client.Assembly` | Operational adapter, experimental (CECLIENT5003) | Experimental | `client.Assembly`: single-instruction assembly and disassembly | Q32 |
+| `Client.AutoAssemblerPatches` | Operational, policy opt-in, experimental (CECLIENT5004) | Experimental, with `EnableAutoAssemblerPatches()` | `IAutoAssemblerClient`: Auto Assembler patches owned by leases | Q35 and Q44 |
+| `Client.AssemblyComments` | Operational adapter | Available | `IAssemblyCommentClient` reads, writes and clears host annotations | Q49 |
+| `Client.HostDiagnostics` | Operational adapter | Available | `IHostDiagnosticsClient` reads debugger, breakpoint, speed and DBVM state | Q50 |
+| `Client.TableDetails` | Operational adapter | Available | `ITableDetailsClient` reads table format, record details and attachment metadata | Q51 |
+| `Client.InspectionDetails` | Operational adapter | Available | `IInspectionDetailsClient` reads registered symbols, module membership and debugger observations | Q52 |
+| `Client.InstructionDetails` | Operational adapter | Available | `IInstructionDetailsClient` previews bytes and reads headers, instruction fields and estimated ranges | Q53 |
+| `Client.PluginEvents` | Operational adapter | Available | `IPluginEventsClient` owns timer, hotkey and record subscriptions | Q55 |
+| `Client.LocalDebugger` | Operational adapter | Available | `ILocalDebuggerClient` manages an owned Windows debugger session on a local development target | Q56 |
 <!-- capability-table:end -->
 
 The activation lifecycle, main-thread dispatch (`client.Dispatcher`), runtime facts (`client.Runtime`), dependency
@@ -210,9 +213,9 @@ runtime does not qualify this profile.
 | Host executable | `cheatengine-x86_64.exe` 7.7.0.10621, machine AMD64, SHA-256 `9727076da50924e4a097b49a02155e4b34759269c3017ff31375364b8826eb4d`; not the `Cheat Engine.exe` launcher and not the `cheatengine-x86_64-SSE4-AVX2.exe` variant |
 | Load profile | `managed-hostfxr`: the plugin is a framework-dependent .NET component started by Cheat Engine's nethost/hostfxr route |
 | Runtime configuration | The qualification host's `ce.runtimeconfig.json` (`net10.0`), SHA-256 `68f5d81c0a17cc5bdac40bb3d5d88a624f4d31b414f7195ad847d57b0126ac2b`, is a local modification, not an installer baseline |
-| Consumed SDK package | `CheatEngine.SDK` 3.0.0, local candidate from the SDK submodule, NuGet content hash (SHA-512, base64) `KKTSL8DHdPkCamw51nBtL5OXCd0in+fCqmj9GlNEQlwr6wicxKpzyVnDD4DR0pfotHWeTRGH+5f1NJkGNxksig==` |
-| SDK native bridge | `build/native/cheatengine-sdk-lua-bridge.dll`, SHA-256 `889dc4c231d182f9b7baa9e29880555aad949f42023dde232fe327542c3c5387` |
-| Client qualification | `NotExecuted` for this Client tuple until Client qualification receipts exist for it (there is no separate qualification documentation tree; receipts, when they exist, are test-owned data under the relevant `*.Repository.Tests` project) |
+| Consumed SDK package | `CheatEngine.SDK` 3.0.0, [source commit 42105478](https://github.com/CheatEngineNet/CheatEngine.SDK/commit/421054787390d54c710e0c12c16eb5252bad44ac) on NuGet.org, NuGet content hash (SHA-512, base64) `RSoqt4JKDdRC01BLhezuCDLoDBEIVIWh/jT/IKQmOJBCak/sHvEP020RVA/7qDOGhiJziMym/92+eNqgnfVCPg==` |
+| SDK native bridge | `build/native/cheatengine-sdk-lua-bridge.dll`, SHA-256 `aba0a8d106e5517b77a17801452f7940698f8270d2ada78cf45057a85d43ccc9` |
+| Client qualification | The minimum profile remains `NotExecuted`. See [the separate .NET 11 results for 7.7.3.10978](https://github.com/CheatEngineNet/CheatEngine.Client/tree/v2.0.0/tests/CheatEngine.Client.Tests/LiveQualification/Evidence). |
 
 Never edit an installed Cheat Engine to match this profile: its runtime configuration applies to every managed plugin of
 the installation, and CheatEngine.Client never treats such an edit as a setup step. A stock installation is not a

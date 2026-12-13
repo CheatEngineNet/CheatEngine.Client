@@ -3,6 +3,7 @@ using System.Diagnostics.CodeAnalysis;
 using CheatEngine.Client;
 using CheatEngine.Client.Allocations;
 using CheatEngine.Client.Assembly;
+using CheatEngine.Client.Debugging;
 using CheatEngine.Client.Inspection;
 using CheatEngine.Client.Scanning;
 
@@ -18,9 +19,8 @@ namespace LivePlugin.Qualification;
 ///     The harness state the Lua functions read. It holds the Client of the current activation (set by the scenario
 ///     module's <c>OnEnabled</c>, cleared by its <c>OnDisabling</c>, so a Lua call never reaches an expired activation),
 ///     the gate decision and session inputs of the current enable, the declared writable region, the leases the harness
-///     created (symbols, allocations, the value-scan session, the Auto Assembler patch) and the log sink. Everything here
-///     outlives a disable on purpose: Cheat Engine never unloads a managed plugin, and the scenarios read after a
-///     re-enable, or after a target change, what the leases of an earlier step became.
+///     created (symbols, allocations, the value-scan session, the Auto Assembler patch) and the log sink. Some scenarios inspect
+///     earlier leases after a re-enable or target change. The debugger probe belongs to one activation only.
 /// </summary>
 internal static class QualificationSession
 {
@@ -245,7 +245,27 @@ internal static class QualificationSession
 	/// </summary>
 	internal sealed record ActiveClient(
 		ICheatEngineClient Client,
-		IServiceProvider Services);
+		IServiceProvider Services)
+	{
+		// The Client releases its leases on disable. A new activation must never reuse the previous probe.
+		internal DebuggerProbe? Debugger
+		{
+			get; set;
+		}
+	}
+
+	internal sealed class DebuggerProbe(ILocalDebuggerSession session)
+	{
+		internal ILocalDebuggerSession Session { get; } = session;
+		internal bool ObservedPoint
+		{
+			get; set;
+		}
+		internal int RemovalPolls
+		{
+			get; set;
+		}
+	}
 
 	/// <summary>The value-scan session of the harness, the scratch slot it marks and the bytes the marker replaced.</summary>
 	internal sealed record ValueScanState(IValueScanSession Session, ulong Slot, byte[] OriginalBytes);

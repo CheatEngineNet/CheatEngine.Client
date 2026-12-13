@@ -93,8 +93,9 @@ each codec request.
 A new provider per enable isolates this plugin's Client graph from its previous enable epochs; it does **not** isolate
 state that lives outside the container. CheatEngine.SDK static state (`PluginHost` and the current plugin context) and
 Cheat Engine's Lua globals are shared by every plugin that loads the same SDK assemblies into the Cheat Engine process,
-and a DI container cannot separate them. Coexistence of two plugins that share or do not share the SDK assemblies is
-the live scenario Q09 (two plugins in one Cheat Engine process), for which no Client receipt exists yet.
+and a DI container cannot separate them. For evidence that two Client plugins can enable and disable independently in one
+Cheat Engine process, check Q09 in both plugin load orders (S5a and S5b). Use results for the exact Client and
+SDK packages and Cheat Engine build tested on .NET 11. Source builds never inherit package evidence.
 
 Creating a second `IServiceScope` from the same provider does not create another Client activation. That second scope
 has its own scoped application services and modules, but shares the provider's singleton Client graph, options, and
