@@ -171,6 +171,8 @@ exist for the scenarios named below.
 | `Client.Allocations` | Operational adapter, experimental (CECLIENT5002) | Experimental | `client.Allocations`: target allocations owned by leases | Unknown until Client receipts for Q30.a exist |
 | `Client.Assembly` | Operational adapter, experimental (CECLIENT5003) | Experimental | `client.Assembly`: single-instruction assembly and disassembly | Unknown until Client receipts for Q32 exist |
 | `Client.AutoAssemblerPatches` | Operational, policy opt-in, experimental (CECLIENT5004) | Experimental, with `EnableAutoAssemblerPatches()` | `IAutoAssemblerClient`: Auto Assembler patches owned by leases | Unknown until Client receipts for Q35 and Q44 exist |
+| `Client.AssemblyComments` | Operational adapter | Available | `IAssemblyCommentClient` reads, writes and clears host annotations | Unknown until Client receipts for Q49 exist |
+| `Client.HostDiagnostics` | Operational adapter | Available | `IHostDiagnosticsClient` reads debugger, breakpoint, speed and DBVM state | Unknown until Client receipts for Q50 exist |
 <!-- capability-table:end -->
 
 The activation lifecycle, main-thread dispatch (`client.Dispatcher`), runtime facts (`client.Runtime`), dependency
@@ -179,9 +181,14 @@ injection, options and modules are always available. The
 is the reference for every contract, its failures and its limits, and describes each experimental API under its
 diagnostic id.
 
-Client does not expose timers, hotkeys, debugger controls, breakpoints, the speed hack, hashing, DBVM,
-remote execution, DLL injection or assembly comments. Process creation, suspension, resumption, foreground
-attachment and detachment also have no public Client contract.
+Request `IAssemblyCommentClient` or `IHostDiagnosticsClient` through constructor injection.
+The [Client guide](https://github.com/CheatEngineNet/CheatEngine.Client/blob/main/CLIENT-GUIDE.md#edit-a-disassembler-comment)
+covers the APIs, copy limits and failure handling.
+
+Client supports debugger and breakpoint inspection, speed and DBVM status, and assembly comment editing.
+Debugger control, breakpoint modification, speed changes, DBVM control, remote execution and DLL injection
+remain outside Client. Client also omits timers, hotkeys, hashing, process creation, suspension, resumption,
+foreground attachment and detachment.
 IPC, remote clients, forms, structures, Mono, IL2CPP and advanced ABI hooks are outside the scope of Client.
 
 ## Supported host profile

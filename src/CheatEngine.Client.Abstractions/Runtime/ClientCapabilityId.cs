@@ -62,6 +62,12 @@ public readonly struct ClientCapabilityId : IEquatable<ClientCapabilityId>
 	/// </remarks>
 	public static ClientCapabilityId AutoAssemblerPatches => new("Client.AutoAssemblerPatches");
 
+	/// <summary>Gets the capability for reading and editing disassembler comments.</summary>
+	public static ClientCapabilityId AssemblyComments => new("Client.AssemblyComments");
+
+	/// <summary>Gets the capability for explicit, read-only host status queries.</summary>
+	public static ClientCapabilityId HostDiagnostics => new("Client.HostDiagnostics");
+
 	/// <summary>Tests this identifier and another one for ordinal equality.</summary>
 	/// <param name="other">The identifier to compare with.</param>
 	/// <returns>

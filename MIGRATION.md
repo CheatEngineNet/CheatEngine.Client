@@ -10,6 +10,13 @@ plugin directory can leave a class overriding a lifecycle method that no longer 
 | A module or a service | Keep your constructor and module signatures. Check that shutdown tolerates partial initialization and that the next enable gets fresh services. |
 | An existing .NET 10 project | Keep `net10.0` for a .NET 10 host. New templates default to `net11.0`. Use `--framework net10.0` to opt in to the earlier target. |
 
+## Use the new host services
+
+No interface implementation changes are required for these additions. Rebuild with the SDK revision pinned
+by Client and inject `CheatEngine.Client.Assembly.IAssemblyCommentClient` or
+`CheatEngine.Client.Inspection.IHostDiagnosticsClient` into an activation service. The published Client 1.2
+packages do not contain these services. See [the Client guide](CLIENT-GUIDE.md#edit-a-disassembler-comment).
+
 ## Update the project
 
 Client 1.2.x uses SDK 2.x. For example, an existing plugin can have these references.

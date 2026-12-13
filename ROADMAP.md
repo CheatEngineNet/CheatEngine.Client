@@ -10,9 +10,15 @@ SDK owns CE integration; Client owns developer-facing workflows. Independent rel
 
 Version 1.0.0 was the first Client release. Nothing below has a date or breaks 2.x: a new public API arrives in a 2.x minor release, under the versioning rules of the [README](README.md#versioning-and-compatibility), and a new CheatEngine.SDK major means a Client 2.0.
 
-### Domains awaiting CheatEngine.SDK primitives
+### Client 2 host integration
 
-1.0 has no public contract, not even a gated placeholder, for these Cheat Engine features, because no CheatEngine.SDK primitive owns them: timers; hotkeys; the debugger and breakpoints; the speed hack; target-memory and file hashing; DBVM; remote execution and DLL injection; pausing, resuming or creating a process, and attaching to the foreground process; assembly comments; detaching from a process. Each one can arrive in a 2.x minor release once the consumed CheatEngine.SDK owns it (target binding, cleanup and failure semantics) and its live qualification scenarios exist. The primitive is requested in the CheatEngine.SDK repository first.
+The current source includes editable disassembler comments (Q49) and explicit read-only debugger,
+breakpoint, speed and DBVM queries (Q50). [Client guide](CLIENT-GUIDE.md#edit-a-disassembler-comment)
+covers the supported operations and the distinction between local review and signed release evidence.
+
+### Historical 1.0 scope
+
+1.0 has no public contract, not even a gated placeholder, for these Cheat Engine features, because no CheatEngine.SDK primitive owns them: timers; hotkeys; the debugger and breakpoints; the speed hack; target-memory and file hashing; DBVM; remote execution and DLL injection; pausing, resuming or creating a process, and attaching to the foreground process; assembly comments; detaching from a process. Additional domains require an SDK primitive with clear ownership, cleanup and failure handling, plus live Client scenarios.
 
 ### CheatEngine.SDK requests
 

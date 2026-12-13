@@ -196,7 +196,9 @@ One session runs in this order:
     a local path, the user name or the machine name is refused. `QualificationSummaryWriter` writes `summary.json`
     (`cheatengine-client-qualification-summary/v1`): the package, SDK, host and target tuple with the
     `qualifiedSourceDigest`, one verdict per scenario and capability derived from the receipts (NotExecuted unless every
-    check passed or one failed), and `registryRestored`.
+    check passed or one failed), and `registryRestored`. A missing session or check, duplicate receipt or level mismatch
+    cannot qualify a scenario. The summary identifies the missing session or check. Changing the SDK, host or Client
+    package identities requires a new run.
 
 `QualifiedSourceDigest` binds evidence to the shipping sources. It is the SHA-256 of a `sha256sum`-style manifest (one
 `<sha256>  <path>` line per input, ordinal order) over `src/**` (including generators, template content and lock files),
@@ -227,7 +229,8 @@ and `ScenarioEvaluators` provides one C# evaluator per check.
 - **S1**, the x64 core on gtutorial-x86_64, with the Auto Assembler opt-in, a table root below the session directory and
   the lifecycle sink: identity (Q05), bundle identity (Q40), the capability probe (Q45), round trips (Q20, Q21), the
   partial batch (Q33), `setPointerSize(4)` then 8 (Q31), target facts and instructions (Q32), AOB scans (Q27–Q29), value
-  scans (Q25, Q26), an allocation (Q30.a), Auto Assembler patches (Q35), tables (Q34), a symbol lease (Q16.b), worker
+  scans (Q25, Q26), an allocation (Q30.a), Auto Assembler patches (Q35), temporary disassembler comments (Q49),
+  explicit debugger and host status queries (Q50), tables (Q34), a symbol lease (Q16.b), worker
   admission (Q19), the 2^53 marshalling rule (Q21) and logs (Q46). After verifying the private copy, S1 moves
   its optional `ceshare.lua` out of autorun to isolate the native table loader. Q34 changes an unsaved description,
   reloads the file and verifies that the saved description returns. CE Share integration is outside this check.

@@ -4,6 +4,7 @@ using CheatEngine.Client.AotProbe;
 using CheatEngine.Client.Assembly;
 using CheatEngine.Client.Extensions.DependencyInjection;
 using CheatEngine.Client.Hosting;
+using CheatEngine.Client.Inspection;
 using CheatEngine.Client.Lua;
 using CheatEngine.Client.Memory;
 using CheatEngine.Client.Runtime;
@@ -41,6 +42,8 @@ _ = typeof(AotProbeLuaModule);
 _ = AotProbeMapperInvocation.Map<AotProbeScalarMapper>(42);
 #pragma warning disable CECLIENT5003 // The experimental instruction surface stays reachable under NativeAOT.
 _ = typeof(IAssemblyClient);
+_ = typeof(IAssemblyCommentClient);
+_ = typeof(IHostDiagnosticsClient);
 _ = typeof(AssemblyInstructionRequest);
 _ = typeof(AssemblyInstructionSnapshot);
 _ = typeof(InstructionEncodingPreference);

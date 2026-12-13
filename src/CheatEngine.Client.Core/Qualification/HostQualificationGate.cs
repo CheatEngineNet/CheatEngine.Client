@@ -103,7 +103,7 @@ internal static class HostQualificationGate
 
 		if (evidence is null)
 		{
-			return Unknown(noEvidenceReason);
+			return Unknown($"{noEvidenceReason} {capability} requires {string.Join(", ", entry.RequiredScenarios)}.");
 		}
 
 		string loadedSdk = context.SdkInformationalVersion ?? "no informational version";
@@ -155,13 +155,22 @@ internal static class HostQualificationGate
 						   $"{evidence.ClientVersion} that run {evidence.RunId} qualified.");
 		}
 
+		if (evidence.Capabilities.IsDefaultOrEmpty)
+		{
+			return Unknown($"Run {evidence.RunId} recorded no qualification of {capability}.");
+		}
+
 		HostQualifiedCapability? qualified = null;
 		foreach (HostQualifiedCapability candidate in evidence.Capabilities)
 		{
 			if (candidate.Capability == entry.Id)
 			{
+				if (qualified is not null)
+				{
+					return Unknown($"Run {evidence.RunId} recorded conflicting entries for {capability}.");
+				}
+
 				qualified = candidate;
-				break;
 			}
 		}
 
@@ -170,9 +179,15 @@ internal static class HostQualificationGate
 			return Unknown($"Run {evidence.RunId} recorded no qualification of {capability}.");
 		}
 
-		if (!qualified.Architectures.Contains(context.TargetArchitecture))
+		if (qualified.Architectures.IsDefaultOrEmpty || context.TargetArchitecture == CheatEngineArchitecture.Unknown ||
+			!qualified.Architectures.Contains(context.TargetArchitecture))
 		{
 			return Unknown($"Run {evidence.RunId} did not qualify {capability} on a {context.TargetArchitecture} target.");
+		}
+
+		if (qualified.PassedScenarios.IsDefault || qualified.WaivedScenarios.IsDefault)
+		{
+			return Unknown($"Run {evidence.RunId} has incomplete scenario lists for {capability}.");
 		}
 
 		foreach (string scenario in entry.RequiredScenarios)

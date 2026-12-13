@@ -63,6 +63,11 @@ internal sealed class LiveQualificationRun
 		ArgumentNullException.ThrowIfNull(session);
 		ArgumentNullException.ThrowIfNull(receipts);
 		ArgumentNullException.ThrowIfNull(tuple);
+		if (_tuple is not null && !_tuple.MatchesRun(tuple))
+		{
+			throw new InvalidOperationException("The qualification tuple changed. Start a new run before recording another session.");
+		}
+
 		List<QualificationReceipt> recorded = [.. receipts.Select(Ledger.Append)];
 		_receipts.AddRange(recorded);
 		_sessions.Add(session);

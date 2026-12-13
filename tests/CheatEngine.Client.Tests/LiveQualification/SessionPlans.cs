@@ -185,6 +185,8 @@ internal static class SessionPlans
 				LuaLiteral.String(ScratchSymbol)),
 			LuaDriverSteps.Lua("pointer-size-8", "setPointerSize(8)\nreturn \"8\""),
 			LuaDriverSteps.Call("runtime-pointer-8", "runtime"),
+			LuaDriverSteps.Call("assembly-comments", "assembly_comments", LuaLiteral.String(ScratchSymbol)),
+			LuaDriverSteps.Call("host-status", "host_status"),
 			LuaDriverSteps.Call("instructions", "instructions", LuaLiteral.String(ScratchSymbol)),
 			.. AobSteps(context),
 			LuaDriverSteps.Call("value-scan-first", "value_scan", LuaLiteral.String("first"),

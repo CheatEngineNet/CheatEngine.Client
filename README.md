@@ -24,6 +24,12 @@ Use `ICheatEngineClient` to check runtime capabilities, configure services and m
 
 Product projects, including the Lua generator and plugin template, live directly under [src/](src/).
 
+## Comments and host diagnostics
+
+Client 2 includes two services for plugin constructors. Use `IAssemblyCommentClient` to edit disassembler
+annotations and `IHostDiagnosticsClient` for read-only debugger state, breakpoints, the reported speed
+factor and DBVM initialization status. [See the examples and qualification checks](CLIENT-GUIDE.md#edit-a-disassembler-comment).
+
 ## Requirements
 
 Use Windows x64 and a managed Cheat Engine 7.7 host.

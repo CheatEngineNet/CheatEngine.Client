@@ -63,10 +63,9 @@ host bootstrap run at the actual plugin boundary.
 - Every runtime and target fact is a read-only CheatEngine.SDK 3.0.0 observation: a snapshot never loads a driver, runs
   remote code, changes the target, loads a table or allocates target memory.
 
-The domains that no CheatEngine.SDK primitive backs (timers, hotkeys, the debugger, the speed hack, hashing, DBVM and
-remote execution) have no Client contract and nothing in Core, as the
-[Abstractions README](https://github.com/CheatEngineNet/CheatEngine.Client/blob/main/src/CheatEngine.Client.Abstractions/README.md#not-offered-in-10)
-states.
+The activation provides `IAssemblyCommentClient` for selected-target comments and `IHostDiagnosticsClient` for
+read-only debugger, breakpoint, speed and DBVM queries. The runtime snapshot does not call either adapter.
+See the [public contracts](https://github.com/CheatEngineNet/CheatEngine.Client/blob/main/src/CheatEngine.Client.Abstractions/README.md#assembly-comments-and-host-status).
 
 ## Capability status
 

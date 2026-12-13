@@ -23,7 +23,7 @@ namespace CheatEngine.Client.Tests.Architecture;
 /// <summary>
 ///     Every failure operation name that a checked Client library writes is <c>&lt;Service&gt;.&lt;Member&gt;</c>, as
 ///     <see cref="Results.CheatEngineFailure.Operation" /> documents: <c>Service</c> is the
-///     <see cref="ICheatEngineClient" /> property that exposes the service (<c>UnsafeLua</c> or <c>AutoAssembler</c> for
+///     <see cref="ICheatEngineClient" /> property that exposes the service (<c>UnsafeLua</c>, <c>AutoAssembler</c>, <c>AssemblyComments</c> or <c>HostDiagnostics</c> for
 ///     the services only dependency injection registers, <c>Client</c> for the activation itself), and <c>Member</c> is
 ///     one of its public methods without <c>Try</c> or <c>Detailed</c>, or <c>Release</c> for a lease.
 /// </summary>
@@ -66,12 +66,14 @@ public sealed partial class OperationNameTests
 		["Tables"] = [typeof(ITableClient)],
 		["Lua"] = [typeof(ILuaClient)],
 		["Assembly"] = [typeof(IAssemblyClient)],
+		["AssemblyComments"] = [typeof(IAssemblyCommentClient)],
+		["HostDiagnostics"] = [typeof(IHostDiagnosticsClient)],
 		["UnsafeLua"] = [typeof(IUnsafeLuaClient)],
 		["AutoAssembler"] = [typeof(IAutoAssemblerClient)]
 	};
 
 	/// <summary>The services that only dependency injection registers: no <see cref="ICheatEngineClient" /> property.</summary>
-	private static readonly string[] RegisteredOnly = ["UnsafeLua", "AutoAssembler"];
+	private static readonly string[] RegisteredOnly = ["UnsafeLua", "AutoAssembler", "AssemblyComments", "HostDiagnostics"];
 
 	/// <summary>
 	///     The operations of the activation itself, reported under <c>Client</c>: its steps, and the plugin member that

@@ -68,7 +68,8 @@ public sealed class HostQualificationGateTests
 	{
 		ClientCapabilityEvidenceGate gate = HostQualificationGate.Evaluate(TypedMemory, null, Exact, NoEvidence);
 
-		Assert.Equal((ClientCapabilityEvidenceState.Unknown, NoEvidence), (gate.State, gate.Reason));
+		Assert.Equal(ClientCapabilityEvidenceState.Unknown, gate.State);
+		Assert.Equal($"{NoEvidence} Client.TypedMemory requires Q20, Q21, Q33.", gate.Reason);
 	}
 
 	[Fact]
@@ -197,6 +198,39 @@ public sealed class HostQualificationGateTests
 
 		Assert.Equal(ClientCapabilityEvidenceState.Unknown, gate.State);
 		Assert.Contains($"recorded no qualification of {ClientCapabilityId.Tables.Value}", gate.Reason, StringComparison.Ordinal);
+	}
+
+	[Theory]
+	[InlineData("Client.ValueScanning", "Q25, Q26")]
+	[InlineData("Client.Allocations", "Q30.a")]
+	[InlineData("Client.Assembly", "Q32")]
+	[InlineData("Client.AutoAssemblerPatches", "Q35, Q44")]
+	[InlineData("Client.AssemblyComments", "Q49")]
+	[InlineData("Client.HostDiagnostics", "Q50")]
+	public void MissingEvidenceNamesTheRequiredChecksAndAmbiguousRecordsCannotQualify(string capability, string expected)
+	{
+		ClientCapabilityDescriptor entry = ClientCapabilityCatalog.Entries.Single(row => row.Id.Value == capability);
+		ClientCapabilityEvidenceGate empty = HostQualificationGate.Evaluate(entry, null, Exact, NoEvidence);
+		Assert.Equal(ClientCapabilityEvidenceState.Unknown, empty.State);
+		Assert.Equal($"{NoEvidence} {capability} requires {expected}.", empty.Reason);
+
+		HostQualifiedCapability complete = new(entry.Id, entry.RequiredScenarios, [], [CheatEngineArchitecture.X64]);
+		HostQualificationRecord valid = Evidence() with
+		{
+			Capabilities = [complete]
+		};
+		Assert.Equal(ClientCapabilityEvidenceState.Satisfied, HostQualificationGate.Evaluate(entry, valid, Exact, NoEvidence).State);
+		HostQualifiedCapability incomplete = complete with
+		{
+			PassedScenarios = []
+		};
+		foreach (HostQualificationRecord invalid in (HostQualificationRecord[])
+				 [valid with { Capabilities = [complete, incomplete] }, valid with { Capabilities = [incomplete] },
+				  valid with { Capabilities = [complete with { WaivedScenarios = entry.RequiredScenarios }] },
+				  valid with { Capabilities = [complete with { PassedScenarios = default }] }])
+		{
+			Assert.Equal(ClientCapabilityEvidenceState.Unknown, HostQualificationGate.Evaluate(entry, invalid, Exact, NoEvidence).State);
+		}
 	}
 
 	[Fact]

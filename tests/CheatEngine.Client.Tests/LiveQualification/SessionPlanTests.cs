@@ -26,7 +26,7 @@ public sealed partial class SessionPlanTests
 				 "roundtrip-utf8-multibyte roundtrip-utf16-text roundtrip-utf16-with-nul " +
 				 "roundtrip-int32-minus-one roundtrip-uint32-max " +
 				 "roundtrip-int64-limits roundtrip-address-above-4gib batch-partial pointer-size-4 runtime-pointer-4 " +
-				 "pointer-width-refusal pointer-size-8 runtime-pointer-8 instructions aob-known aob-absent aob-module " +
+				 "pointer-width-refusal pointer-size-8 runtime-pointer-8 assembly-comments host-status instructions aob-known aob-absent aob-module " +
 				 "aob-module-absent aob-limit aob-cancel value-scan-first value-scan-next value-scan-reset value-scan-release " +
 				 "value-scan-decimals allocation-allocate allocation-state allocation-release aa-check aa-apply aa-release " +
 				 "aa-apply-failing table-create table-destroy-record table-probe-destroyed table-create-again table-save " +

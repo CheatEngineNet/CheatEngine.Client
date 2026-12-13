@@ -16,6 +16,15 @@ namespace CheatEngine.Client.Core.Domains.ValueScanning;
 /// </remarks>
 internal static class ValueScanRequests
 {
+	/// <summary>Bounds a page by both the Client limit and the SDK's last representable row index.</summary>
+	/// <param name="request">A validated read request whose start fits a signed 32-bit index.</param>
+	/// <returns>The maximum number of rows the SDK can copy without wrapping its index.</returns>
+	internal static int GetPageCapacity(ValueScanReadRequest request)
+	{
+		long remaining = (long) int.MaxValue + 1 - request.StartIndex;
+		return (int) Math.Min(remaining, Math.Min(request.MaximumCount, ScanResourceLimits.MaximumValueScanPage));
+	}
+
 	/// <summary>Validates a first-scan request and builds the SDK first-scan request from it.</summary>
 	/// <param name="request">The Client request.</param>
 	/// <returns>The SDK request.</returns>

@@ -121,7 +121,11 @@ internal static class ClientCapabilityCatalog
 			CapabilityPolicySource.AutoAssemblerPatchesOptIn, CapabilityHostSource.NotProbed, "Q35", "Q44") with
 		{
 			ExperimentalDiagnosticId = "CECLIENT5004"
-		}
+		},
+		Entry(ClientCapabilityId.AssemblyComments,
+			CapabilityPolicySource.NotRequired, CapabilityHostSource.NotProbed, "Q49"),
+		Entry(ClientCapabilityId.HostDiagnostics,
+			CapabilityPolicySource.NotRequired, CapabilityHostSource.NotProbed, "Q50")
 	];
 
 	private static ClientCapabilityDescriptor Entry(ClientCapabilityId id, CapabilityPolicySource policy,

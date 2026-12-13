@@ -114,6 +114,11 @@ internal static class SdkApiUsage
 		_ = EngineInspection.EnumerateModules(modules, out _);
 		_ = EngineInspection.EnumerateSections(moduleName, Array.Empty<ModuleSectionInfo>(), out _);
 		_ = EngineInspection.GetMemoryRegionInfo(address, out _);
+		_ = HostDiagnostics.TryGetBreakpoints(Array.Empty<Address>(), out _);
+		_ = HostDiagnostics.TryGetDebuggerStarted(out _);
+		_ = HostDiagnostics.TryGetDebuggerPaused(out _);
+		_ = HostDiagnostics.TryGetSpeed(out _);
+		_ = HostDiagnostics.TryGetDbvmInitialized(out _);
 		_ = EngineInspection.GetSymbolInfo(expression, out _);
 		_ = EngineInspection.ResolveAddress(expression, options, out _);
 		_ = new AddressResolutionOptions(true);
@@ -189,6 +194,7 @@ internal static class SdkApiUsage
 		_ = pointerSize.Bytes;
 		_ = pointerSize.IsKnown;
 		_ = pointerSize != PointerSize.Bit32;
+		_ = pointerSize == PointerSize.Bit32;
 		_ = pointerSize == PointerSize.Bit64;
 		_ = capabilities.TryGet(id, out RuntimeCapabilityAvailability availability);
 		_ = availability.State;
@@ -363,6 +369,9 @@ internal static class SdkApiUsage
 		_ = assembly.Written;
 		_ = assembly.RequiredLength;
 		_ = InstructionDisassembler.TryDisassemble(target, Address.Zero, 1, out _, out _);
+		_ = InstructionComments.TryGet(target, Address.Zero, 128, out _, out _);
+		_ = InstructionComments.TrySet(target, Address.Zero, "note", out _);
+		_ = InstructionComments.TryClear(target, Address.Zero, out _);
 		_ = disassembly.AddressText;
 		_ = disassembly.Opcode;
 		_ = disassembly.Extra;

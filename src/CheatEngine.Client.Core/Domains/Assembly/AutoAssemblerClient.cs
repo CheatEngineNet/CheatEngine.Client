@@ -238,9 +238,10 @@ internal sealed class AutoAssemblerClient : IAutoAssemblerClient
 		{
 			// The SDK publishes an owner only for an applied script; an owner next to a failure is released at once,
 			// and a release that is not complete leaves the failure's cleanup unconfirmed, as on every failure path.
-			if (patch is not null && !AutoAssemblerMapping.ToReleaseOutcome(patch.Release()).IsComplete)
+			if (patch is not null)
 			{
-				failure = CoreFailureFactory.WithHostEffect(failure, CheatEngineHostEffect.CleanupUnconfirmed);
+				failure = UnpublishedRelease.Capture(patch, AutoAssemblerPatchLease.ReleaseOwner)
+					.Report(failure, PatchSubject);
 			}
 
 			return new ApplyAttempt(null, failure);
@@ -274,13 +275,13 @@ internal sealed class AutoAssemblerClient : IAutoAssemblerClient
 		catch (Exception registration)
 		{
 			// The lease was never published: its owner makes the one disable attempt here, on the main thread.
-			LeaseReleaseOutcome released = AutoAssemblerMapping.ToReleaseOutcome(patch.Release());
+			UnpublishedRelease released = UnpublishedRelease.Capture(patch, AutoAssemblerPatchLease.ReleaseOwner);
 			if (registration is not (CheatEngineClientException or ObjectDisposedException))
 			{
 				throw;
 			}
 
-			return new ApplyAttempt(null, LeaseRegistration.Refused(_lifetime, ApplyOperation, registration, released,
+			return new ApplyAttempt(null, released.RegistrationFailed(_lifetime, ApplyOperation, registration,
 				"the applied Auto Assembler patch"))
 			{
 				Binding = binding

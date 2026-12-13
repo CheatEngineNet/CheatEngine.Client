@@ -276,6 +276,8 @@ row.
 | `Client.Allocations` | Operational adapter, experimental (CECLIENT5002) | Experimental | Leases over CheatEngine.SDK's `AllocatedRegion`, freed only in the process that made them; executable memory needs no opt-in | Unknown until Client receipts for Q30.a exist |
 | `Client.Assembly` | Operational adapter, experimental (CECLIENT5003) | Experimental | One profile-checked instruction per call, bytes read from target memory, nothing written to the target | Unknown until Client receipts for Q32 exist |
 | `Client.AutoAssemblerPatches` | Operational, policy opt-in, experimental (CECLIENT5004) | Experimental, with `EnableAutoAssemblerPatches()` | A lease owns the disable information Cheat Engine returned | Unknown until Client receipts for Q35 and Q44 exist |
+| `Client.AssemblyComments` | Operational adapter | Available | Per-address host annotations, bounded UTF-8 | Unknown until Client receipts for Q49 exist |
+| `Client.HostDiagnostics` | Operational adapter | Available | Explicit, read-only host observations | Unknown until Client receipts for Q50 exist |
 <!-- capability-table:end -->
 
 The activation lifecycle, main-thread dispatch, runtime facts, dependency injection, options and modules are always
@@ -284,13 +286,96 @@ placeholder public API. The capability table above is the current public-surface
 [Abstractions README](src/CheatEngine.Client.Abstractions/README.md#capability-boundary) states the runtime evidence of
 each capability.
 
+### Edit a disassembler comment
+
+Request `IAssemblyCommentClient` from the plugin's activation services. A comment belongs to Cheat Engine's
+disassembler view. It can outlive an activation. Use an address in the selected process and check the existing
+text before replacing it. The limit is the smaller of `MemoryResourceLimits.MaximumStringBytes` and 65,536
+UTF-8 bytes. Input cannot contain NUL or malformed UTF-16.
+
+```csharp
+using CheatEngine.Client.Assembly;
+using CheatEngine.SDK.Engine.Values;
+
+public sealed class Notes(IAssemblyCommentClient comments)
+{
+    public bool AddToEmptySlot(Address address, string text)
+    {
+        if (string.IsNullOrEmpty(text) || comments.GetComment(address).Length != 0)
+            return false;
+
+        comments.SetComment(address, text);
+        return comments.GetComment(address) == text;
+    }
+}
+```
+
+A successful read returns an empty string when the slot is empty. `ClearComment(address)` removes a comment.
+Reads and edits are separate operations. Another editor can change a slot between them. The SDK checks selection
+on each call. If `TrySetComment` or `TryClearComment` fails with `HostEffect.Unknown`, inspect the current
+selection and comment before retrying. An edit may have reached the host.
+
+### Inspect the debugger and host settings
+
+Inject `IHostDiagnosticsClient` when you want to show the host state in a plugin. Each method performs one
+read on demand. Resolving the service or taking a runtime snapshot makes none of these calls.
+
+```csharp
+using CheatEngine.Client.Inspection;
+
+public sealed class DebuggerPanel(IHostDiagnosticsClient host)
+{
+    public string Describe()
+    {
+        if (!host.TryGetDebuggerStarted(out bool started, out var failure))
+            return failure.Kind.ToString();
+        if (!started)
+            return "Debugger idle";
+
+        return host.TryGetBreakpoints(new InspectionCollectionRequest(256), out var points, out failure)
+            ? $"{points.Length} breakpoints"
+            : failure.Kind.ToString();
+    }
+}
+```
+
+| Call | What the result means |
+| --- | --- |
+| `GetDebuggerStarted()`, `GetDebuggerPaused()` | The state when the host answered that individual query. |
+| `GetBreakpoints(request)` | A copy in host order. Specify 1 to 65,536 entries. An oversized result fails without returning a partial list. A missing debugger can return `NotFound`. |
+| `GetSpeedFactor()` | The last factor the host reports. A factor of 1 alone cannot tell you whether speed control is active. |
+| `GetDbvmInitialized()` | Whether the host reports DBVM already initialized. The query never initializes it. |
+
+Use the corresponding `Try` methods when a binding may be absent. Read the output only on success.
+`CapabilityUnavailable` means the binding is missing. A failed query leaves the actual setting unknown.
+Results describe Cheat Engine at different instants and carry no process identity.
+
+### Read the qualification results
+
+`client.Runtime.GetClientCapability(id).Evidence.LiveQualification.Reason` lists the required Q numbers
+when no release evidence is embedded. The runner checks each named observation in every required session.
+
+| Capability | Checks | Evidence required |
+| --- | --- | --- |
+| Value scanning | Q25, Q26 | S1 checks marker and decimal comparisons, session reuse, reset and release. S3 checks a target switch. |
+| Allocations | Q30.a | S1 checks the lease. S3 checks target changes. Q30.b separately observes process ID reuse when it occurs. |
+| Assembly | Q32 | S1 and S4 check x64 and x86 profiles. S3 checks selection changes and file targets. |
+| Auto Assembler patches | Q35, Q44 | S1 and S3 cover patch lifetime and refusal. S2 verifies the opt-in policy. |
+| Assembly comments | Q49 | S1 writes and reads a temporary Unicode comment in an empty scratch slot and verifies cleanup. |
+| Host diagnostics | Q50 | S1 observes an idle debugger, its breakpoint list, the speed factor and DBVM status. |
+
+A partial run stays `NotExecuted` for missing checks. A failed observation takes precedence.
+A local SDK candidate is useful for review. Only committed evidence for the reviewed signed SDK can satisfy
+the release gate. Keep the four experimental diagnostics enabled until that evidence is recorded.
+
 <a id="not-offered-in-10"></a>
 
 ### Outside the Client API
 
-Client does not expose timers, hotkeys, debugger controls, breakpoints, the speed hack, hashing, DBVM,
-remote execution, DLL injection or assembly comments. Process creation, suspension, resumption, foreground
-attachment and detachment also have no public Client contract.
+Client supports debugger and breakpoint inspection, speed and DBVM status, and assembly comment editing.
+Debugger control, breakpoint modification, speed changes, DBVM control, remote execution and DLL injection
+remain outside Client. Client also omits timers, hotkeys, hashing, process creation, suspension, resumption,
+foreground attachment and detachment.
 
 CheatEngine.SDK 3.0.0 also resolves addresses in Cheat Engine's own process (`EngineInspection.ResolveHostAddress`)
 and registers symbol lists (`SymbolLists`). Use the SDK directly for those operations. `IInspectionClient` resolves in the

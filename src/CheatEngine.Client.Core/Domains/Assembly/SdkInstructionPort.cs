@@ -23,7 +23,7 @@ namespace CheatEngine.Client.Core.Domains.Assembly;
 ///         <c>TryContractTests</c> proves that a detached runtime is refused before any Cheat Engine call.
 ///     </para>
 /// </remarks>
-internal sealed class SdkInstructionPort : IInstructionPort
+internal sealed class SdkInstructionPort : IInstructionPort, IAssemblyCommentPort
 {
 	private SdkInstructionPort()
 	{
@@ -55,6 +55,20 @@ internal sealed class SdkInstructionPort : IInstructionPort
 				observed.Profile.AddressWidth)
 			: default;
 		return status;
+	}
+
+	public InstructionOperationStatus ReadComment(InstructionProfileObservation profile, Address address,
+		int maximumUtf8Bytes, out string comment)
+	{
+		return InstructionComments.TryGet(profile.Sdk, address, maximumUtf8Bytes, out comment, out _);
+	}
+
+	public InstructionOperationStatus WriteComment(InstructionProfileObservation profile, Address address,
+		string comment, out bool callAttempted)
+	{
+		return comment.Length == 0
+			? InstructionComments.TryClear(profile.Sdk, address, out callAttempted)
+			: InstructionComments.TrySet(profile.Sdk, address, comment, out callAttempted);
 	}
 
 	public InstructionOperationStatus Assemble(InstructionProfileObservation profile, string instruction,

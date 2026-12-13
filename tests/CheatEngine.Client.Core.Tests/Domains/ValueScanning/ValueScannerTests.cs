@@ -122,6 +122,39 @@ public sealed class ValueScannerTests : IDisposable
 		Assert.Equal(1, Handle.Destroys);
 	}
 
+	[Theory]
+	[Trait("Qualification", "Q26")]
+	[InlineData(true, CheatEngineFailureKind.Cancelled)]
+	[InlineData(false, CheatEngineFailureKind.LuaError)]
+	public void AnUnpublishedSessionReleaseFaultKeepsTheOriginalFailure(bool cancelled, CheatEngineFailureKind kind)
+	{
+		using CancellationTokenSource cancellation = new();
+		if (cancelled)
+		{
+			_port.DuringCreate = cancellation.Cancel;
+		}
+		else
+		{
+			_port.Status = MemoryScanCreationStatus.LuaFailure;
+			_port.PublishesSessionOnFailure = true;
+		}
+
+		InvalidOperationException fault = new("session release failed");
+		int attempts = 0;
+		Handle.OnRelease = () => attempts++;
+		Handle.ReleaseFault = fault;
+
+		bool succeeded = _scanner.TryCreateSession(out IValueScanSession? session, out CheatEngineFailure failure,
+			cancellation.Token);
+
+		Assert.False(succeeded);
+		Assert.Null(session);
+		Assert.Equal(kind, failure.Kind);
+		Assert.Equal(CheatEngineHostEffect.CleanupUnconfirmed, failure.HostEffect);
+		Assert.Same(fault, failure.Exception);
+		Assert.Equal(1, attempts);
+	}
+
 	[Fact]
 	public void CancellationBeforeCreationReachesNoFactory()
 	{
@@ -213,6 +246,45 @@ public sealed class ValueScannerTests : IDisposable
 		Assert.Equal(10, last.Matches.Length);
 		Assert.Equal(2990, last.StartIndex);
 		Assert.False(last.HasMore);
+	}
+
+	[Theory]
+	[Trait("Qualification", "Q25")]
+	[InlineData(int.MaxValue, 20, 1)]
+	[InlineData(int.MaxValue - 1, 20, 2)]
+	[InlineData(int.MaxValue - 1, 1, 1)]
+	[InlineData(0, int.MaxValue, ScanResourceLimits.MaximumValueScanPage)]
+	public void APageStopsBeforeTheSdkRowIndexWouldWrap(int start, int count, int expected)
+	{
+		Assert.Equal(expected, ValueScanRequests.GetPageCapacity(new ValueScanReadRequest(start, count)));
+	}
+
+	[Theory]
+	[Trait("Qualification", "Q26")]
+	[InlineData(true)]
+	[InlineData(false)]
+	public void AReportedSuccessWithoutProgressOrWithAMissingValuePublishesNoPage(bool empty)
+	{
+		using IValueScanSession session = CreateSession();
+		session.FirstScan(ValueScanFirstRequest.Exact(ValueScanValue.FromInt32(1)), Token);
+		if (empty)
+		{
+			Handle.CopyStatus = MemoryScanMaterializationStatus.Success;
+		}
+		else
+		{
+			Handle.Results.Add(new MemoryScanResult(new Address(0x1000), "1"));
+			Handle.Results.Add(default);
+		}
+
+		bool copied = session.TryRead(new ValueScanReadRequest(0, 2), out ValueScanPage page,
+			out CheatEngineFailure failure, Token);
+
+		Assert.False(copied);
+		Assert.Equal(default, page);
+		Assert.Equal(CheatEngineFailureKind.InvalidHostResult, failure.Kind);
+		Assert.Equal(CheatEngineHostEffect.Completed, failure.HostEffect);
+		Assert.Equal(ValueScanSessionState.ResultsReady, session.State);
 	}
 
 	[Fact]

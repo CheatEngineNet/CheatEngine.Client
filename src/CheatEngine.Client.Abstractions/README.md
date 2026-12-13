@@ -129,6 +129,8 @@ row.
 | `Client.Allocations` | Operational adapter, experimental (CECLIENT5002) | Loaded CheatEngine.SDK 3.x at or above the consumed 3.0.0 | Not probed by the snapshot (`Unknown`) | Unknown until Client receipts for Q30.a exist | `Unknown`; `Unavailable` when the package gate is `Missing` |
 | `Client.Assembly` | Operational adapter, experimental (CECLIENT5003) | Loaded CheatEngine.SDK 3.x at or above the consumed 3.0.0 | Not probed by the snapshot (`Unknown`) | Unknown until Client receipts for Q32 exist | `Unknown`; `Unavailable` when the package gate is `Missing` |
 | `Client.AutoAssemblerPatches` | Operational, policy opt-in, experimental (CECLIENT5004) | Loaded CheatEngine.SDK 3.x at or above the consumed 3.0.0 | Not probed by the snapshot (`Unknown`) | Unknown until Client receipts for Q35 and Q44 exist | `Unavailable` without `EnableAutoAssemblerPatches()`; otherwise `Unknown` |
+| `Client.AssemblyComments` | Operational adapter | Loaded CheatEngine.SDK 3.x at or above the consumed 3.0.0 | Not probed by the snapshot (`Unknown`) | Unknown until Client receipts for Q49 exist | `Unknown` when the host is unprobed |
+| `Client.HostDiagnostics` | Operational adapter | Loaded CheatEngine.SDK 3.x at or above the consumed 3.0.0 | Not probed by the snapshot (`Unknown`) | Unknown until Client receipts for Q50 exist | `Unknown` when the host is unprobed |
 <!-- capability-table:end -->
 
 Every row also carries the lifetime gate (`Missing` once the activation has ended).
@@ -297,21 +299,30 @@ exact host profile of the release; the documentation link of each diagnostic poi
 
 <a id="not-offered-in-10"></a>
 
+### Assembly comments and host status
+
+Inject `IAssemblyCommentClient` to read, replace or clear an instruction comment for the selected target.
+Empty text clears a comment. A read returns an empty string for an empty slot. An edit with an unknown host
+effect needs a fresh read before retrying. Comments may persist across plugin activations.
+
+Inject `IHostDiagnosticsClient` to inspect the existing breakpoint list, debugger state, last speed factor
+and DBVM initialization status. Each query is independent. A failed query leaves that value unknown.
+See the [examples](https://github.com/CheatEngineNet/CheatEngine.Client/blob/main/CLIENT-GUIDE.md#inspect-the-debugger-and-host-settings).
+
 ### Outside the Client API
 
 These Cheat Engine features have no public Client contract, not even a gated placeholder:
 
 - timers and hotkeys;
-- the debugger and breakpoints;
-- the speed hack;
+- debugger control and breakpoint changes
+- speed changes
 - target-memory and file hashing;
-- DBVM;
+- DBVM control
 - remote execution and DLL injection;
 - pausing, resuming or creating a process, and attaching to the foreground process;
-- assembly comments;
 - detaching from a process.
 
-No CheatEngine.SDK primitive backs these yet; they may arrive in a 2.x minor release once the SDK provides an owner.
+Adding a new domain requires SDK support and Client qualification scenarios.
 
 CheatEngine.SDK 3.0.0 also resolves addresses in Cheat Engine's own process (`EngineInspection.ResolveHostAddress`)
 and registers symbol lists (`SymbolLists`). Use the SDK directly for those operations. `IInspectionClient` resolves in the

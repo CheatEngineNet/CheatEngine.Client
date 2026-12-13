@@ -526,6 +526,19 @@ internal static class ScenarioEvaluators
 				static evidence => evidence.FromFact(SessionFacts.DebugOutputSensitiveHits, static value => value == "0"));
 		}
 
+		Add("Q49", "S1", "comment-round-trip", "a disposable comment round trips and its originally empty slot is restored",
+			static evidence => evidence.Observe("assembly-comments",
+				static observed => observed.Is("ok") && observed.Is("roundTrip") && observed.Is("restored"),
+				"roundTrip", "restored"));
+		Add("Q50", "S1", "idle-debugger", "reading the breakpoint list leaves the debugger idle",
+			static evidence => evidence.Observe("host-status",
+				static observed => observed.Is("debuggerIdle") && observed.Is("noBreakpoints"),
+				"debuggerIdle", "noBreakpoints"));
+		Add("Q50", "S1", "host-observations", "the host reports a finite speed factor and a boolean DBVM state",
+			static evidence => evidence.Observe("host-status",
+				static observed => observed.Is("speedRead") && observed.Is("dbvmRead"),
+				"speedRead", "dbvmRead"));
+
 		return checks;
 	}
 

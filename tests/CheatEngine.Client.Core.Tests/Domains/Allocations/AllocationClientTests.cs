@@ -344,6 +344,48 @@ public sealed class AllocationClientTests : IDisposable
 		Assert.Equal(1, Region.Deallocations);
 	}
 
+	[Theory]
+	[Trait("Qualification", "Q30.a")]
+	[InlineData(TargetMemoryOperationOutcomeKind.TargetIdentityMismatch, EngineEffectState.NotStarted, false)]
+	[InlineData(TargetMemoryOperationOutcomeKind.Succeeded, EngineEffectState.Unknown, false)]
+	[InlineData(TargetMemoryOperationOutcomeKind.Succeeded, EngineEffectState.Applied, true)]
+	public void AnInconsistentOwnerIsReleasedInsteadOfPublishingALease(TargetMemoryOperationOutcomeKind kind,
+		EngineEffectState effect, bool zeroAddress)
+	{
+		Address address = zeroAddress ? Address.Zero : FakeAllocationPort.AllocatedAddress;
+		_port.Attempt = new AllocationAttempt(kind, effect, address, null);
+
+		bool succeeded = _client.TryAllocate(new AllocationRequest(64), out ITargetMemoryLease? lease,
+			out CheatEngineFailure failure, Token);
+
+		Assert.False(succeeded);
+		Assert.Null(lease);
+		Assert.Equal(CheatEngineFailureKind.InvalidHostResult, failure.Kind);
+		Assert.Equal(CheatEngineHostEffect.Completed, failure.HostEffect);
+		Assert.Equal(1, Region.ReleaseCalls);
+	}
+
+	[Fact]
+	[Trait("Qualification", "Q30.a")]
+	public void AReleaseFaultAfterCancellationPreservesTheCancellationAndTheRecoveryAddress()
+	{
+		using CancellationTokenSource cancellation = new();
+		_port.DuringAllocate = cancellation.Cancel;
+		InvalidOperationException fault = new("release failed");
+		Region.ReleaseFault = fault;
+
+		bool succeeded = _client.TryAllocate(new AllocationRequest(64), out ITargetMemoryLease? lease,
+			out CheatEngineFailure failure, cancellation.Token);
+
+		Assert.False(succeeded);
+		Assert.Null(lease);
+		Assert.Equal(CheatEngineFailureKind.Cancelled, failure.Kind);
+		Assert.Equal(CheatEngineHostEffect.CleanupUnconfirmed, failure.HostEffect);
+		Assert.Same(fault, failure.Exception);
+		Assert.Contains("64 bytes at 0x7FF000001000", failure.Message, StringComparison.Ordinal);
+		Assert.Equal(1, Region.ReleaseCalls);
+	}
+
 	[Fact]
 	public void ALateCancellationWhoseReleaseIsRefusedCarriesTheAddress()
 	{

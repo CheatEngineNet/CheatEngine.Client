@@ -122,6 +122,20 @@ internal static partial class QualificationLuaFunctions
 		return QualificationScenarios.Instructions(symbolName);
 	}
 
+	/// <summary>Round trips one temporary disassembler comment on the authorized scratch slot (Q49).</summary>
+	[LuaFunction("cheatengine_client_qualification_assembly_comments")]
+	public static string AssemblyComments(string symbolName)
+	{
+		return QualificationScenarios.AssemblyComments(symbolName);
+	}
+
+	/// <summary>Reads the idle debugger and passive host status (Q50).</summary>
+	[LuaFunction("cheatengine_client_qualification_host_status")]
+	public static string HostStatus()
+	{
+		return QualificationScenarios.HostStatus();
+	}
+
 	/// <summary>One Auto Assembler patch step, only when the run composed the opt-in (Q35, Q44).</summary>
 	[LuaFunction("cheatengine_client_qualification_aa_patch")]
 	public static string AaPatch(string action, string variant)

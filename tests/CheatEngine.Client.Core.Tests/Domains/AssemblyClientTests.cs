@@ -330,6 +330,50 @@ public sealed class AssemblyClientTests
 					TestContext.Current.CancellationToken)).Failure);
 	}
 
+	[Theory]
+	[Trait("Qualification", "Q32")]
+	[InlineData(true)]
+	[InlineData(false)]
+	public void AnInstructionSpanningTheProfileBoundaryIsRefusedBeforeReadingBytes(bool x86)
+	{
+		FakePort port = new()
+		{
+			Profile = x86 ? X86 : X64,
+			Length = (InstructionOperationStatus.Success, 2)
+		};
+		Address lastAddress = new(x86 ? uint.MaxValue : ulong.MaxValue);
+
+		bool succeeded = CreateClient(port).TryDisassemble(lastAddress, out AssemblyInstructionSnapshot snapshot,
+			out CheatEngineFailure failure, TestContext.Current.CancellationToken);
+
+		Assert.False(succeeded);
+		Assert.Equal(default, snapshot);
+		Assert.Equal(CheatEngineFailureKind.InvalidHostResult, failure.Kind);
+		Assert.Equal(CheatEngineHostEffect.Completed, failure.HostEffect);
+		Assert.Equal(["Admit", "ObserveProfile", "GetLength"], port.Calls);
+	}
+
+	[Fact]
+	[Trait("Qualification", "Q32")]
+	public void AShortReadReportedAsSuccessfulNeverPublishesZeroPaddedBytes()
+	{
+		FakePort port = new()
+		{
+			Length = (InstructionOperationStatus.Success, 2),
+			Memory = [0x90],
+			ReportReadSuccess = true
+		};
+
+		bool succeeded = CreateClient(port).TryDisassemble(Code, out AssemblyInstructionSnapshot snapshot,
+			out CheatEngineFailure failure, TestContext.Current.CancellationToken);
+
+		Assert.False(succeeded);
+		Assert.Equal(default, snapshot);
+		Assert.Equal(CheatEngineFailureKind.InvalidHostResult, failure.Kind);
+		Assert.Equal(CheatEngineHostEffect.Completed, failure.HostEffect);
+		Assert.DoesNotContain("Disassemble", port.Calls);
+	}
+
 	[Fact]
 	public void APartialByteReadPublishesNoInstruction()
 	{
@@ -670,6 +714,12 @@ public sealed class AssemblyClientTests
 			init;
 		} = [0x90];
 
+		internal bool ReportReadSuccess
+		{
+			get;
+			init;
+		}
+
 		internal MemoryAccessFailure ReadFailure
 		{
 			get;
@@ -772,7 +822,7 @@ public sealed class AssemblyClientTests
 			Memory.AsSpan(0, copied).CopyTo(destination);
 			written = copied;
 			failure = ReadFailure;
-			return ReadFailure == MemoryAccessFailure.None && copied == destination.Length;
+			return ReportReadSuccess || (ReadFailure == MemoryAccessFailure.None && copied == destination.Length);
 		}
 	}
 }

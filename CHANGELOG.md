@@ -25,12 +25,26 @@ ship.
 
 ### Added
 
+- Resolve `IAssemblyCommentClient` to read, replace and clear disassembler comments. The selected process
+  and address width are checked on each call. Check `HostEffect` after a failed edit.
+- Resolve `IHostDiagnosticsClient` for on-demand debugger state, breakpoint addresses, speed factor and
+  DBVM status. Neither service adds required members to your `ICheatEngineClient` implementation.
+  Use the matching SDK 3 source revision and rebuild. See [examples and limits](CLIENT-GUIDE.md#edit-a-disassembler-comment).
+- The host harness exercises transient comments in Q49 and read-only status queries in Q50.
+
 - The plugin build profile accepts the .NET 11 default, C# 15, when targeting `net11.0`. Use C# 14 to build the same source on both frameworks.
 - The runtime packages and plugin build profile support both `net11.0` and `net10.0`. Keep all
   `CheatEngine.Client*` packages on the same version. Existing .NET 10 projects can keep their target.
 
 ### Changed
 
+- Qualification summaries now require every check from every required session. Partial runs, repeated
+  observations and mixed package identities cannot establish a pass. Missing runtime evidence names
+  the required Q scenarios. No experimental diagnostic has been lifted.
+- Value scans cap page requests at the signed index boundary and reject inconsistent pages.
+  Disassembly rejects incomplete reads and instructions that would cross the address-width limit.
+  Resource cleanup preserves the original failure when an unpublished scan, allocation or Auto Assembler
+  patch cannot be released. An unconfirmed release should be investigated before retrying.
 - **Client 2 breaks binary compatibility with Client 1.** Upgrade all Client packages together, add a direct
   reference to CheatEngine.SDK 3.0.0 and rebuild your plugin. See the [migration guide](MIGRATION.md) for
   project files, callback changes and a complete Lua example.

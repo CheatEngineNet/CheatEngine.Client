@@ -195,6 +195,22 @@ public static class CheatEngineClientServiceCollectionExtensions
 
 	private static void AddInspectionAndTables(IServiceCollection services)
 	{
+		services.TryAddSingleton<IHostDiagnosticsPort>(static _ => new SdkHostDiagnosticsPort());
+		services.TryAddSingleton<IAssemblyCommentPort>(SdkInstructionPort.Instance);
+
+		AddService<IHostDiagnosticsClient, HostDiagnosticsClient>(services, static serviceProvider =>
+			new HostDiagnosticsClient(
+				serviceProvider.GetRequiredService<SdkMainThreadDispatcher>(),
+				serviceProvider.GetRequiredService<CoreLifetime>(),
+				serviceProvider.GetRequiredService<IHostDiagnosticsPort>()));
+
+		AddService<IAssemblyCommentClient, AssemblyCommentClient>(services, static serviceProvider =>
+			new AssemblyCommentClient(
+				serviceProvider.GetRequiredService<SdkMainThreadDispatcher>(),
+				serviceProvider.GetRequiredService<CoreLifetime>(),
+				serviceProvider.GetRequiredService<IOptions<CheatEngineClientOptions>>().Value.MemoryResourceLimits,
+				serviceProvider.GetRequiredService<IAssemblyCommentPort>()));
+
 		services.TryAddSingleton<IInspectionPort>(static _ => new SdkInspectionPort());
 		services.TryAddSingleton<ITableRecordMutationPort>(static _ => new SdkTableRecordMutationPort());
 		services.TryAddSingleton<ITableFilePort>(SdkTableFilePort.Instance);

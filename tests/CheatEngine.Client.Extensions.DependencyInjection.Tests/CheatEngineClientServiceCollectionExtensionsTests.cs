@@ -40,6 +40,10 @@ public sealed class CheatEngineClientServiceCollectionExtensionsTests
 		Assert.Contains(services, static descriptor => descriptor.ServiceType == typeof(IPatternScanner));
 		Assert.Contains(services, static descriptor => descriptor.ServiceType == typeof(IAllocationClient));
 		Assert.Contains(services, static descriptor => descriptor.ServiceType == typeof(IAssemblyClient));
+		Assert.Single(services, static descriptor => descriptor.ServiceType == typeof(IAssemblyCommentClient) &&
+													descriptor.Lifetime == ServiceLifetime.Singleton);
+		Assert.Single(services, static descriptor => descriptor.ServiceType == typeof(IHostDiagnosticsClient) &&
+													descriptor.Lifetime == ServiceLifetime.Singleton);
 		Assert.Contains(services,
 			static descriptor => descriptor.ServiceType == typeof(IValidateOptions<CheatEngineClientOptions>));
 		Assert.DoesNotContain(services, static descriptor => descriptor.ServiceType == typeof(IUnsafeLuaClient));

@@ -1,3 +1,5 @@
+using System.Collections.Immutable;
+
 using CheatEngine.Client.Core.Dispatching;
 using CheatEngine.Client.Core.Infrastructure;
 using CheatEngine.Client.Results;
@@ -364,7 +366,7 @@ internal sealed class ValueScanSession : HostResourceLease, IValueScanSession
 		out ValueScanPage page)
 	{
 		page = default;
-		int capacity = Math.Min(request.MaximumCount, ScanResourceLimits.MaximumValueScanPage);
+		int capacity = ValueScanRequests.GetPageCapacity(request);
 		MemoryScanResult[] buffer = new MemoryScanResult[capacity];
 		MemoryScanMaterializationStatus status;
 		ulong totalCount;
@@ -386,17 +388,14 @@ internal sealed class ValueScanSession : HostResourceLease, IValueScanSession
 			return failure;
 		}
 
-		if (status == MemoryScanMaterializationStatus.NoResults)
+		// A successful page must advance the cursor and contain every row that fits. Only NoResults may be empty.
+		ulong start = (ulong) request.StartIndex;
+		bool valid = status == MemoryScanMaterializationStatus.NoResults
+			? totalCount == 0 && written == 0
+			: start < totalCount && written == (int) Math.Min((ulong) capacity, totalCount - start);
+		if (!valid)
 		{
-			page = new ValueScanPage(request.StartIndex, 0, []);
-			return cancellationToken.IsCancellationRequested ? CancellationMapping.AfterNativeCall(ReadOperation) : null;
-		}
-
-		if (written < 0 || written > capacity || Array.Exists(buffer[..written], static row => row.Value is null))
-		{
-			return new CheatEngineFailure(CheatEngineFailureKind.InvalidHostResult, ReadOperation,
-				"CheatEngine.SDK reported a copied result page outside its documented shape; no result was copied.", null,
-				CheatEngineHostEffect.Completed);
+			return InvalidPage();
 		}
 
 		if (cancellationToken.IsCancellationRequested)
@@ -404,14 +403,26 @@ internal sealed class ValueScanSession : HostResourceLease, IValueScanSession
 			return CancellationMapping.AfterNativeCall(ReadOperation);
 		}
 
-		ValueScanMatch[] matches = new ValueScanMatch[written];
-		for (int index = 0; index < written; index++)
+		ImmutableArray<ValueScanMatch>.Builder matches = ImmutableArray.CreateBuilder<ValueScanMatch>(written);
+		foreach (MemoryScanResult row in buffer.AsSpan(0, written))
 		{
-			matches[index] = new ValueScanMatch(buffer[index].Address, buffer[index].Value);
+			if (row.Value is null)
+			{
+				return InvalidPage();
+			}
+
+			matches.Add(new ValueScanMatch(row.Address, row.Value));
 		}
 
-		page = new ValueScanPage(request.StartIndex, totalCount, [.. matches]);
+		page = new ValueScanPage(request.StartIndex, totalCount, matches.MoveToImmutable());
 		return null;
+	}
+
+	private static CheatEngineFailure InvalidPage()
+	{
+		return new CheatEngineFailure(CheatEngineFailureKind.InvalidHostResult, ReadOperation,
+			"CheatEngine.SDK reported a result page inconsistent with its count or rows. No page was published.", null,
+			CheatEngineHostEffect.Completed);
 	}
 
 	private CheatEngineFailure StartFailed(string operation, Exception fault)

@@ -22,7 +22,9 @@ public sealed partial class ClientCapabilityCatalogTests
 		[ClientCapabilityId.UnsafeLuaExecution.Value] = [],
 		[ClientCapabilityId.Allocations.Value] = ["Q30.a"],
 		[ClientCapabilityId.Assembly.Value] = ["Q32"],
-		[ClientCapabilityId.AutoAssemblerPatches.Value] = ["Q35", "Q44"]
+		[ClientCapabilityId.AutoAssemblerPatches.Value] = ["Q35", "Q44"],
+		[ClientCapabilityId.AssemblyComments.Value] = ["Q49"],
+		[ClientCapabilityId.HostDiagnostics.Value] = ["Q50"]
 	};
 
 	[Fact]

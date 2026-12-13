@@ -66,7 +66,9 @@ internal static class ScenarioCatalog
 		new("Q43", "C3", "A disable runs every cleanup stage and aggregates the failures", ["S2"]),
 		new("Q44", "C3", "An opt-in capability is refused without its opt-in", ["S2"]),
 		new("Q45", "C3", "A probe changes no byte, process or module", ["S1"]),
-		new("Q46", "C3", "Logs and debug output carry no scenario data", ["S1", "S2"])
+		new("Q46", "C3", "Logs and debug output carry no scenario data", ["S1", "S2"]),
+		new("Q49", "C3", "A temporary disassembler comment round trips and the original state is restored", ["S1"]),
+		new("Q50", "C3", "Explicit debugger, speed and DBVM observations without starting a debugger", ["S1"])
 	];
 
 	/// <summary>The release gate on the host (plan L24): these scenarios must pass, or carry a dated waiver.</summary>
@@ -94,7 +96,9 @@ internal static class ScenarioCatalog
 		["Client.UnsafeLuaExecution"] = [],
 		["Client.Allocations"] = ["Q30.a"],
 		["Client.Assembly"] = ["Q32"],
-		["Client.AutoAssemblerPatches"] = ["Q35", "Q44"]
+		["Client.AutoAssemblerPatches"] = ["Q35", "Q44"],
+		["Client.AssemblyComments"] = ["Q49"],
+		["Client.HostDiagnostics"] = ["Q50"]
 	};
 
 	/// <summary>Whether <paramref name="id" /> names a scenario of the catalog.</summary>
