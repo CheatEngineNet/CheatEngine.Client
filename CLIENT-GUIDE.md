@@ -133,7 +133,7 @@ The Client 2 template generates the following .NET 11 project settings. Keep bot
 ```xml
 <PropertyGroup>
   <TargetFramework>net11.0</TargetFramework>
-  <LangVersion>14.0</LangVersion>
+  <LangVersion>15.0</LangVersion>
   <Nullable>enable</Nullable>
   <ImplicitUsings>enable</ImplicitUsings>
   <PlatformTarget>x64</PlatformTarget>
@@ -144,9 +144,12 @@ The Client 2 template generates the following .NET 11 project settings. Keep bot
 <ItemGroup>
   <PackageReference Include="CheatEngine.Client" Version="X.Y.Z" />
   <PackageReference Include="CheatEngine.SDK" Version="3.0.0" />
-  <PackageReference Include="Microsoft.Extensions.Configuration.Json" Version="10.0.16" />
+  <PackageReference Include="Microsoft.Extensions.Configuration.Json" Version="11.0.1" />
 </ItemGroup>
 ```
+
+For a .NET 10 host, set `TargetFramework` to `net10.0`, use C# 14 and reference Microsoft.Extensions.Configuration.Json 10.0.16.
+The same Client package selects its .NET 10 assemblies automatically.
 
 Replace `X.Y.Z` with the CheatEngine.Client version you install; the `ceplugin` template writes it for you. Keep
 `CheatEngine.SDK` on 3.x. Client 2 targets CheatEngine.SDK 3.0.0 and declares

@@ -27,7 +27,19 @@ The SDK range is `[3.0.0, 4.0.0)`. These versions describe the local review buil
 <PackageReference Include="CheatEngine.SDK" Version="3.0.0" />
 ```
 
-Keep the x64 plugin profile, C# 14 (or C# 15 on `net11.0`) and the unsafe opt-in used by generated code. The SDK supplies
+Choose the target that matches the host runtime. The Client package version stays the same.
+
+| Plugin target | Template language | Microsoft.Extensions package floor |
+|---|---|---|
+| `net11.0` (default) | C# 15 | 11.0.1 |
+| `net10.0` | C# 14 | 10.0.16 |
+
+If you reference Microsoft.Extensions packages directly, align their versions with the selected target.
+For example, a .NET 10 plugin using JSON settings can keep Microsoft.Extensions.Configuration.Json 10.0.16.
+A .NET 11 plugin with the same direct reference should use 11.0.1 or a later compatible patch.
+You can keep existing C# 14 source on either framework.
+
+Keep the x64 plugin profile and the unsafe opt-in used by generated code. The SDK supplies
 the entry point, analyzers and native Lua bridge. The Client package supplies Hosting, Microsoft DI and the
 module generator. Refresh your plugin's lock file and review the resolved versions before updating CI.
 Use a fresh output directory so no old assemblies survive deployment.

@@ -3,8 +3,8 @@
   <PropertyGroup Condition="'$(CheatEngineSdkSourceMode)' == 'false' and '$(CheatEngineClientCandidateLockDirectory)' != '' and '$(PRODUCTION_PACKAGES)' != 'true' and '$(NuGetLockFilePath)' == ''">
     <NuGetLockFilePath>$(CheatEngineClientCandidateLockDirectory)/$(MSBuildProjectName).lock.json</NuGetLockFilePath>
   </PropertyGroup>
-  <!-- Keep the multi-target and SDK-specific AOT graphs separate from SDK 10. -->
-  <PropertyGroup Condition="'$(NETCoreSdkVersion)' == '11.0.101' and ('$(IsAotCompatible)' == 'true' or '$(PublishAot)' == 'true')">
+  <!-- Keep the multi-target and SDK-specific AOT and template tooling graphs separate from SDK 10. -->
+  <PropertyGroup Condition="'$(NETCoreSdkVersion)' == '11.0.101' and ('$(IsAotCompatible)' == 'true' or '$(PublishAot)' == 'true' or '$(MSBuildProjectName)' == 'CheatEngine.Client.Templates')">
     <CheatEngineSdk11SourceLockFileDirectory Condition="'$(CheatEngineSdk11SourceLockFileDirectory)' == ''">$(MSBuildThisFileDirectory)../locks/net11/source</CheatEngineSdk11SourceLockFileDirectory>
     <NuGetLockFilePath Condition="'$(CheatEngineSdkSourceMode)' != 'false'">$(CheatEngineSdk11SourceLockFileDirectory)/$(MSBuildProjectName).lock.json</NuGetLockFilePath>
     <!-- A coexistence fixture can already have an isolated candidate lock under obj. -->

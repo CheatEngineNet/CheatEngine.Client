@@ -36,7 +36,7 @@ package at exactly its own version, and `CheatEngine.SDK` directly:
 ```xml
 <PropertyGroup>
   <TargetFramework>net11.0</TargetFramework>
-  <LangVersion>14.0</LangVersion>
+  <LangVersion>15.0</LangVersion>
   <Nullable>enable</Nullable>
   <ImplicitUsings>enable</ImplicitUsings>
   <PlatformTarget>x64</PlatformTarget>
@@ -46,9 +46,12 @@ package at exactly its own version, and `CheatEngine.SDK` directly:
 <ItemGroup>
   <PackageReference Include="CheatEngine.Client" Version="X.Y.Z" />
   <PackageReference Include="CheatEngine.SDK" Version="3.0.0" />
-  <PackageReference Include="Microsoft.Extensions.Configuration.Json" Version="10.0.16" />
+  <PackageReference Include="Microsoft.Extensions.Configuration.Json" Version="11.0.1" />
 </ItemGroup>
 ```
+
+For a .NET 10 host, set `TargetFramework` to `net10.0`, use C# 14 and reference Microsoft.Extensions.Configuration.Json 10.0.16.
+The same Client package selects its .NET 10 assemblies automatically.
 
 Replace `X.Y.Z` with the installed CheatEngine.Client version. Keep `CheatEngine.SDK` on 3.x: this Client release is
 built and tested against CheatEngine.SDK 3.0.0 and declares `[3.0.0, 4.0.0)`. A 4.x SDK fails the build with

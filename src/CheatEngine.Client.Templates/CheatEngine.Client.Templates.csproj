@@ -25,7 +25,7 @@
 
   <!--
     Replaces the Version attribute of the named PackageReference elements and leaves every other byte of the file
-    unchanged (XmlPoke would re-serialize the document). Each package must be referenced exactly once.
+    unchanged (XmlPoke would re-serialize the document). Each Include or Update must match exactly once.
   -->
   <UsingTask TaskName="CheatEngineClientStampPackageVersions"
              TaskFactory="RoslynCodeTaskFactory"
@@ -47,14 +47,15 @@ string text = new UTF8Encoding(false).GetString(bytes, bom ? 3 : 0, bytes.Length
 foreach (Microsoft.Build.Framework.ITaskItem package in Packages)
 {
     string version = package.GetMetadata("Version");
-    Regex reference = new Regex("(<PackageReference\\s+Include=\"" + Regex.Escape(package.ItemSpec) + "\"\\s+Version=\")[^\"]*(\")",
+    string operation = package.GetMetadata("IsOverride") == "true" ? "Update" : "Include";
+    Regex reference = new Regex("(<PackageReference\\s+" + operation + "=\"" + Regex.Escape(package.ItemSpec) + "\"\\s+Version=\")[^\"]*(\")",
         RegexOptions.CultureInvariant, TimeSpan.FromSeconds(1));
     int count = reference.Matches(text).Count;
     if (count != 1 || string.IsNullOrWhiteSpace(version))
     {
         Log.LogError(null, "CHEATENGINECLIENT9018", null, SourceFile, 0, 0, 0, 0,
-            "The template project must reference {0} exactly once as <PackageReference Include=\"{0}\" Version=\"...\"/> and receive a version to stamp, but has {1} such reference(s) and version '{2}'.",
-            package.ItemSpec, count, version);
+            "The template project must reference {0} exactly once as <PackageReference {3}=\"{0}\" Version=\"...\"/> and receive a version to stamp, but has {1} such reference(s) and version '{2}'.",
+            package.ItemSpec, count, version, operation);
         continue;
     }
 
@@ -79,19 +80,20 @@ if (!Log.HasLoggedErrors)
   <!--
     The generated plugin must reference the exact Client version it was packed with and the pinned CheatEngine.SDK
     (audit A04-10, A21-01). The repository copy keeps readable defaults (PackageVersioningTests pins them); this target
-    packs a copy whose three versions are stamped after MinVer, then reads them back (CHEATENGINECLIENT9018).
+    stamps the three references and the .NET 10 override after MinVer, then reads them back (CHEATENGINECLIENT9018).
+    The template package targets .NET 10 itself, so stamp both central versions explicitly.
   -->
   <Target Name="_CheatEngineClientStampTemplateProject" DependsOnTargets="MinVer">
     <PropertyGroup>
       <_CheatEngineClientTemplateProject>$(MSBuildProjectDirectory)/content/CheatEngine.Plugin/CheatEngine.Plugin.csproj</_CheatEngineClientTemplateProject>
       <_CheatEngineClientStampedTemplateProject>$([MSBuild]::NormalizePath('$(MSBuildProjectDirectory)', '$(IntermediateOutputPath)', 'template', 'CheatEngine.Plugin.csproj'))</_CheatEngineClientStampedTemplateProject>
-      <_CheatEngineClientConfigurationJsonVersion>@(PackageVersion->WithMetadataValue('Identity', 'Microsoft.Extensions.Configuration.Json')->'%(Version)')</_CheatEngineClientConfigurationJsonVersion>
     </PropertyGroup>
     <ItemGroup>
       <_CheatEngineClientTemplatePackage Remove="@(_CheatEngineClientTemplatePackage)"/>
       <_CheatEngineClientTemplatePackage Include="CheatEngine.Client" Version="$(PackageVersion)"/>
       <_CheatEngineClientTemplatePackage Include="CheatEngine.SDK" Version="$(CheatEngineSdkVersion)"/>
-      <_CheatEngineClientTemplatePackage Include="Microsoft.Extensions.Configuration.Json" Version="$(_CheatEngineClientConfigurationJsonVersion)"/>
+      <_CheatEngineClientTemplatePackage Include="Microsoft.Extensions.Configuration.Json" Version="$(ClientExtensions11Version)"/>
+      <_CheatEngineClientTemplatePackage Include="Microsoft.Extensions.Configuration.Json" Version="$(ClientExtensions10Version)" IsOverride="true"/>
     </ItemGroup>
 
     <CheatEngineClientStampPackageVersions SourceFile="$(_CheatEngineClientTemplateProject)"
@@ -108,11 +110,18 @@ if (!Log.HasLoggedErrors)
     </XmlPeek>
     <XmlPeek XmlInputPath="$(_CheatEngineClientStampedTemplateProject)"
              Query="/Project/ItemGroup/PackageReference[@Include='Microsoft.Extensions.Configuration.Json']/@Version">
-      <Output TaskParameter="Result" PropertyName="_CheatEngineClientStampedConfigurationJsonVersion"/>
+      <Output TaskParameter="Result" PropertyName="_CheatEngineClientStampedConfigurationJson11Version"/>
     </XmlPeek>
-    <Error Condition="'$(_CheatEngineClientStampedClientVersion)' != '$(PackageVersion)' or '$(_CheatEngineClientStampedSdkVersion)' != '$(CheatEngineSdkVersion)' or '$(_CheatEngineClientStampedConfigurationJsonVersion)' != '$(_CheatEngineClientConfigurationJsonVersion)'"
+    <XmlPeek XmlInputPath="$(_CheatEngineClientStampedTemplateProject)"
+             Query="/Project/ItemGroup/PackageReference[@Update='Microsoft.Extensions.Configuration.Json']/@Version">
+      <Output TaskParameter="Result" PropertyName="_CheatEngineClientStampedConfigurationJson10Version"/>
+    </XmlPeek>
+    <Error Condition="'$(_CheatEngineClientStampedClientVersion)' != '$(PackageVersion)' or '$(_CheatEngineClientStampedSdkVersion)' != '$(CheatEngineSdkVersion)'"
            Code="CHEATENGINECLIENT9018"
-           Text="The packed template project references CheatEngine.Client '$(_CheatEngineClientStampedClientVersion)', CheatEngine.SDK '$(_CheatEngineClientStampedSdkVersion)' and Microsoft.Extensions.Configuration.Json '$(_CheatEngineClientStampedConfigurationJsonVersion)', expected the co-packed '$(PackageVersion)', the pinned '$(CheatEngineSdkVersion)' and the central '$(_CheatEngineClientConfigurationJsonVersion)'."/>
+           Text="The packed template references CheatEngine.Client '$(_CheatEngineClientStampedClientVersion)' and CheatEngine.SDK '$(_CheatEngineClientStampedSdkVersion)', expected '$(PackageVersion)' and '$(CheatEngineSdkVersion)'."/>
+    <Error Condition="'$(_CheatEngineClientStampedConfigurationJson11Version)' != '$(ClientExtensions11Version)' or '$(_CheatEngineClientStampedConfigurationJson10Version)' != '$(ClientExtensions10Version)'"
+           Code="CHEATENGINECLIENT9018"
+           Text="The packed template references Microsoft.Extensions.Configuration.Json '$(_CheatEngineClientStampedConfigurationJson11Version)' for .NET 11 and '$(_CheatEngineClientStampedConfigurationJson10Version)' for .NET 10, expected '$(ClientExtensions11Version)' and '$(ClientExtensions10Version)'."/>
 
     <ItemGroup>
       <TfmSpecificPackageFile Include="$(_CheatEngineClientStampedTemplateProject)"

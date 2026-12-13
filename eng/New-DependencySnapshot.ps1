@@ -58,9 +58,16 @@ foreach ($location in $scan.dependencyGraphs.Keys | Sort-Object) {
 
 $urls = @($manifests.Values | ForEach-Object { $_.resolved.Keys } | Sort-Object -Unique)
 [xml] $versions = Get-Content -Raw -LiteralPath Directory.Packages.props
-foreach ($name in 'Microsoft.CodeAnalysis.CSharp', 'Microsoft.Extensions.DependencyInjection') {
-    $version = $versions.SelectSingleNode("//PackageVersion[@Include='$name']").GetAttribute('Version')
-    if ($urls -notcontains "pkg:nuget/$name@$version") { throw "Missing $name $version in the locked dependency graph." }
+$roslyn = $versions.SelectSingleNode("//PackageVersion[@Include='Microsoft.CodeAnalysis.CSharp']").GetAttribute('Version')
+if ($urls -notcontains "pkg:nuget/Microsoft.CodeAnalysis.CSharp@$roslyn") {
+    throw "Missing Microsoft.CodeAnalysis.CSharp $roslyn in the locked dependency graph."
+}
+# The SDK 11 restore includes both target frameworks. Component Detection retains each version as a separate node.
+foreach ($property in 'ClientExtensions11Version', 'ClientExtensions10Version') {
+    $version = $versions.SelectSingleNode("/Project/PropertyGroup/$property").InnerText.Trim()
+    if ($urls -notcontains "pkg:nuget/Microsoft.Extensions.DependencyInjection@$version") {
+        throw "Missing Microsoft.Extensions.DependencyInjection $version ($property) in the locked dependency graph."
+    }
 }
 
 $snapshot = [ordered]@{

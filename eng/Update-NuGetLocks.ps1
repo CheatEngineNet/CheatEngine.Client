@@ -12,19 +12,24 @@ function Invoke-LockRestore {
     if ($LASTEXITCODE -ne 0) { throw "Restore of '$Target' failed (exit $LASTEXITCODE)." }
 }
 
-# Dependabot can move the central version without editing the standalone template project.
+# The standalone template has no access to the repository's central package versions.
 $templatePath = Join-Path (Get-Location) 'src/CheatEngine.Client.Templates/content/CheatEngine.Plugin/CheatEngine.Plugin.csproj'
 [xml] $centralVersions = Get-Content -Raw -LiteralPath 'Directory.Packages.props'
-$configurationVersions = @($centralVersions.SelectNodes('/Project/ItemGroup/PackageVersion[@Include="Microsoft.Extensions.Configuration.Json"]/@Version'))
-if ($configurationVersions.Count -ne 1 -or [string]::IsNullOrWhiteSpace($configurationVersions[0].Value)) {
-    throw 'Expected one central version of Microsoft.Extensions.Configuration.Json.'
-}
 $template = [IO.File]::ReadAllText($templatePath)
-$configurationReference = '(<PackageReference\s+Include="Microsoft\.Extensions\.Configuration\.Json"\s+Version=")[^"]+(?=")'
-if ([regex]::Matches($template, $configurationReference).Count -ne 1) {
-    throw 'Expected one versioned Microsoft.Extensions.Configuration.Json reference in the plugin template.'
+$updatedTemplate = $template
+$versionProperties = @{ Include = 'ClientExtensions11Version'; Update = 'ClientExtensions10Version' }
+foreach ($attribute in $versionProperties.Keys) {
+    $property = $versionProperties[$attribute]
+    $versions = $centralVersions.SelectNodes("/Project/PropertyGroup/$property")
+    if ($versions.Count -ne 1 -or [string]::IsNullOrWhiteSpace($versions[0].InnerText)) {
+        throw "Expected one $property in Directory.Packages.props."
+    }
+    $reference = '(<PackageReference\s+{0}="Microsoft\.Extensions\.Configuration\.Json"\s+Version=")[^"]+(?=")' -f $attribute
+    if ([regex]::Matches($template, $reference).Count -ne 1) {
+        throw "Expected one versioned $attribute for Microsoft.Extensions.Configuration.Json in the plugin template."
+    }
+    $updatedTemplate = [regex]::Replace($updatedTemplate, $reference, '${1}' + $versions[0].InnerText.Trim())
 }
-$updatedTemplate = [regex]::Replace($template, $configurationReference, '${1}' + $configurationVersions[0].Value)
 if ($updatedTemplate -cne $template) {
     [IO.File]::WriteAllText($templatePath, $updatedTemplate)
 }

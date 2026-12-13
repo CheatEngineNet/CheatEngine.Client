@@ -354,7 +354,7 @@ public sealed partial class PackageConsumptionSmokeTests(PackagedClientFeedFixtu
 		string packed = fixture.Package(PackagedClientFeedFixture.TemplatePackageId).EntryText(TemplateProjectEntry);
 		string repository = File.ReadAllText(RepositoryLayout.Combine($"src/CheatEngine.Client.Templates/{TemplateProjectEntry}"));
 
-		Assert.Equal(3, PackageReferenceVersionAttribute().Count(packed));
+		Assert.Equal(4, PackageReferenceVersionAttribute().Count(packed));
 		Assert.Equal(PackageReferenceVersionAttribute().Replace(repository, "${prefix}*${suffix}"),
 			PackageReferenceVersionAttribute().Replace(packed, "${prefix}*${suffix}"));
 	}
@@ -669,6 +669,6 @@ public sealed partial class PackageConsumptionSmokeTests(PackagedClientFeedFixtu
 	[GeneratedRegex(@"`[^`\n]*`", RegexOptions.CultureInvariant, RegexTimeoutMilliseconds)]
 	private static partial Regex InlineCode();
 
-	[GeneratedRegex(@"(?<prefix><PackageReference\s+Include=""[^""]+""\s+Version="")[^""]*(?<suffix>"")", RegexOptions.CultureInvariant, RegexTimeoutMilliseconds)]
+	[GeneratedRegex(@"(?<prefix><PackageReference\s+(?:Include|Update)=""[^""]+""\s+Version="")[^""]*(?<suffix>"")", RegexOptions.CultureInvariant, RegexTimeoutMilliseconds)]
 	private static partial Regex PackageReferenceVersionAttribute();
 }

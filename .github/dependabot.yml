@@ -45,6 +45,12 @@ updates:
       # (eng/CheatEngineSdk.props), never a dependency bump.
       - dependency-name: CheatEngine.SDK
         update-types: [ 'version-update:semver-major' ]
+      # Runtime major upgrades move as one set with a new target framework.
+      - dependency-name: 'Microsoft.Extensions.*'
+        update-types: [ 'version-update:semver-major' ]
+      # The private authoring tool is versioned by the active SDK pin.
+      - dependency-name: Microsoft.TemplateEngine.Authoring.Tasks
+        update-types: [ 'version-update:semver-major' ]
       # Roslyn moves only with the Lua generator's compiler floor (CHEATENGINECLIENT9020).
       - dependency-name: Microsoft.CodeAnalysis.CSharp
       - dependency-name: Microsoft.CodeAnalysis.Analyzers

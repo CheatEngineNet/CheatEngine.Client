@@ -51,7 +51,7 @@ To add the Client to an existing plugin project, keep these properties and direc
 ```xml
 <PropertyGroup>
   <TargetFramework>net11.0</TargetFramework>
-  <LangVersion>14.0</LangVersion>
+  <LangVersion>15.0</LangVersion>
   <Nullable>enable</Nullable>
   <ImplicitUsings>enable</ImplicitUsings>
   <PlatformTarget>x64</PlatformTarget>
@@ -61,9 +61,12 @@ To add the Client to an existing plugin project, keep these properties and direc
 <ItemGroup>
   <PackageReference Include="CheatEngine.Client" Version="X.Y.Z" />
   <PackageReference Include="CheatEngine.SDK" Version="3.0.0" />
-  <PackageReference Include="Microsoft.Extensions.Configuration.Json" Version="10.0.16" />
+  <PackageReference Include="Microsoft.Extensions.Configuration.Json" Version="11.0.1" />
 </ItemGroup>
 ```
+
+For a .NET 10 host, set `TargetFramework` to `net10.0`, use C# 14 and reference Microsoft.Extensions.Configuration.Json 10.0.16.
+The same Client package selects its .NET 10 assemblies automatically.
 
 Replace `X.Y.Z` with the CheatEngine.Client version you install; the template writes it for you.
 `Microsoft.Extensions.Configuration.Json` is needed only to load an `appsettings.json` file, as below.

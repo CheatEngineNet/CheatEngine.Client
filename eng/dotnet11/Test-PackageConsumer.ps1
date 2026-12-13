@@ -13,6 +13,21 @@ param(
 )
 
 $ErrorActionPreference = 'Stop'
+
+function Assert-RestoredExtensions {
+    param([string] $Directory, [string[]] $Packages)
+    $assetsPath = Join-Path $Directory 'obj/project.assets.json'
+    $assets = Get-Content -LiteralPath $assetsPath -Raw | ConvertFrom-Json -AsHashtable
+    $resolved = $assets.targets[$Framework].Keys
+    foreach ($name in $Packages) {
+        $id = "Microsoft.Extensions.$name"
+        if ($resolved -notcontains "$id/$extensionsVersion") {
+            $actual = @($resolved -like "$id/*") -join ', '
+            throw "Expected $id/$extensionsVersion for $Framework in $assetsPath, found '$actual'."
+        }
+    }
+}
+
 $package = @(Get-ChildItem -LiteralPath $ClientFeed -Filter 'CheatEngine.Client.*.nupkg' | Where-Object { $_.Name -match '^CheatEngine\.Client\.\d' })
 if ($package.Count -ne 1 -or $package[0].Name -notmatch '^CheatEngine\.Client\.(.+)\.nupkg$') { throw 'Expected one Client package.' }
 $version = $Matches[1]
@@ -21,6 +36,10 @@ if ($template.Count -ne 1) { throw 'Expected one Client template package.' }
 
 $app = [IO.Directory]::CreateDirectory("$WorkingDirectory/app").FullName
 $isNet10 = $Framework -eq 'net10.0'
+$languageVersion = if ($isNet10) { '14.0' } else { '15.0' }
+$property = if ($isNet10) { 'ClientExtensions10Version' } else { 'ClientExtensions11Version' }
+[xml] $versions = Get-Content -LiteralPath "$PSScriptRoot/../../Directory.Packages.props" -Raw
+$extensionsVersion = $versions.SelectSingleNode("/Project/PropertyGroup/$property").InnerText.Trim()
 $pin = if ($isNet10) { "$PSScriptRoot/../dotnet10/global.json" } else { "$PSScriptRoot/../../global.json" }
 Copy-Item -LiteralPath $pin -Destination "$WorkingDirectory/global.json"
 $expected = (Get-Content -LiteralPath $pin -Raw | ConvertFrom-Json).sdk.version
@@ -79,6 +98,7 @@ try {
     Write-Host "Checking $Framework package and plugin with .NET SDK $selected"
     & $DotNet restore "$app/Consumer.csproj" --configfile $config --packages $cache
     if ($LASTEXITCODE) { throw "$Framework consumer restore failed." }
+    Assert-RestoredExtensions -Directory $app -Packages 'DependencyInjection'
     & $DotNet build "$app/Consumer.csproj" -c Release --no-restore -warnaserror
     if ($LASTEXITCODE) { throw "$Framework consumer build failed." }
     & $DotNet run --project "$app/Consumer.csproj" -c Release --no-build
@@ -95,6 +115,11 @@ try {
     if (-not $content.Contains("<TargetFramework>$Framework</TargetFramework>")) { throw "The generated plugin must target $Framework." }
     & $DotNet restore $project --configfile $config --packages $cache
     if ($LASTEXITCODE) { throw "$Framework plugin restore failed." }
+    Assert-RestoredExtensions -Directory (Split-Path -Parent $project) -Packages 'Configuration.Json', 'DependencyInjection'
+    $language = & $DotNet msbuild $project -getProperty:LangVersion
+    if ($LASTEXITCODE -or $language -ne $languageVersion) {
+        throw "Expected C# $languageVersion for the $Framework plugin, got '$language'."
+    }
     & $DotNet build $project -c Release --no-restore -warnaserror
     if ($LASTEXITCODE) { throw "$Framework plugin build failed." }
     # Invoke the profile directly so an incompatible target is rejected by CECLIENT005 itself.

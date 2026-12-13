@@ -5,7 +5,7 @@
 ## Context
 
 `CheatEngine.Client.Templates` is the content-only NuGet package that provides the `dotnet new ceplugin` template. It
-creates a C# 14, .NET 11, x64, managed in-process Cheat Engine plugin whose composition starts from
+creates a C# 15, .NET 11, x64, managed in-process Cheat Engine plugin whose composition starts from
 `CheatEngineClientPlugin`.
 
 ## Why this project exists
@@ -19,7 +19,7 @@ Cheat Engine plugins need a direct reference to both packages below:
 
 The template makes that deployment-critical relationship explicit. Its
 `<CheatEngineClientPluginProject>true</CheatEngineClientPluginProject>` marker activates Hosting's full plugin profile:
-both references remain direct, exactly one Client plugin is required, and the framework, C# 14 and x64-or-AnyCPU
+both references remain direct, exactly one Client plugin is required, and the framework, language version and x64-or-AnyCPU
 profile is checked before compilation. The template defaults to `net11.0`; use
 `dotnet new ceplugin --framework net10.0` for a .NET 10 host or with only the .NET 10 SDK. Each plugin needs a
 compatible host runtime.

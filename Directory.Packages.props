@@ -4,19 +4,24 @@
 
   <PropertyGroup>
     <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
+    <!-- Consumers select dependencies by target framework, even when building net10.0 with SDK 11. -->
+    <ClientExtensions11Version>11.0.1</ClientExtensions11Version>
+    <ClientExtensions10Version>10.0.16</ClientExtensions10Version>
+    <_ClientExtensionsVersion>$(ClientExtensions10Version)</_ClientExtensionsVersion>
+    <_ClientExtensionsVersion Condition="'$(TargetFramework)' == 'net11.0'">$(ClientExtensions11Version)</_ClientExtensionsVersion>
   </PropertyGroup>
 
   <ItemGroup Label="Runtime">
     <PackageVersion Include="CheatEngine.SDK" Version="$(CheatEngineSdkVersion)"/>
-    <PackageVersion Include="Microsoft.Extensions.Configuration.Abstractions" Version="10.0.16"/>
-    <PackageVersion Include="Microsoft.Extensions.Configuration.Binder" Version="10.0.16"/>
-    <PackageVersion Include="Microsoft.Extensions.Configuration.Json" Version="10.0.16"/>
-    <PackageVersion Include="Microsoft.Extensions.DependencyInjection" Version="10.0.16"/>
-    <PackageVersion Include="Microsoft.Extensions.DependencyInjection.Abstractions" Version="10.0.16"/>
-    <PackageVersion Include="Microsoft.Extensions.Logging" Version="10.0.16"/>
-    <PackageVersion Include="Microsoft.Extensions.Logging.Abstractions" Version="10.0.16"/>
-    <PackageVersion Include="Microsoft.Extensions.Options.ConfigurationExtensions" Version="10.0.16"/>
-    <PackageVersion Include="Microsoft.Extensions.Options.DataAnnotations" Version="10.0.16"/>
+    <PackageVersion Include="Microsoft.Extensions.Configuration.Abstractions" Version="$(_ClientExtensionsVersion)"/>
+    <PackageVersion Include="Microsoft.Extensions.Configuration.Binder" Version="$(_ClientExtensionsVersion)"/>
+    <PackageVersion Include="Microsoft.Extensions.Configuration.Json" Version="$(_ClientExtensionsVersion)"/>
+    <PackageVersion Include="Microsoft.Extensions.DependencyInjection" Version="$(_ClientExtensionsVersion)"/>
+    <PackageVersion Include="Microsoft.Extensions.DependencyInjection.Abstractions" Version="$(_ClientExtensionsVersion)"/>
+    <PackageVersion Include="Microsoft.Extensions.Logging" Version="$(_ClientExtensionsVersion)"/>
+    <PackageVersion Include="Microsoft.Extensions.Logging.Abstractions" Version="$(_ClientExtensionsVersion)"/>
+    <PackageVersion Include="Microsoft.Extensions.Options.ConfigurationExtensions" Version="$(_ClientExtensionsVersion)"/>
+    <PackageVersion Include="Microsoft.Extensions.Options.DataAnnotations" Version="$(_ClientExtensionsVersion)"/>
   </ItemGroup>
 
   <ItemGroup Label="Tests">
@@ -42,6 +47,6 @@
     <!-- SPDX software bill of materials embedded in the packages at pack time. -->
     <PackageVersion Include="Microsoft.Sbom.Targets" Version="4.1.13"/>
     <!-- Template validation at build (eng/Templates.props). Versioned with the .NET SDK line: move it together with global.json. -->
-    <PackageVersion Include="Microsoft.TemplateEngine.Authoring.Tasks" Version="10.0.405"/>
+    <PackageVersion Include="Microsoft.TemplateEngine.Authoring.Tasks" Version="$(NETCoreSdkVersion)"/>
   </ItemGroup>
 </Project>

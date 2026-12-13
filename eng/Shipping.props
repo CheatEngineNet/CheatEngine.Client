@@ -2,6 +2,7 @@
   <!-- Shared profile for the assemblies under src/ that consumers build against. -->
 
   <PropertyGroup>
+    <LangVersion Condition="'$(TargetFramework)' == 'net11.0'">15.0</LangVersion>
     <TargetFrameworks Condition="'$(NETCoreSdkVersion)' == '11.0.101'">net11.0;net10.0</TargetFrameworks>
     <TargetFramework Condition="'$(NETCoreSdkVersion)' != '11.0.101'">net10.0</TargetFramework>
     <!--
