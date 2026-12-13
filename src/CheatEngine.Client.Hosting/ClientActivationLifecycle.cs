@@ -70,18 +70,7 @@ internal sealed class ClientActivationLifecycle
 			}
 		}
 
-		for (int index = _enabledModuleCount - 1; index >= 0; index--)
-		{
-			try
-			{
-				_modules[index].OnDisabling(_client);
-			}
-			catch (Exception exception)
-			{
-				failures.Add(exception);
-			}
-		}
-
+		InvokeReverse(failures, static (module, client) => module.OnDisabling(client));
 		return failures;
 	}
 
@@ -94,8 +83,15 @@ internal sealed class ClientActivationLifecycle
 		}
 
 		_notificationStarted = true;
-		return InvokeReverse<ICheatEngineClientModuleDeactivationNotification>(
-			static (notification, client) => notification.OnDeactivated(client));
+		List<Exception> failures = [];
+		InvokeReverse(failures, static (module, client) =>
+		{
+			if (module is ICheatEngineClientModuleDeactivationNotification notification)
+			{
+				notification.OnDeactivated(client);
+			}
+		});
+		return failures;
 	}
 
 	/// <summary>Releases enabled modules' owned resources in reverse order before Client leases are drained.</summary>
@@ -107,31 +103,30 @@ internal sealed class ClientActivationLifecycle
 		}
 
 		_resourceCleanupStarted = true;
-		return InvokeReverse<ICheatEngineClientResourceCleanup>(
-			static (owner, client) => owner.OnReleasingResources(client));
+		List<Exception> failures = [];
+		InvokeReverse(failures, static (module, client) =>
+		{
+			if (module is ICheatEngineClientResourceCleanup owner)
+			{
+				owner.OnReleasingResources(client);
+			}
+		});
+		return failures;
 	}
 
 	// Only modules whose enable callback was entered can participate in rollback.
-	private List<Exception> InvokeReverse<T>(Action<T, ICheatEngineClient> callback)
+	private void InvokeReverse(List<Exception> failures, Action<ICheatEngineClientModule, ICheatEngineClient> callback)
 	{
-		List<Exception> failures = [];
 		for (int index = _enabledModuleCount - 1; index >= 0; index--)
 		{
-			if (_modules[index] is not T participant)
-			{
-				continue;
-			}
-
 			try
 			{
-				callback(participant, _client);
+				callback(_modules[index], _client);
 			}
 			catch (Exception exception)
 			{
 				failures.Add(exception);
 			}
 		}
-
-		return failures;
 	}
 }

@@ -134,7 +134,8 @@ own selection chose.
 
 `worker_admission` never blocks Cheat Engine's main thread: `start` returns at once, and the worker's marshalled call
 completes while the driver polls `result`. The probe module of the direct registration
-(`QualificationWorkerProbe.cs`) is never added to the activation; its global must stay absent.
+([module](QualificationWorkerProbeModule.cs) and [functions](QualificationWorkerProbeFunctions.cs)) is never added to the activation.
+Its global must stay absent.
 
 `integer_echo` and `address_echo` exist for CRIT-07: CheatEngine.SDK's marshallers accept an integer exactly and refuse a
 float from 2^53 on with a Lua error, which the driver records.
