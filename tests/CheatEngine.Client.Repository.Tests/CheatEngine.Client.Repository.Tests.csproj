@@ -11,6 +11,7 @@
 
   <ItemGroup>
     <!-- Workflows/WorkflowContractTests and Release/ReleaseWorkflowTests parse .github/**/*.yml. -->
+    <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" />
     <PackageReference Include="YamlDotNet"/>
   </ItemGroup>
 
