@@ -231,7 +231,10 @@ and `ScenarioEvaluators` provides one C# evaluator per check.
   partial batch (Q33), `setPointerSize(4)` then 8 (Q31), target facts and instructions (Q32), AOB scans (Q27–Q29), value
   scans (Q25, Q26), an allocation (Q30.a), Auto Assembler patches (Q35), temporary disassembler comments (Q49),
   explicit debugger and host status queries (Q50), tables (Q34), a symbol lease (Q16.b), worker
-  admission (Q19), the 2^53 marshalling rule (Q21) and logs (Q46). After verifying the private copy, S1 moves
+  admission (Q19), the 2^53 marshalling rule (Q21) and logs (Q46). Q55 sends a brief synthetic F24 keypress
+  to verify callback delivery. Close applications with a global F24 binding before running S1. Q56 verifies
+  a temporary write breakpoint on the fixture buffer, cleanup, pause, resume and detach.
+  After verifying the private copy, S1 moves
   its optional `ceshare.lua` out of autorun to isolate the native table loader. Q34 changes an unsaved description,
   reloads the file and verifies that the saved description returns. CE Share integration is outside this check.
 - **S2**, lifecycle and faults, without the Auto Assembler opt-in and with the `ModuleOnDisabling` fault: the policy

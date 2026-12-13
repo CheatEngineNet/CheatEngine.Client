@@ -257,6 +257,11 @@ internal static class SessionPlans
 				assert(r.CurrentAddress==getAddress('cheatengine_client_qualification_scratch'))
 				local before=r.Value
 				r.Value=before=='42' and '41' or '42'
+				-- F24 alone avoids pressing any modifiers. Always release it, even on a failed hold.
+				assert(not isKeyPressed(135))
+				local sent,err=pcall(function() keyDown(135) sleep(180) end)
+				keyUp(135)
+				assert(sent,err)
 				return r.Value~=before
 				"""),
 			LuaDriverSteps.Poll("plugin-events", "plugin_events", LuaDriverScript.ShortAttempts, LuaLiteral.String("finish")),
@@ -279,7 +284,11 @@ internal static class SessionPlans
 			LuaDriverSteps.Call("integer-float-2p53", "integer_echo", "2^53"),
 			LuaDriverSteps.Call("address-exact", "address_echo", "0x7FFFFFFFFFFF"),
 			LuaDriverSteps.Call("address-float-2p53", "address_echo", "2^53"),
-			LuaDriverSteps.Call("local-debugger", "local_debugger"),
+			ObserveBreakpoint(context.ProcessId("A")),
+			// Allow the 20-second removal deadline and a final tick for pause, resume and detach.
+			LuaDriverSteps.Poll("local-debugger", "local_debugger", (2 * LuaDriverScript.ShortAttempts) + 1,
+				LuaLiteral.String("finish"), LuaLiteral.String(ScratchSymbol)),
+			LuaDriverSteps.Lua("check-removed", "local list=debug_getBreakpointList() return list==nil or next(list)==nil"),
 			LuaDriverSteps.Call("logs", "logs"),
 			LuaDriverSteps.SettingsProbe(),
 			LuaDriverSteps.ClearAddressList()
@@ -429,6 +438,39 @@ internal static class SessionPlans
 	{
 		return All.SingleOrDefault(plan => plan.Session == session) ??
 			   throw new ArgumentException($"No session '{session}'.", nameof(session));
+	}
+
+	private static LuaDriverStep ObserveBreakpoint(int processId)
+	{
+		// Only the declared, harness-owned scratch allocation on the disposable tutorial is eligible.
+		// A one-byte hardware watch observes a list entry without editing code or triggering a stop.
+		return LuaDriverSteps.Lua("observe-breakpoint", $$"""
+			local probe=_G["cheatengine_client_qualification_local_debugger"]
+			local symbol={{LuaLiteral.String(ScratchSymbol)}}
+			local scratch=assert(getAddressSafe(symbol))
+			local function onTarget()
+			  return getOpenedProcessID()=={{LuaLiteral.Integer(processId)}} and getAddressSafe(symbol)==scratch
+			end
+			assert(onTarget())
+			local ready=probe('start',symbol)
+			local installed,id=false,nil
+			local function inspect()
+			  if not ready:find('"ok":true',1,true) or not onTarget() then return end
+			  installed,id=debug_setBreakpoint(scratch,1,bptWrite,bpmDebugRegister)
+			  if installed then probe('observe',symbol) end
+			end
+			local ran,err=pcall(inspect)
+			local removed
+			if installed and onTarget() then
+			  if id and debug_removeBreakpointByID then
+			    removed=debug_removeBreakpointByID(id)
+			  else
+			    removed=debug_removeBreakpoint(scratch)
+			  end
+			end
+			assert(ran,err)
+			return installed and removed==true
+			""");
 	}
 
 	private static LuaDriverStep ScratchAllocation()

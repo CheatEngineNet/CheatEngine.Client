@@ -19,6 +19,16 @@ public sealed class EvaluatorTests
 	[InlineData("Q50", "idle-debugger", "host-status", "{\"noBreakpoints\":true}", false)]
 	[InlineData("Q50", "host-observations", "host-status", "{\"speedRead\":true,\"dbvmRead\":true}", true)]
 	[InlineData("Q50", "host-observations", "host-status", "{\"speedRead\":true}", false)]
+	[InlineData("Q55", "hotkey", "plugin-events", "{\"hotkey\":true}", true)]
+	[InlineData("Q55", "hotkey", "plugin-events", "{\"registeredKey\":true}", false)]
+	[InlineData("Q56", "breakpoints", "local-debugger", "{\"breakpoints\":true}", true)]
+	[InlineData("Q56", "breakpoints", "local-debugger", "{\"started\":true}", false)]
+	[InlineData("Q56", "removed", "local-debugger", "{\"removed\":true}", true)]
+	[InlineData("Q56", "removed", "local-debugger", "{\"breakpoints\":true,\"removed\":false}", false)]
+	[InlineData("Q56", "removal-request", "observe-breakpoint", "true", true)]
+	[InlineData("Q56", "removal-request", "observe-breakpoint", "false", false)]
+	[InlineData("Q56", "after-detach", "check-removed", "false", false)]
+	[InlineData("Q56", "after-detach", "check-removed", "true", true)]
 	public void HostFeaturesRequireExplicitEvidence(string scenario, string name, string step, string observation, bool passed)
 	{
 		QualificationCheck check = Check(scenario, "S1", name);

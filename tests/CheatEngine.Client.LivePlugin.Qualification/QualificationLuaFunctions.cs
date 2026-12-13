@@ -157,7 +157,7 @@ internal static partial class QualificationLuaFunctions
 		return QualificationScenarios.ScanDetails(symbolName);
 	}
 
-	/// <summary>Timer delivery, shortcut registration and record notifications (Q55).</summary>
+	/// <summary>Timer and shortcut delivery and record notifications (Q55).</summary>
 	[LuaFunction("cheatengine_client_qualification_plugin_events")]
 	public static string PluginEvents(string step)
 	{
@@ -166,9 +166,9 @@ internal static partial class QualificationLuaFunctions
 
 	/// <summary>Windows debugger ownership on the disposable local tutorial (Q56).</summary>
 	[LuaFunction("cheatengine_client_qualification_local_debugger")]
-	public static string LocalDebugger()
+	public static string LocalDebugger(string step, string symbolName)
 	{
-		return QualificationScenarios.LocalDebugger();
+		return QualificationScenarios.LocalDebugger(step, symbolName);
 	}
 
 	/// <summary>Reads the idle debugger and passive host status (Q50).</summary>

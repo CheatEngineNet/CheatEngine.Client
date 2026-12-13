@@ -73,8 +73,8 @@ internal static class ScenarioCatalog
 		new("Q52", "C3", "Registered symbols, module classification and debugger state", ["S1"]),
 		new("Q53", "C3", "Instruction preview, headers and decoded fields", ["S1"]),
 		new("Q54", "C3", "Named comparisons, scan progress and summary", ["S1"]),
-		new("Q55", "C3", "Timer delivery, shortcut registration and record notifications", ["S1"]),
-		new("Q56", "C3", "Windows debugger ownership on the disposable local tutorial", ["S1"])
+		new("Q55", "C3", "Timer, hotkey and record callback delivery", ["S1"]),
+		new("Q56", "C3", "Windows debugger ownership and temporary breakpoint inspection on the disposable local tutorial", ["S1"])
 	];
 
 	/// <summary>The release gate on the host (plan L24): these scenarios must pass, or carry a dated waiver.</summary>

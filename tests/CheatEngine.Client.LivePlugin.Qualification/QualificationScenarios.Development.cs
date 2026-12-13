@@ -19,6 +19,11 @@ internal static partial class QualificationScenarios
 	private static IPluginSubscription? s_hotkey;
 	private static IPluginSubscription? s_record;
 	private static int s_ticks;
+	private static int s_keyPresses;
+	private static ILocalDebuggerSession? s_debugger;
+	private static bool s_observedPoint;
+	private const int RemovalAttempts = 80; // One poll per 250 ms driver tick, up to 20 seconds.
+	private static int s_removalPolls;
 	private static int s_changes;
 	private static int s_polls;
 
@@ -37,9 +42,11 @@ internal static partial class QualificationScenarios
 
 				s_polls = 0;
 				s_ticks = 0;
+				s_keyPresses = 0;
 				s_changes = 0;
 				bool timer = events.TryStartTimer(50, static () => Interlocked.Increment(ref s_ticks), out s_timer, out failure);
-				bool shortcut = events.TryRegisterHotkey([17, 16, 135], static () => { }, out s_hotkey, out failure);
+				bool shortcut = events.TryRegisterHotkey([135], static () => Interlocked.Increment(ref s_keyPresses),
+					out s_hotkey, out failure);
 				bool watch = events.TryWatchRecord(record.Id, false, static () => Interlocked.Increment(ref s_changes),
 					out s_record, out failure);
 				return observation.Boolean("ok", timer && shortcut && watch)
@@ -48,12 +55,12 @@ internal static partial class QualificationScenarios
 
 			bool ticked = Volatile.Read(ref s_ticks) > 0;
 			bool changed = Volatile.Read(ref s_changes) > 0;
-			if (step == "finish" && (!ticked || !changed) && ++s_polls < 10)
+			bool key = Volatile.Read(ref s_keyPresses) > 0;
+			if (step == "finish" && (!ticked || !changed || !key) && ++s_polls < 10)
 			{
 				return observation.Boolean("pending", true).Complete();
 			}
 
-			bool key = s_hotkey is not null;
 			bool recordReleased = s_record?.Release().IsComplete == true;
 			bool hotkeyReleased = s_hotkey?.Release().IsComplete == true;
 			bool timerReleased = s_timer?.Release().IsComplete == true;
@@ -66,38 +73,76 @@ internal static partial class QualificationScenarios
 		});
 	}
 
-	internal static string LocalDebugger()
+	internal static string LocalDebugger(string step, string symbolName)
 	{
-		return RunMutating("local_debugger", static (observation, active, processId) =>
+		return RunMutating("local_debugger", (observation, active, processId) =>
 		{
-			if (active.Services.GetService(typeof(ILocalDebuggerClient)) is not ILocalDebuggerClient service ||
-				!service.TryStart(processId, out ILocalDebuggerSession? session, out _))
+			if (!TryResolveDeclaredScratch(observation, active, symbolName, processId, out Address scratch))
+			{
+				return observation.Complete();
+			}
+
+			if (step == "start")
+			{
+				s_observedPoint = false;
+				s_removalPolls = 0;
+				if (s_debugger is not null ||
+					active.Services.GetService(typeof(ILocalDebuggerClient)) is not ILocalDebuggerClient service ||
+					!service.TryStart(processId, out s_debugger, out _))
+				{
+					return observation.Boolean("ok", false).Boolean("started", false).Complete();
+				}
+
+				bool ready = s_debugger.TryGetState(out DebuggerObservation initial, out _) &&
+							 initial.IsDebugging && initial.InterfaceCode == 1 && NoBreakpoints(s_debugger);
+				return observation.Boolean("ok", ready).Boolean("started", ready).Complete();
+			}
+
+			if (s_debugger is not { } session)
 			{
 				return observation.Boolean("ok", false).Boolean("started", false).Complete();
 			}
 
-			bool started;
-			bool points;
-			bool paused;
-			bool resumed;
-			LeaseReleaseOutcome detached;
-			try
+			if (step == "observe")
 			{
-				started = session.TryGetState(out DebuggerObservation initial, out _) && initial.IsDebugging && initial.InterfaceCode == 1;
-				points = session.TryGetBreakpoints(new InspectionCollectionRequest(16), out ImmutableArray<Address> list, out CheatEngineFailure failure)
-					? list.IsEmpty
-					: failure.Kind == CheatEngineFailureKind.NotFound;
-				paused = session.TryPause(out _) && session.TryGetState(out DebuggerObservation stopped, out _) && stopped.IsPaused;
-				resumed = session.TryResumeExecution(out _) && session.TryGetState(out DebuggerObservation running, out _) && !running.IsPaused;
-			}
-			finally
-			{
-				detached = session.Detach();
+				s_observedPoint = session.TryGetBreakpoints(new InspectionCollectionRequest(16),
+					out ImmutableArray<Address> points, out _) && points.Length == 1 && points[0] == scratch;
+				return observation.Boolean("ok", s_observedPoint).Complete();
 			}
 
-			return observation.Boolean("ok", started && points && paused && resumed && detached.IsComplete)
-				.Boolean("started", started).Boolean("breakpoints", points).Boolean("paused", paused)
-				.Boolean("resumed", resumed).Boolean("detached", detached.IsComplete).Complete();
+			// CE can retain a pending removal in its list until a later debugger tick.
+			bool removed = NoBreakpoints(session);
+			if (s_observedPoint && !removed && ++s_removalPolls < RemovalAttempts)
+			{
+				return observation.Boolean("pending", true).Complete();
+			}
+
+			return FinishDebugger(observation, session, removed);
 		});
+	}
+
+	private static bool NoBreakpoints(ILocalDebuggerSession session) =>
+		session.TryGetBreakpoints(new InspectionCollectionRequest(16), out ImmutableArray<Address> list,
+			out CheatEngineFailure failure) ? list.IsEmpty : failure.Kind == CheatEngineFailureKind.NotFound;
+
+	private static string FinishDebugger(QualificationObservation observation, ILocalDebuggerSession session, bool removed)
+	{
+		s_debugger = null;
+		bool paused;
+		bool resumed;
+		LeaseReleaseOutcome detached;
+		try
+		{
+			paused = session.TryPause(out _) && session.TryGetState(out DebuggerObservation stopped, out _) && stopped.IsPaused;
+			resumed = session.TryResumeExecution(out _) && session.TryGetState(out DebuggerObservation running, out _) && !running.IsPaused;
+		}
+		finally
+		{
+			detached = session.Detach();
+		}
+
+		return observation.Boolean("ok", s_observedPoint && removed && paused && resumed && detached.IsComplete)
+			.Boolean("started", true).Boolean("breakpoints", s_observedPoint).Boolean("removed", removed)
+			.Boolean("paused", paused).Boolean("resumed", resumed).Boolean("detached", detached.IsComplete).Complete();
 	}
 }

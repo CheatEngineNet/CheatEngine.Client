@@ -34,7 +34,7 @@ public sealed partial class SessionPlanTests
 				 "table-details-setup table-details table-details-cleanup plugin-events-start plugin-events-change plugin-events plugin-events-removed " +
 				 "symbol-register symbol-state-registered symbol-release " +
 				 "symbol-state-released worker-start worker-result worker-probe-global integer-exact integer-float-below " +
-				 "integer-float-2p53 address-exact address-float-2p53 local-debugger logs settings-probe clear-address-list",
+				 "integer-float-2p53 address-exact address-float-2p53 observe-breakpoint local-debugger check-removed logs settings-probe clear-address-list",
 		["S2"] = "main-form open-process opened-process load-plugin harness-ready status capabilities-policy " +
 				 "aa-apply-refused keep-function toggle-disable kept-function-after-disable toggle-enable " +
 				 "status-after-reenable write-configure-fault toggle-disable-for-fault toggle-enable-faulted " +
@@ -95,6 +95,24 @@ public sealed partial class SessionPlanTests
 			Assert.EndsWith("driver.Enabled = true\n", rendered, StringComparison.Ordinal);
 			Assert.DoesNotContain("\r", rendered, StringComparison.Ordinal);
 		}
+	}
+
+	[Fact]
+	public void DevelopmentProbesReleaseTheKeyAndCheckBreakpointRemovalOnLaterTicks()
+	{
+		IReadOnlyList<LuaDriverStep> steps = SessionPlans.S1.Driver(Context(SessionPlans.S1));
+		string key = Assert.Single(steps, step => step.Name == "plugin-events-change").Body;
+		Assert.Contains("pcall(function() keyDown(135)", key, StringComparison.Ordinal);
+		Assert.Contains("keyUp(135)\nassert(sent,err)", key.ReplaceLineEndings("\n"), StringComparison.Ordinal);
+
+		string watch = Assert.Single(steps, step => step.Name == "observe-breakpoint").Body;
+		Assert.Contains("getOpenedProcessID()==4242", watch, StringComparison.Ordinal);
+		Assert.Contains("if installed then probe('observe',symbol) end", watch, StringComparison.Ordinal);
+		Assert.Contains("if installed and onTarget() then", watch, StringComparison.Ordinal);
+		Assert.Contains("debug_removeBreakpointByID(id)", watch, StringComparison.Ordinal);
+		LuaDriverStep finish = Assert.Single(steps, step => step.Name == "local-debugger");
+		Assert.Equal(LuaDriverStepKind.Poll, finish.Kind);
+		Assert.Contains("finish", finish.Body, StringComparison.Ordinal);
 	}
 
 	[Fact]

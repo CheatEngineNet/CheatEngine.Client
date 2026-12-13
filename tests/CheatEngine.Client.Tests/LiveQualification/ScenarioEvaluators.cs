@@ -563,8 +563,12 @@ internal static class ScenarioEvaluators
 			("timer", "timer"), ("hotkey", "hotkey"), ("record", "record"), ("released", "released"));
 		Add("Q55", "S1", "handler-removed", "the disposable record no longer has the plugin callback after release",
 			static evidence => evidence.Value("plugin-events-removed", static value => value == "true"));
+		Add("Q56", "S1", "removal-request", "CE accepted removal of the temporary breakpoint",
+			static evidence => evidence.Value("observe-breakpoint", static value => value == "true"));
+		Add("Q56", "S1", "after-detach", "no breakpoint remains in CE after detaching",
+			static evidence => evidence.Value("check-removed", static value => value == "true"));
 		AddObservedFields("Q56", "local-debugger",
-			("started", "started"), ("breakpoints", "breakpoints"), ("paused", "paused"),
+			("started", "started"), ("breakpoints", "breakpoints"), ("removed", "removed"), ("paused", "paused"),
 			("resumed", "resumed"), ("detached", "detached"));
 
 		return checks;

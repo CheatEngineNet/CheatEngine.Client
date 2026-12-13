@@ -74,6 +74,8 @@ public static class DebugProbe
 ```
 
 - `TryGetBreakpoints` copies existing addresses within an explicit limit of 1 to 65,536. It does not create breakpoints. A failed read and an empty list have different meanings.
+  CE can keep a removed address in the list for several seconds. When timing matters, check again on later
+  ticks with a deadline. Keep the host thread free between reads.
 - `Pause` refuses to take ownership of someone else's pause. `ResumeExecution` can resume a pause owned by the session or continue a debugger stop. Avoid mixing manual debugger commands with an active lease.
 - Detaching can resume execution. Finish the session before changing the selected process. `Detach()` uses the same cleanup path as `Release()`.
 - For a retryable cleanup result, retain the lease and retry when dispatch is available. If recovery is required, inspect CE before taking further action. `Dispose()` discards the outcome. Read `LastReleaseOutcome` if you used it.
