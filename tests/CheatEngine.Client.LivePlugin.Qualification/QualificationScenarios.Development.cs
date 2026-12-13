@@ -20,10 +20,7 @@ internal static partial class QualificationScenarios
 	private static IPluginSubscription? s_record;
 	private static int s_ticks;
 	private static int s_keyPresses;
-	private static ILocalDebuggerSession? s_debugger;
-	private static bool s_observedPoint;
 	private const int RemovalAttempts = 80; // One poll per 250 ms driver tick, up to 20 seconds.
-	private static int s_removalPolls;
 	private static int s_changes;
 	private static int s_polls;
 
@@ -79,45 +76,50 @@ internal static partial class QualificationScenarios
 		{
 			if (!TryResolveDeclaredScratch(observation, active, symbolName, processId, out Address scratch))
 			{
+				// Closing an existing lease must not depend on resolving the scratch symbol again.
+				QualificationSession.DebuggerProbe? interrupted = active.Debugger;
+				active.Debugger = null;
+				interrupted?.Session.Detach();
 				return observation.Complete();
 			}
 
 			if (step == "start")
 			{
-				s_observedPoint = false;
-				s_removalPolls = 0;
-				if (s_debugger is not null ||
+				if (active.Debugger is not null ||
 					active.Services.GetService(typeof(ILocalDebuggerClient)) is not ILocalDebuggerClient service ||
-					!service.TryStart(processId, out s_debugger, out _))
+					!service.TryStart(processId, out ILocalDebuggerSession? started, out _))
 				{
 					return observation.Boolean("ok", false).Boolean("started", false).Complete();
 				}
 
-				bool ready = s_debugger.TryGetState(out DebuggerObservation initial, out _) &&
-							 initial.IsDebugging && initial.InterfaceCode == 1 && NoBreakpoints(s_debugger);
+				active.Debugger = new QualificationSession.DebuggerProbe(started);
+				bool ready = started.TryGetState(out DebuggerObservation initial, out _) &&
+							 initial.IsDebugging && initial.InterfaceCode == 1 && NoBreakpoints(started);
 				return observation.Boolean("ok", ready).Boolean("started", ready).Complete();
 			}
 
-			if (s_debugger is not { } session)
+			if (active.Debugger is not { } probe)
 			{
 				return observation.Boolean("ok", false).Boolean("started", false).Complete();
 			}
 
+			ILocalDebuggerSession session = probe.Session;
 			if (step == "observe")
 			{
-				s_observedPoint = session.TryGetBreakpoints(new InspectionCollectionRequest(16),
+				probe.ObservedPoint = session.TryGetBreakpoints(new InspectionCollectionRequest(16),
 					out ImmutableArray<Address> points, out _) && points.Length == 1 && points[0] == scratch;
-				return observation.Boolean("ok", s_observedPoint).Complete();
+				return observation.Boolean("ok", probe.ObservedPoint).Complete();
 			}
 
 			// CE can retain a pending removal in its list until a later debugger tick.
 			bool removed = NoBreakpoints(session);
-			if (s_observedPoint && !removed && ++s_removalPolls < RemovalAttempts)
+			if (probe.ObservedPoint && !removed && ++probe.RemovalPolls < RemovalAttempts)
 			{
 				return observation.Boolean("pending", true).Complete();
 			}
 
-			return FinishDebugger(observation, session, removed);
+			active.Debugger = null;
+			return FinishDebugger(observation, probe, removed);
 		});
 	}
 
@@ -125,9 +127,10 @@ internal static partial class QualificationScenarios
 		session.TryGetBreakpoints(new InspectionCollectionRequest(16), out ImmutableArray<Address> list,
 			out CheatEngineFailure failure) ? list.IsEmpty : failure.Kind == CheatEngineFailureKind.NotFound;
 
-	private static string FinishDebugger(QualificationObservation observation, ILocalDebuggerSession session, bool removed)
+	private static string FinishDebugger(QualificationObservation observation,
+		QualificationSession.DebuggerProbe probe, bool removed)
 	{
-		s_debugger = null;
+		ILocalDebuggerSession session = probe.Session;
 		bool paused;
 		bool resumed;
 		LeaseReleaseOutcome detached;
@@ -141,8 +144,8 @@ internal static partial class QualificationScenarios
 			detached = session.Detach();
 		}
 
-		return observation.Boolean("ok", s_observedPoint && removed && paused && resumed && detached.IsComplete)
-			.Boolean("started", true).Boolean("breakpoints", s_observedPoint).Boolean("removed", removed)
+		return observation.Boolean("ok", probe.ObservedPoint && removed && paused && resumed && detached.IsComplete)
+			.Boolean("started", true).Boolean("breakpoints", probe.ObservedPoint).Boolean("removed", removed)
 			.Boolean("paused", paused).Boolean("resumed", resumed).Boolean("detached", detached.IsComplete).Complete();
 	}
 }
