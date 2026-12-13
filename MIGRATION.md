@@ -6,7 +6,7 @@ plugin directory can leave a class overriding a lifecycle method that no longer 
 | Your code | What to change |
 | --- | --- |
 | A plugin derived from `CheatEngineClientPlugin` | Keep `Configure`, `OnClientEnabled` and `OnClientDisabling`. Upgrade both packages and rebuild. Hosting implements the two new SDK callbacks for you. |
-| A plugin derived directly from `CheatEnginePlugin` | Add `PluginContext context` to **both** overrides. Follow the [SDK migration guide](https://github.com/CheatEngineNet/CheatEngine.SDK/blob/06acec9ec6fd3ff3c9cc01b5863f445195fd4394/MIGRATION.md). Client remains optional. |
+| A plugin derived directly from `CheatEnginePlugin` | Add `PluginContext context` to **both** overrides. Follow the [SDK migration guide](https://github.com/CheatEngineNet/CheatEngine.SDK/blob/7ca41f85eb31a31cd10299514fb6964c88809c35/MIGRATION.md). Client remains optional. |
 | A module or a service | Keep your constructor and module signatures. Check that shutdown tolerates partial initialization and that the next enable gets fresh services. |
 | An existing .NET 10 project | Keep `net10.0` for a .NET 10 host. New templates default to `net11.0`. Use `--framework net10.0` to opt in to the earlier target. |
 
