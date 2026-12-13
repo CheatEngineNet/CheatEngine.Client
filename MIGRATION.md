@@ -77,7 +77,7 @@ Use Hosting to supply the current SDK context.
   Client releases the registration only while it still owns the global in the same Lua state.
   A later enable receives a fresh client. Calls through the previous activation are rejected.
 
-## Try the draft
+## Build from source
 
 From the Client checkout on Windows x64, install .NET SDK 11.0.101 and 10.0.405. Use PowerShell 7.
 The verification script builds the pinned SDK checkout, packs Client, runs a consumer and builds the template

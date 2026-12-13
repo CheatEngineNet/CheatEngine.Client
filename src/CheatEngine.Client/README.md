@@ -183,9 +183,9 @@ IPC, remote clients, forms, structures, Mono, IL2CPP and advanced ABI hooks are 
 
 ## Supported host profile
 
-This Client release consumes CheatEngine.SDK 3.0.0. The table records the minimum reference profile for qualification.
-Features depend on the running host's capabilities, and each qualification receipt covers the exact tested host and
-the scenarios the receipt records.
+Client 2 uses CheatEngine.SDK 3.0.0. The table identifies the minimum host profile and its historical .NET 10
+configuration. New projects default to .NET 11 and require a matching host runtime. A test on another host or
+runtime does not qualify this profile.
 
 | Item | Value |
 |---|---|

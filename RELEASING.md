@@ -2,7 +2,7 @@
 
 **Before Client 2.0 can ship**, publish the reviewed SDK 3.0, refresh the SDK package identity and all
 production locks from NuGet, then rerun the production verification below. A locally packed candidate
-cannot attest a signed public package. Check [the migration guide](MIGRATION.md) for the draft workflow.
+cannot attest a signed public package. Check [the migration guide](MIGRATION.md) for the local package workflow.
 
 The seven Client packages are released together, with one version, from one tag:
 
@@ -82,7 +82,7 @@ Development and PR CI use the pinned SDK submodule. Client's published packages 
 When Client starts using an SDK API from source, record the upstream commit that provides it. Before releasing Client,
 verify that the published SDK package includes the API, then update the package pin, reviewed identity and package-mode
 locks together using `eng/CheatEngineSdk.props`. Client uses `BeginFailedEnableRollback` for failed enable cleanup.
-The API first shipped in the pinned SDK release.
+Verify this API and both context-aware lifecycle overrides against the signed SDK 3 package before releasing Client 2.
 
 Set `CheatEngineSdkSourceMode=false` for all local release restore, build, pack and test commands below. Run the locked
 restore and Release build in this mode before creating a Client tag. The release workflow sets the same mode through

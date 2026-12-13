@@ -526,7 +526,7 @@ public sealed class PackagedClientFeedFixture : IAsyncLifetime
 		SdkVersion = Assert.Single(pin.Descendants("CheatEngineSdkVersion")).Value.Trim();
 		Assert.Equal(PinnedSdkIdentity.RootElement.GetProperty("version").GetString(), SdkVersion);
 		Assert.False(string.IsNullOrEmpty(PinnedSdkIdentity.RootElement.GetProperty("nugetOrgSignedSha512").GetString()),
-			"SDK 3 is under review. Use the local SDK candidate until the signed NuGet identity has been recorded.");
+			"Use the local SDK candidate until the signed SDK 3 NuGet identity has been recorded.");
 		_hasConsumedSdkIdentity = true;
 		return null;
 	}

@@ -41,7 +41,8 @@ excludes them by trait; run without that filter, they fail with the instructions
 ### .NET 11 compatibility lane
 
 The default build uses .NET SDK 11.0.101. CI installs .NET SDK 10.0.405 alongside it and
-runs `pwsh -NoProfile -File eng/dotnet11/Verify.ps1` on Windows with both SDKs installed. The lane restores and builds
+runs `pwsh -NoProfile -File eng/dotnet11/Verify.ps1 -SdkCandidate` on Windows. The switch builds an isolated package from
+the SDK gitlink. Release verification omits it and requires the signed SDK from NuGet. The lane restores and builds
 both source and production package graphs, runs portable tests, publishes and runs the Native AOT probe,
 packs the production graph and checks package and template consumption. The template defaults to a `net11.0` plugin.
 Use `--framework net10.0` for a .NET 10 host.
@@ -49,8 +50,9 @@ Two isolated applications restore and run the packed Client on `net10.0` and `ne
 
 The Client runtime libraries ship both targets. A .NET SDK 10 source build selects only `net10.0`.
 SDK 11 uses the [additional locks](eng/locks/net11) for multi-target projects and SDK-specific tools.
-The SDK submodule selects its own locks. After dependency changes run `pwsh -NoProfile -File eng/Update-NuGetLocks.ps1`
-under both SDKs. To reproduce the compatibility job in a disposable checkout, copy
+The SDK submodule selects its own locks. Before regenerating locks, follow the private feed setup below.
+Run `pwsh -NoProfile -File eng/Update-NuGetLocks.ps1` under both SDKs. To reproduce the compatibility job in a
+disposable checkout, copy
 [`eng/dotnet10/global.json`](eng/dotnet10/global.json) over the root pin and repeat the restore and Debug checks.
 Keep the SDK 11 pin in the commit. The lock refresh workflow generates a patch for both SDKs.
 
@@ -61,7 +63,7 @@ Inspect the upstream changes and record the exact commit in the Client pull requ
 the source build and tests above. Regenerate the source-mode locks in `eng/locks/source/` if the graph changed.
 When Client starts or stops using an SDK API, review the inventory diff reported by `SdkConsumerContractTests`
 and update `ConsumedSdkSurface.cs` and the compile-only `SdkApiUsage.cs` map as needed.
-Keep the separate NuGet pin unchanged until the needed SDK APIs are available in a published package.
+For a new major version, test the matching package pin with a local candidate until the signed SDK ships.
 
 NuGet and package-consumption tests belong to production release validation. The release workflow enables
 `production-packages` and requires the exact packages it packs to pass consumption checks. Before preparing a release,

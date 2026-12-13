@@ -97,9 +97,9 @@ list. Because Windows cannot transactionally swap a non-empty directory, run it 
 
 ## Supported host profile
 
-This Client release consumes CheatEngine.SDK 3.0.0 and names one Cheat Engine host profile, the qualifiable profile
-that CheatEngine.SDK 3.0.0 names. A profile is what a qualification result can name; it is not itself a qualification
-result.
+Client 2 uses CheatEngine.SDK 3.0.0. The table identifies the minimum host profile and its historical .NET 10
+configuration. New projects default to .NET 11 and require a matching host runtime. A test on another host or
+runtime does not qualify this profile.
 
 | Item | Value |
 |---|---|

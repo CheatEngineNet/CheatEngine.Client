@@ -114,7 +114,7 @@ standalone executable; it runs only in process inside an enabled Cheat Engine pl
 ## Quick start
 
 The template built from this checkout defaults to .NET 11. The published 1.2.0 template creates a .NET 10 plugin.
-For the .NET 11 version, follow the [local package instructions](MIGRATION.md#try-the-draft).
+For the .NET 11 version, follow the [local package instructions](MIGRATION.md#build-from-source).
 Use `dotnet new ceplugin --framework net10.0` with the dual-target template for a .NET 10 host.
 Match the TFM and all three framework versions in Cheat Engine's `ce.runtimeconfig.json` to the plugin's major version.
 Existing .NET 10 projects can keep their target. NuGet selects the matching Client assemblies automatically.
@@ -128,7 +128,7 @@ Set-Location MyPlugin
 dotnet build --configuration Release
 ```
 
-The template in this draft generates the following .NET 11 project settings. Keep both direct package references.
+The Client 2 template generates the following .NET 11 project settings. Keep both direct package references.
 
 ```xml
 <PropertyGroup>
@@ -149,7 +149,7 @@ The template in this draft generates the following .NET 11 project settings. Kee
 ```
 
 Replace `X.Y.Z` with the CheatEngine.Client version you install; the `ceplugin` template writes it for you. Keep
-`CheatEngine.SDK` on 3.x: this Client draft targets CheatEngine.SDK 3.0.0 and declares
+`CheatEngine.SDK` on 3.x. Client 2 targets CheatEngine.SDK 3.0.0 and declares
 `[3.0.0, 4.0.0)`. A 4.x SDK fails the build with `CECLIENT017`, and a version below 3.0.0 fails the restore with
 `NU1605`. Do not upgrade to 4.x until a Client release says so.
 

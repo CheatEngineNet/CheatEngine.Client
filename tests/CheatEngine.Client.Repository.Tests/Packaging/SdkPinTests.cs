@@ -69,11 +69,11 @@ public sealed partial class SdkPinTests
 		("da08c2ba03019da3a8c432ef061d5d6133fd2169ba3a6a8e9ac903353856d994",
 			"the SHA-256 of the native bridge packed in the retired 1.0.0 package"),
 		("a6fefb93e9c6f85a1bcedb68bf97e6741175b227", "the source commit of the retired 1.0.0 package"),
-	("1g5KK0aG4wONIk0mkbaEV7QdA/r3KlgK7KHJUgNNi13h8nCX1xGpTL2EKmaFCmpF25N64c4UXFbQ/JrSGAU0nA==",
-		"the NuGet content hash of the retired 2.0.2 package"),
-	("MCmo/TJydKxcFlA1Xyz1BT8vbZU1lKKPcXmTNUxUTWlpm+C96PvS2elEKIQVCn51mFWL0FDJdGm2JI5rlVQJJw==",
-		"the nuget.org signed-file SHA-512 of the retired 2.0.2 package"),
-	("0aac856c6ef09473613e530061f00addd42846bb", "the source commit of the retired 2.0.2 package")
+		("1g5KK0aG4wONIk0mkbaEV7QdA/r3KlgK7KHJUgNNi13h8nCX1xGpTL2EKmaFCmpF25N64c4UXFbQ/JrSGAU0nA==",
+			"the NuGet content hash of the retired 2.0.2 package"),
+		("MCmo/TJydKxcFlA1Xyz1BT8vbZU1lKKPcXmTNUxUTWlpm+C96PvS2elEKIQVCn51mFWL0FDJdGm2JI5rlVQJJw==",
+			"the nuget.org signed-file SHA-512 of the retired 2.0.2 package"),
+		("0aac856c6ef09473613e530061f00addd42846bb", "the source commit of the retired 2.0.2 package")
 	];
 
 	/// <summary>Properties that only <c>eng/CheatEngineSdk.props</c> may assign.</summary>

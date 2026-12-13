@@ -15,7 +15,7 @@ Build a C# plugin with typed host operations and a fresh service scope on each e
 <a id="why-this-project-exists"></a>
 <a id="how-it-helps-improve-cheat-engine-plugin-projects"></a>
 
-> **Client 2 and SDK 3 are under review.** [Upgrade both packages and rebuild your plugin](MIGRATION.md).
+> **Client 2 requires SDK 3.** [Upgrade both packages and rebuild your plugin](MIGRATION.md).
 > Keep the published Client 1.2.x and SDK 2.x together until you are ready to test the upgrade.
 
 Use `ICheatEngineClient` to check runtime capabilities, configure services and manage resources for one plugin activation.
@@ -31,12 +31,12 @@ Use Windows x64 and a managed Cheat Engine 7.7 host.
 
 | Host | Template | Target |
 | --- | --- | --- |
-| .NET 11 | [Build the current template from source](MIGRATION.md#try-the-draft) | `net11.0` by default |
+| .NET 11 | [Build the current template from source](MIGRATION.md#build-from-source) | `net11.0` by default |
 | .NET 10 | Published 1.2.0 template or the current template with `--framework net10.0` | `net10.0` |
 
 ## Quick start
 
-For .NET 11, follow the [source build instructions](MIGRATION.md#try-the-draft) to test the template and restore from an isolated feed.
+For .NET 11, follow the [source build instructions](MIGRATION.md#build-from-source) to test the template and restore from an isolated feed.
 For the published .NET 10 template, run these commands in an empty working directory.
 
 ```powershell

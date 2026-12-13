@@ -267,7 +267,7 @@ and `--filter-trait Session=S1` (up to `S6`). Run all the recorded sessions with
 `--filter-trait Category=LiveQualification --filter-not-trait Session=S0`, the command `RELEASING.md` gives: it leaves
 out the S0 spike, whose receipts are never committed.
 
-For a **local SDK 3 review build**, follow [Try the draft](../../MIGRATION.md#try-the-draft) through the
+For a **local SDK 3 review build**, follow [Build from source](../../MIGRATION.md#build-from-source) through the
 Client pack step. Keep that PowerShell session and use the two feeds below in place of the published-package
 restore, build and pack commands. Use an x64 Cheat Engine host configured for .NET 11. The template runs on
 its default target. S5 builds the legacy neighbour in its own SDK 1.0.0 cache.
