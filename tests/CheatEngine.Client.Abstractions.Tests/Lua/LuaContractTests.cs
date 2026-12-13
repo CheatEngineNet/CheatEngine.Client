@@ -253,7 +253,7 @@ public sealed class LuaContractTests
 		}
 	}
 
-	private sealed class ConstantIntLuaOperation(int result) : ILuaOperation<int>
+	private sealed class ConstantIntLuaOperation(int value) : ILuaOperation<int>
 	{
 		public int ExecutionCount
 		{
@@ -261,12 +261,12 @@ public sealed class LuaContractTests
 			private set;
 		}
 
-		public bool TryExecute(ILuaExecutionContext context, out int operationResult, out CheatEngineFailure failure)
+		public bool TryExecute(ILuaExecutionContext context, out int result, out CheatEngineFailure failure)
 		{
 			ArgumentNullException.ThrowIfNull(context);
 			context.ThrowIfExpired();
 			ExecutionCount++;
-			operationResult = result;
+			result = value;
 			failure = default;
 			return true;
 		}

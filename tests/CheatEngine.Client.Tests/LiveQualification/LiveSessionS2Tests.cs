@@ -17,8 +17,8 @@ namespace CheatEngine.Client.Tests.LiveQualification;
 public sealed class LiveSessionS2Tests(LiveQualificationFixture fixture)
 {
 	[Fact]
-	public Task LifecycleSessionRecordsItsReceiptsAsync()
+	public async Task LifecycleSessionRecordsItsReceiptsAsync()
 	{
-		return LiveSessions.RunAsync(fixture, SessionPlans.S2);
+		Assert.Equal(SessionOutcome.Completed, await LiveSessions.RunAsync(fixture, SessionPlans.S2));
 	}
 }

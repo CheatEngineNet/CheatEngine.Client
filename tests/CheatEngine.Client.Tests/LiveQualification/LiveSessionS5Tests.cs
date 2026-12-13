@@ -14,14 +14,14 @@ namespace CheatEngine.Client.Tests.LiveQualification;
 public sealed class LiveSessionS5Tests(LiveQualificationFixture fixture)
 {
 	[Fact]
-	public Task PluginANeighbourPluginBOrderRecordsItsReceiptsAsync()
+	public async Task PluginANeighbourPluginBOrderRecordsItsReceiptsAsync()
 	{
-		return LiveSessions.RunAsync(fixture, SessionPlans.S5a);
+		Assert.Equal(SessionOutcome.Completed, await LiveSessions.RunAsync(fixture, SessionPlans.S5a));
 	}
 
 	[Fact]
-	public Task NeighbourPluginAPluginBOrderRecordsItsReceiptsAsync()
+	public async Task NeighbourPluginAPluginBOrderRecordsItsReceiptsAsync()
 	{
-		return LiveSessions.RunAsync(fixture, SessionPlans.S5b);
+		Assert.Equal(SessionOutcome.Completed, await LiveSessions.RunAsync(fixture, SessionPlans.S5b));
 	}
 }

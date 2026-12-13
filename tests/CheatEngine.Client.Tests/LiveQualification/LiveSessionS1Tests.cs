@@ -30,8 +30,8 @@ namespace CheatEngine.Client.Tests.LiveQualification;
 public sealed class LiveSessionS1Tests(LiveQualificationFixture fixture)
 {
 	[Fact]
-	public Task X64CoreSessionRecordsItsReceiptsAsync()
+	public async Task X64CoreSessionRecordsItsReceiptsAsync()
 	{
-		return LiveSessions.RunAsync(fixture, SessionPlans.S1);
+		Assert.Equal(SessionOutcome.Completed, await LiveSessions.RunAsync(fixture, SessionPlans.S1));
 	}
 }

@@ -219,24 +219,13 @@ public sealed partial class OutcomeEnumConventionTests
 	/// <summary>Reads the body of every enum declared under <c>src/</c>, keyed by simple name.</summary>
 	private static Dictionary<string, string> ReadEnumDeclarations()
 	{
-		Dictionary<string, string> bodies = new(StringComparer.Ordinal);
 		string directory = RepositoryLayout.Combine("src");
-		foreach (string file in Directory.EnumerateFiles(directory, "*.cs", SearchOption.AllDirectories))
-		{
-			string relative = Path.GetRelativePath(directory, file);
-			if (relative.Split(Path.DirectorySeparatorChar).Any(static part => part is "bin" or "obj"))
-			{
-				continue;
-			}
-
-			string text = LineComment().Replace(File.ReadAllText(file), string.Empty);
-			foreach (Match declaration in EnumDeclaration().Matches(text))
-			{
-				bodies[declaration.Groups["name"].Value] = declaration.Groups["body"].Value;
-			}
-		}
-
-		return bodies;
+		return Directory.EnumerateFiles(directory, "*.cs", SearchOption.AllDirectories)
+			.Where(file => !Path.GetRelativePath(directory, file).Split(Path.DirectorySeparatorChar)
+				.Any(static part => part is "bin" or "obj"))
+			.SelectMany(static file => EnumDeclaration().Matches(LineComment().Replace(File.ReadAllText(file), string.Empty)))
+			.GroupBy(static declaration => declaration.Groups["name"].Value, StringComparer.Ordinal)
+			.ToDictionary(static group => group.Key, static group => group.Last().Groups["body"].Value, StringComparer.Ordinal);
 	}
 
 	[GeneratedRegex(@"\benum\s+(?<name>\w+)(?:\s*:\s*\w+)?\s*\{(?<body>[^}]*)\}", RegexOptions.CultureInvariant,

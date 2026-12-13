@@ -17,8 +17,8 @@ namespace CheatEngine.Client.Tests.LiveQualification;
 public sealed class LiveSessionS3Tests(LiveQualificationFixture fixture)
 {
 	[Fact]
-	public Task TargetIdentitySessionRecordsItsReceiptsAsync()
+	public async Task TargetIdentitySessionRecordsItsReceiptsAsync()
 	{
-		return LiveSessions.RunAsync(fixture, SessionPlans.S3);
+		Assert.Equal(SessionOutcome.Completed, await LiveSessions.RunAsync(fixture, SessionPlans.S3));
 	}
 }

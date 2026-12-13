@@ -187,7 +187,7 @@ internal sealed class SdkMainThreadDispatcher : ICheatEngineDispatcher, IStatefu
 		return true;
 	}
 
-	public bool TryInvoke<TState>(TState state, Action<TState> callback, out CheatEngineFailure failure,
+	internal bool TryInvokeAction<TState>(TState state, Action<TState> callback, out CheatEngineFailure failure,
 		CancellationToken cancellationToken = default)
 	{
 		ArgumentNullException.ThrowIfNull(callback);

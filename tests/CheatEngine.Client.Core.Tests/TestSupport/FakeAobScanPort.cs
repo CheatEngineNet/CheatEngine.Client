@@ -180,10 +180,18 @@ internal sealed class FakeAobScanPort(RecordingAobMatchList? matchList = null) :
 		OnScan?.Invoke();
 		matches = matchList;
 		TargetSelectionFacts context = Selection == default ? AobHosts.Local() : Selection;
-		return Outcome ?? (matchList is null
-			? AobHosts.Outcome(AobScanOutcomeKind.InvalidResult, context, context)
-			: AobHosts.Outcome(matchList.Count == 0 ? AobScanOutcomeKind.NoMatches : AobScanOutcomeKind.Matches,
-				context, context, matchList.Count));
+		if (Outcome is { } outcome)
+		{
+			return outcome;
+		}
+
+		if (matchList is null)
+		{
+			return AobHosts.Outcome(AobScanOutcomeKind.InvalidResult, context, context);
+		}
+
+		return AobHosts.Outcome(matchList.Count == 0 ? AobScanOutcomeKind.NoMatches : AobScanOutcomeKind.Matches,
+			context, context, matchList.Count);
 	}
 
 	public InspectionStatus EnumerateModules(ModuleInfo[] destination, out int written)

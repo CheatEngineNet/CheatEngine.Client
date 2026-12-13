@@ -21,9 +21,10 @@ public sealed partial class QualificationEvidenceTests
 	private const string SummarySchema = "cheatengine-client-qualification-summary/v1";
 	private const string TableStart = "<!-- capability-table:start -->";
 	private const string TableEnd = "<!-- capability-table:end -->";
+	private const string Changelog = "CHANGELOG.md";
 	private const int RegexTimeoutMilliseconds = 1000;
 
-	private static readonly string[] ClaimDocumentNames = ["README.md", "CLIENT-GUIDE.md", "CHANGELOG.md", "RELEASING.md"];
+	private static readonly string[] ClaimDocumentNames = ["README.md", "CLIENT-GUIDE.md", Changelog, "RELEASING.md"];
 
 	[Fact]
 	public void NoQualificationClaimWithoutCommittedEvidence()
@@ -84,8 +85,8 @@ public sealed partial class QualificationEvidenceTests
 			(5, "a host qualification statement"),
 			(9, "a live run id"),
 			(9, "a qualified capability")
-		], FindClaims("CHANGELOG.md", claimsText));
-		Assert.Empty(FindClaims("CHANGELOG.md", currentText));
+		], FindClaims(Changelog, claimsText));
+		Assert.Empty(FindClaims(Changelog, currentText));
 		Assert.DoesNotContain((2, "a Qualification section"), FindClaims("README.md", claimsText));
 	}
 
@@ -149,7 +150,7 @@ public sealed partial class QualificationEvidenceTests
 		{
 			string line = lines[index];
 			int number = index + 1;
-			if (string.Equals(path, "CHANGELOG.md", StringComparison.Ordinal) && QualificationSection().IsMatch(line))
+			if (string.Equals(path, Changelog, StringComparison.Ordinal) && QualificationSection().IsMatch(line))
 			{
 				claims.Add((number, "a Qualification section"));
 			}
