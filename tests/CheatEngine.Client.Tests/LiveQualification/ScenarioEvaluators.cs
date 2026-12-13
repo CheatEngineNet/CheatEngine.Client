@@ -70,7 +70,7 @@ internal static class ScenarioEvaluators
 		// Q05: the plugin identity and its activation epochs.
 		Add("Q05", "S1", "harness-identity", "status() reports an active harness with a plugin id and an activation epoch",
 			static evidence => evidence.Observe("status",
-				static observed => observed.Is("plugin.active") && observed.Number("plugin.pluginId") > 0 &&
+				static observed => observed.Is("plugin.active") && observed.Number("plugin.pluginId") is >= 0 and <= uint.MaxValue &&
 								   observed.Number("plugin.epoch") > 0,
 				"plugin.active", "plugin.pluginId", "plugin.epoch"));
 		Add("Q05", "S1", "identification-line",
@@ -164,8 +164,8 @@ internal static class ScenarioEvaluators
 		{
 			Add("Q20", "S1", kind, $"the {kind} value is written, read back exactly and the original restored",
 				evidence => evidence.Observe("roundtrip-" + kind,
-					static observed => observed.Is("ok") && observed.Is("bytesEqual") && observed.Is("originalRestored") &&
-									   observed.Bool("textEqual") != false,
+					observed => observed.Is("ok") && observed.Is("bytesEqual") && observed.Is("originalRestored") &&
+								(observed.Bool("textEqual") ?? (kind == "bytes-with-nul")),
 					"ok", "bytesEqual", "textEqual", "originalRestored"));
 		}
 
@@ -408,7 +408,7 @@ internal static class ScenarioEvaluators
 		Add("Q34", "S1", "table-file-round-trip", "a table saved below the table root loads again",
 			static evidence => Both(evidence.Observe("table-save", static observed => observed.Is("saved") && observed.Is("fileExists"),
 					"saved", "fileExists"),
-				evidence.Observe("table-load", static observed => observed.Is("loaded"), "loaded", "failure.kind")));
+				evidence.Observe("table-load", static observed => observed.Is("loaded"), "loaded", "failure.kind", "failure.hostEffect")));
 		Add("Q34", "S1", "loaded-table-ends-ids", "a table load ends every record id handed out before",
 			static evidence => evidence.Observe("table-probe-loaded", static observed => observed.Is("checks.oldReferenceRefused"),
 				"found", "failure.kind"));

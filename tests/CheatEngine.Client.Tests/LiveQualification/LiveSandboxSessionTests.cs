@@ -4,7 +4,7 @@ using System.Text;
 namespace CheatEngine.Client.Tests.LiveQualification;
 
 /// <summary>
-///     How the S0 session turns a transcript and the workstation checks into receipts, without starting anything: a
+///     How a session turns a transcript and the workstation checks into receipts, without starting anything: a
 ///     step that never ran fails, an operator toggle passes only when the driver saw it done, and the host hygiene checks
 ///     are explicit.
 /// </summary>
@@ -12,6 +12,20 @@ namespace CheatEngine.Client.Tests.LiveQualification;
 public sealed class LiveSandboxSessionTests
 {
 	private const string RunId = "20260924T101530Z-a1b2";
+
+	[Theory]
+	[InlineData("R\tclear-address-list\tok\t\"0\"\n", true)]
+	[InlineData("R\tclear-address-list\tok\t\"1\"\n", false)]
+	[InlineData("R\tclear-address-list\terror\t\"0\"\n", false)]
+	[InlineData("", false)]
+	public void CompletedSessionRequiresAnObservedEmptyAddressList(string record, bool expected)
+	{
+		Transcript transcript = TranscriptParser.Parse(Encoding.UTF8.GetBytes(record + "DONE\n"));
+		QualificationReceipt receipt = Assert.Single(LiveSandboxSession.SessionHygieneReceipts(
+			RunId, "S1", transcript, SessionOutcome.Completed, true, [], []), static item => item.Check == "clear-address-list");
+
+		Assert.Equal(expected ? ReceiptStatus.Passed : ReceiptStatus.Failed, receipt.Status);
+	}
 
 	[Fact]
 	public void ACompleteSpikeTranscriptPassesEveryRequiredCheck()

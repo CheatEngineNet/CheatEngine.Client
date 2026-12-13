@@ -241,8 +241,16 @@ internal static class LuaDriverSteps
 	internal static LuaDriverStep ClearAddressList()
 	{
 		return new LuaDriverStep("clear-address-list", LuaDriverStepKind.Once, """
-			getAddressList().clear()
-			return getAddressList().Count
+			local list = assert(getAddressList())
+			local count = list.Count
+			assert(math.type(count) == "integer" and count >= 0 and count <= 256, "unexpected test address list size")
+			for i = 1, count do
+			  local before = list.Count
+			  if before == 0 then break end
+			  assert(list.getMemoryRecord(0), "test record missing").destroy()
+			  assert(list.Count < before, "test record cleanup made no progress")
+			end
+			return list.Count
 			""");
 	}
 

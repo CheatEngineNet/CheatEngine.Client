@@ -226,6 +226,10 @@ internal static partial class LiveSandboxSession
 		ArgumentNullException.ThrowIfNull(transcript);
 		yield return Receipt("session-completed", "the driver writes DONE and Cheat Engine exits after closeCE()",
 			outcome == SessionOutcome.Completed, $"outcome {outcome}; {transcript.Records.Count} records; problems: {string.Join("; ", transcript.Problems)}");
+		TranscriptRecord? cleanup = transcript.Find("clear-address-list");
+		yield return Receipt("clear-address-list", "the private host's address list is empty before shutdown",
+			cleanup is { Status: TranscriptStatus.Ok, Value: "0" },
+			cleanup is null ? "missing" : $"status={cleanup.Status}, empty={cleanup.Value == "0"}");
 		yield return Receipt("user-state-restored", "HKCU\\Software\\Cheat Engine and %APPDATA%\\Cheat Engine equal their backup",
 			restored, restored ? "restored and verified" : "not restored");
 		yield return Receipt("installation-unchanged", "the source installation's host executable and autorun folder are unchanged",

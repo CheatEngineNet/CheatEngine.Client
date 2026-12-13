@@ -818,8 +818,10 @@ internal static partial class QualificationScenarios
 			new MemoryStringWriteRequest(address, value, expected.Length, encoding), out CheatEngineFailure failure);
 		bool readBytes = active.Client.Memory.TryReadBytes(new MemoryBytesReadRequest(address, expected.Length),
 			out ImmutableArray<byte> readBack, out CheatEngineFailure readFailure);
+		// The UTF-8 sample occupies more bytes than its .NET character count.
+		int readLimit = wide ? value.Length : expected.Length;
 		bool readText = active.Client.Memory.TryReadString(
-			new MemoryStringReadRequest(address, value.Length, encoding), out string? text, out _);
+			new MemoryStringReadRequest(address, readLimit, encoding), out string? text, out _);
 		Restore(observation, active, address, original);
 		observation.Boolean("ok", written && readBytes)
 			.String("encoding", wide ? "Utf16" : "Utf8")

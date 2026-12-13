@@ -12,6 +12,33 @@ namespace CheatEngine.Client.Tests.LiveQualification;
 [SupportedOSPlatform("windows")]
 public sealed class EvaluatorTests
 {
+	[Theory]
+	[InlineData("0", true)]
+	[InlineData("4294967295", true)]
+	[InlineData("-1", false)]
+	[InlineData("4294967296", false)]
+	[InlineData("null", false)]
+	public void ActiveHarnessAcceptsOnlyUnsignedPluginIds(string id, bool expected)
+	{
+		QualificationCheck check = Check("Q05", "S1", "harness-identity");
+		string status = $$$"""{"plugin":{"active":true,"pluginId":{{{id}}},"epoch":1}}""";
+
+		Assert.Equal(expected ? ReceiptStatus.Passed : ReceiptStatus.Failed, check.Evaluate(Evidence(("status", status))).Status);
+	}
+
+	[Theory]
+	[InlineData("bytes-with-nul", true)]
+	[InlineData("utf8-multibyte", false)]
+	[InlineData("utf16-with-nul", false)]
+	public void OnlyByteRoundTripsCanOmitTextEquality(string kind, bool expected)
+	{
+		QualificationCheck check = Check("Q20", "S1", kind);
+		const string MissingText = """{"ok":true,"bytesEqual":true,"originalRestored":true}""";
+
+		Assert.Equal(expected ? ReceiptStatus.Passed : ReceiptStatus.Failed,
+			check.Evaluate(Evidence(("roundtrip-" + kind, MissingText))).Status);
+	}
+
 	[Fact]
 	public void AnIndeterminateGlobalZeroPassesAndAFactualZeroDoesNot()
 	{

@@ -250,6 +250,11 @@ and `ScenarioEvaluators` provides one C# evaluator per check.
   (`NeighbourPluginSource`) that reports its identity as booleans only.
 - **S6**, the template instantiated from the packed Templates package as `QualTemplatePlugin`, bundled and loaded (Q40).
 
+The sessions share a package feed. Each bundle build uses a fresh consumer directory, even when two sessions
+load the same plugin. Before closing the private host, the driver removes the test records and reports the
+remaining count. The `clear-address-list` receipt requires an observed count of zero. A missing step, Lua error
+or nonempty list fails that check even if the driver writes `DONE`.
+
 The release gate is Q09, Q10, Q40, Q43, Q44, Q45 and Q46 on the host, plus Q48 in CI (`SdkConsumerContractTests`). The
 sessions share one run directory, one `receipts.jsonl` and one `summary.json`, rewritten after each session. Run S2 and
 S5 with the operator at the keyboard: a check that needs a plugin toggle through Settings > Plugins is NotExecuted
