@@ -24,7 +24,9 @@ Use `ICheatEngineClient` to check runtime capabilities, configure services and m
 
 Product projects, including the Lua generator and plugin template, live directly under [src/](src/).
 
-## What's in the source build
+<a id="whats-in-the-source-build"></a>
+
+## What's new in Client 2
 
 - [Save scan results and sample progress](VALUE-SCAN-RESULTS.md) while keeping your existing first and next scan calls.
 - [Inspect table records](TABLE-DETAILS.md), [check symbols and modules](INSPECTION-DETAILS.md) or
@@ -32,8 +34,7 @@ Product projects, including the Lua generator and plugin template, live directly
 - [Edit disassembler comments and inspect host state](CLIENT-GUIDE.md#edit-a-disassembler-comment).
 - [Manage plugin subscriptions and a local debugger session](DEVELOPMENT-TOOLS.md).
 
-Build Client and its pinned SDK together to try these additions. The [Client guide](CLIENT-GUIDE.md#choose-a-workflow)
-lists the services and the checks required for release.
+Use the [Client guide](CLIENT-GUIDE.md#choose-a-workflow) to choose which services to inject for each plugin activation.
 
 ## Requirements
 
@@ -42,16 +43,16 @@ Use Windows x64 and a managed Cheat Engine 7.7 host.
 
 | Host | Template | Target |
 | --- | --- | --- |
-| .NET 11 | [Build the current template from source](MIGRATION.md#build-from-source) | `net11.0` by default |
-| .NET 10 | Published 1.2.0 template or the current template with `--framework net10.0` | `net10.0` |
+| .NET 11 | `dotnet new ceplugin --name MyPlugin` | `net11.0` by default |
+| .NET 10 | `dotnet new ceplugin --name MyPlugin --framework net10.0` | `net10.0` |
 
 ## Quick start
 
-For .NET 11, follow the [source build instructions](MIGRATION.md#build-from-source) to test the template and restore from an isolated feed.
-For the published .NET 10 template, run these commands in an empty working directory.
+Install the template in an empty working directory and create a plugin. For a .NET 10 host, add
+`--framework net10.0` to the second command.
 
 ```powershell
-dotnet new install CheatEngine.Client.Templates@1.2.0
+dotnet new install CheatEngine.Client.Templates@2.0.0
 dotnet new ceplugin --name MyPlugin
 Set-Location MyPlugin
 dotnet build -c Release

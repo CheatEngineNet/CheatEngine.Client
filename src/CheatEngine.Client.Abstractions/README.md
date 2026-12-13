@@ -103,50 +103,52 @@ unavailable result.
 with that gate's public state instead of parsing the human-readable reason text or duplicating the Client's
 deterministic priority. The reason text remains available for display and diagnostics.
 
-The table below is what this Client build reports through `ICheatEngineRuntime.TryGetClientCapability`. No Client
-capability is host-qualified yet: the qualification gate stays `Unknown` until a Client qualification receipt exists,
-so no capability reports `Available`. The package gate of every capability is evidence, not a version name: it
-compares the informational version of the loaded `CheatEngine.SDK.Engine` with the CheatEngine.SDK 3.0.0 package this
-build consumed, and follows the range the packages declare. It is `Satisfied` for a release of the same major at or
-above that version, by SemVer precedence (a prerelease of the consumed version is below it), and its reason says
-whether the loaded assembly is exactly the reviewed package or another 3.x release; it is `Missing` for another major or
-an older version, and `Unknown` when the loaded assembly declares no semantic informational version or the build embeds
-no identity. Probes are read-only: taking a snapshot never loads a driver, runs remote code, changes the target or
-allocates target memory. Each capability's qualification gate requires receipts for the live scenarios named in its
-row.
+Use `ICheatEngineRuntime.TryGetClientCapability` to check a row in the table below. Taking a snapshot never loads a
+driver, runs remote code, changes the target or allocates target memory.
+
+**Package compatibility.** The package gate compares the loaded `CheatEngine.SDK.Engine` informational version
+with CheatEngine.SDK 3.0.0. It accepts a release of the same major at or above that version by SemVer precedence.
+A prerelease of the consumed version ranks below it. The gate reports `Missing` for an older version or another
+major and `Unknown` when either identity is unavailable. Its reason distinguishes the exact reviewed package
+from another compatible 3.x release.
+
+**Live qualification.** A `net11.0` plugin running on .NET 11 needs a matching recorded run for the same Client
+version, exact reviewed SDK package identity, Windows x64 Cheat Engine build and local x64 target architecture.
+Every scenario in the row must have passed without a waiver. The qualification gate stays `Unknown` when any
+requirement is missing, including on .NET 10. Source builds require a matching SDK source revision and never
+inherit package evidence. Even with matching receipts, an unprobed host gate remains `Unknown`.
 
 <!-- capability-table:start -->
 | Capability id | Implementation | Package | Host | Qualification | Status reported at runtime |
 |---|---|---|---|---|---|
-| `Client.ProcessSelection` | Operational adapter | Loaded CheatEngine.SDK 3.x at or above the consumed 3.0.0 | CheatEngine.SDK's read-only `Process.Current` observation | Unknown until Client receipts for Q30.a, Q31 and Q32 exist | `Unknown`; `Unavailable` when the package or host gate is `Missing` |
-| `Client.TypedMemory` | Operational adapter | Loaded CheatEngine.SDK 3.x at or above the consumed 3.0.0 | Not probed by the snapshot (`Unknown`) | Unknown until Client receipts for Q20, Q21 and Q33 exist | `Unknown`; `Unavailable` when the package gate is `Missing` |
-| `Client.PatternScanning` | Operational adapter | Loaded CheatEngine.SDK 3.x at or above the consumed 3.0.0 | Not probed by the snapshot (`Unknown`) | Unknown until Client receipts for Q27, Q28 and Q29 exist | `Unknown`; `Unavailable` when the package gate is `Missing` |
-| `Client.ValueScanning` | Operational adapter, experimental (CECLIENT5001) | Loaded CheatEngine.SDK 3.x at or above the consumed 3.0.0 | Not probed by the snapshot (`Unknown`) | Unknown until Client receipts for Q25, Q26 and Q54 exist | `Unknown`; `Unavailable` when the package gate is `Missing` |
-| `Client.Inspection` | Operational adapter | Loaded CheatEngine.SDK 3.x at or above the consumed 3.0.0 | Not probed by the snapshot (`Unknown`) | Unknown until Client receipts for Q16.b and Q28 exist | `Unknown`; `Unavailable` when the package gate is `Missing` |
-| `Client.Tables` | Operational adapter | Loaded CheatEngine.SDK 3.x at or above the consumed 3.0.0 | Not probed by the snapshot (`Unknown`) | Unknown until Client receipts for Q34 exist | `Unknown`; `Unavailable` when the package gate is `Missing` |
-| `Client.ProtectedLua` | Operational adapter | Loaded CheatEngine.SDK 3.x at or above the consumed 3.0.0 | Not probed by the snapshot (`Unknown`) | Unknown until Client receipts for Q05, Q16 and Q19 exist | `Unknown`; `Unavailable` when the package gate is `Missing` |
+| `Client.ProcessSelection` | Operational adapter | Loaded CheatEngine.SDK 3.x at or above the consumed 3.0.0 | CheatEngine.SDK's read-only `Process.Current` observation | Requires Q30.a, Q31 and Q32 | `Available` if all six gates are satisfied, `Unavailable` if the package or host gate is `Missing`, otherwise `Unknown` |
+| `Client.TypedMemory` | Operational adapter | Loaded CheatEngine.SDK 3.x at or above the consumed 3.0.0 | Not probed by the snapshot (`Unknown`) | Requires Q20, Q21 and Q33 | `Unknown`; `Unavailable` when the package gate is `Missing` |
+| `Client.PatternScanning` | Operational adapter | Loaded CheatEngine.SDK 3.x at or above the consumed 3.0.0 | Not probed by the snapshot (`Unknown`) | Requires Q27, Q28 and Q29 | `Unknown`; `Unavailable` when the package gate is `Missing` |
+| `Client.ValueScanning` | Operational adapter, experimental (CECLIENT5001) | Loaded CheatEngine.SDK 3.x at or above the consumed 3.0.0 | Not probed by the snapshot (`Unknown`) | Requires Q25, Q26 and Q54 | `Unknown`; `Unavailable` when the package gate is `Missing` |
+| `Client.Inspection` | Operational adapter | Loaded CheatEngine.SDK 3.x at or above the consumed 3.0.0 | Not probed by the snapshot (`Unknown`) | Requires Q16.b and Q28 | `Unknown`; `Unavailable` when the package gate is `Missing` |
+| `Client.Tables` | Operational adapter | Loaded CheatEngine.SDK 3.x at or above the consumed 3.0.0 | Not probed by the snapshot (`Unknown`) | Requires Q34 | `Unknown`; `Unavailable` when the package gate is `Missing` |
+| `Client.ProtectedLua` | Operational adapter | Loaded CheatEngine.SDK 3.x at or above the consumed 3.0.0 | Not probed by the snapshot (`Unknown`) | Requires Q05, Q16 and Q19 | `Unknown`; `Unavailable` when the package gate is `Missing` |
 | `Client.UnsafeLuaExecution` | Operational, policy opt-in | Loaded CheatEngine.SDK 3.x at or above the consumed 3.0.0 | Not probed by the snapshot (`Unknown`) | Stays `Unknown`: no scenario covers arbitrary Lua | `Unavailable` without `EnableUnsafeLuaExecution()`; otherwise `Unknown` |
-| `Client.Allocations` | Operational adapter, experimental (CECLIENT5002) | Loaded CheatEngine.SDK 3.x at or above the consumed 3.0.0 | Not probed by the snapshot (`Unknown`) | Unknown until Client receipts for Q30.a exist | `Unknown`; `Unavailable` when the package gate is `Missing` |
-| `Client.Assembly` | Operational adapter, experimental (CECLIENT5003) | Loaded CheatEngine.SDK 3.x at or above the consumed 3.0.0 | Not probed by the snapshot (`Unknown`) | Unknown until Client receipts for Q32 exist | `Unknown`; `Unavailable` when the package gate is `Missing` |
-| `Client.AutoAssemblerPatches` | Operational, policy opt-in, experimental (CECLIENT5004) | Loaded CheatEngine.SDK 3.x at or above the consumed 3.0.0 | Not probed by the snapshot (`Unknown`) | Unknown until Client receipts for Q35 and Q44 exist | `Unavailable` without `EnableAutoAssemblerPatches()`; otherwise `Unknown` |
-| `Client.AssemblyComments` | Operational adapter | Loaded CheatEngine.SDK 3.x at or above the consumed 3.0.0 | Not probed by the snapshot (`Unknown`) | Unknown until Client receipts for Q49 exist | `Unknown` when the host is unprobed |
-| `Client.HostDiagnostics` | Operational adapter | Loaded CheatEngine.SDK 3.x at or above the consumed 3.0.0 | Not probed by the snapshot (`Unknown`) | Unknown until Client receipts for Q50 exist | `Unknown` when the host is unprobed |
-| `Client.TableDetails` | Operational adapter | Loaded CheatEngine.SDK 3.x at or above the consumed 3.0.0 | Not probed by the snapshot (`Unknown`) | Unknown until Client receipts for Q51 exist | `Unknown` when the host is unprobed |
-| `Client.InspectionDetails` | Operational adapter | Loaded CheatEngine.SDK 3.x at or above the consumed 3.0.0 | Not probed by the snapshot (`Unknown`) | Unknown until Client receipts for Q52 exist | `Unknown` when the host is unprobed |
-| `Client.InstructionDetails` | Operational adapter | Loaded CheatEngine.SDK 3.x at or above the consumed 3.0.0 | Not probed by the snapshot (`Unknown`) | Unknown until Client receipts for Q53 exist | `Unknown` when the host is unprobed |
-| `Client.PluginEvents` | Operational adapter | Loaded CheatEngine.SDK 3.x at or above the consumed 3.0.0 | Not probed by the snapshot (`Unknown`) | Unknown until Client receipts for Q55 exist | `Unknown` when the host is unprobed |
-| `Client.LocalDebugger` | Operational adapter | Loaded CheatEngine.SDK 3.x at or above the consumed 3.0.0 | Not probed by the snapshot (`Unknown`) | Unknown until Client receipts for Q56 exist | `Unknown` when the host is unprobed |
+| `Client.Allocations` | Operational adapter, experimental (CECLIENT5002) | Loaded CheatEngine.SDK 3.x at or above the consumed 3.0.0 | Not probed by the snapshot (`Unknown`) | Requires Q30.a | `Unknown`; `Unavailable` when the package gate is `Missing` |
+| `Client.Assembly` | Operational adapter, experimental (CECLIENT5003) | Loaded CheatEngine.SDK 3.x at or above the consumed 3.0.0 | Not probed by the snapshot (`Unknown`) | Requires Q32 | `Unknown`; `Unavailable` when the package gate is `Missing` |
+| `Client.AutoAssemblerPatches` | Operational, policy opt-in, experimental (CECLIENT5004) | Loaded CheatEngine.SDK 3.x at or above the consumed 3.0.0 | Not probed by the snapshot (`Unknown`) | Requires Q35 and Q44 | `Unavailable` without `EnableAutoAssemblerPatches()`; otherwise `Unknown` |
+| `Client.AssemblyComments` | Operational adapter | Loaded CheatEngine.SDK 3.x at or above the consumed 3.0.0 | Not probed by the snapshot (`Unknown`) | Requires Q49 | `Unknown` when the host is unprobed |
+| `Client.HostDiagnostics` | Operational adapter | Loaded CheatEngine.SDK 3.x at or above the consumed 3.0.0 | Not probed by the snapshot (`Unknown`) | Requires Q50 | `Unknown` when the host is unprobed |
+| `Client.TableDetails` | Operational adapter | Loaded CheatEngine.SDK 3.x at or above the consumed 3.0.0 | Not probed by the snapshot (`Unknown`) | Requires Q51 | `Unknown` when the host is unprobed |
+| `Client.InspectionDetails` | Operational adapter | Loaded CheatEngine.SDK 3.x at or above the consumed 3.0.0 | Not probed by the snapshot (`Unknown`) | Requires Q52 | `Unknown` when the host is unprobed |
+| `Client.InstructionDetails` | Operational adapter | Loaded CheatEngine.SDK 3.x at or above the consumed 3.0.0 | Not probed by the snapshot (`Unknown`) | Requires Q53 | `Unknown` when the host is unprobed |
+| `Client.PluginEvents` | Operational adapter | Loaded CheatEngine.SDK 3.x at or above the consumed 3.0.0 | Not probed by the snapshot (`Unknown`) | Requires Q55 | `Unknown` when the host is unprobed |
+| `Client.LocalDebugger` | Operational adapter | Loaded CheatEngine.SDK 3.x at or above the consumed 3.0.0 | Not probed by the snapshot (`Unknown`) | Requires Q56 | `Unknown` when the host is unprobed |
 <!-- capability-table:end -->
 
 Every row also carries the lifetime gate (`Missing` once the activation has ended).
 
 `Client.ValueScanning` is an operational adapter over CheatEngine.SDK's scan sessions, published as an experimental
-API (see "Experimental APIs" below): its implementation gate is `Satisfied`, and its qualification gate stays
-`Unknown` until Client receipts for Q25, Q26 and Q54 exist.
+API (see "Experimental APIs" below). Its implementation gate is `Satisfied`. Live qualification requires Q25,
+Q26 and Q54 for the matching configuration.
 
-`Client.Allocations` is an operational adapter over CheatEngine.SDK's target allocator, also published as an
-experimental API: its implementation gate is `Satisfied`, and its qualification gate stays `Unknown` until Client
-receipts for Q30.a exist.
+`Client.Allocations` is an experimental adapter over CheatEngine.SDK's target allocator. Its implementation
+gate is `Satisfied`. Live qualification requires Q30.a. Process ID reuse is a separate check (Q30.b).
 
 `IUnsafeLuaClient` is intentionally separate from `ILuaClient` and is not registered by default.
 It is for explicitly trusted source only and still never exposes a raw Lua state.
@@ -193,7 +195,7 @@ exact host profile of the release; the documentation link of each diagnostic poi
   notation with the number of decimals the application passes (0 to 15) and a `.` separator, never in exponent notation:
   Cheat Engine's rounded exact comparison takes its precision from those digits, and its Lua documentation states that
   `3` matches 3.0 to 3.4999 while `3.0` matches 3.00 to 3.0499. An alignment divisor is written as decimal text, and an
-  ordered comparison follows Cheat Engine's own signedness rules; none of this has a Client receipt yet.
+  ordered comparison follows Cheat Engine's own signedness rules.
 - **Exit criteria.** The qualification gate stays `Unknown` without receipts for Q25 (lifecycle and results),
   Q26 (target changes and stale owners) and Q54 (progress, saved comparisons and summary) on the exact host profile.
 
@@ -221,8 +223,7 @@ exact host profile of the release; the documentation link of each diagnostic poi
   itself runs nothing; what the application writes into it, and executes, is its own responsibility.
 - **Known limits:** Cheat Engine may round the size up to its page size and may allocate away from the preferred
   address; the release passes the requested size back to `deAlloc`. CheatEngine.SDK cannot make its check of the
-  selected target atomic with the `deAlloc` that follows, so a selection change in that interval is not covered. None of
-  this has a Client receipt yet.
+  selected target atomic with the `deAlloc` that follows, so a selection change in that interval is not covered.
 - **Exit criteria:** the Client receipt of Q30.a (allocation, release, and the refusal after a target change) on the
   exact host profile; the capability's qualification gate stays `Unknown` until then.
 
@@ -257,8 +258,8 @@ exact host profile of the release; the documentation link of each diagnostic poi
   `CapabilityUnavailable` with `NotStarted`, or with `Completed` when an earlier instruction call of the same Client
   call already returned (the retry of an assembly, the byte read and the disassembly that follow the length query); a
   protected Lua failure is `LuaError`; a partial byte read is `MemoryReadFailed` and publishes no instruction.
-- **Exit:** the attribute is removed once the live scenario Q32 (the x64 and the x86 instruction profiles) succeeds on
-  the exact host tuple the Client supports.
+- **Exit criteria.** Removing the experimental attribute requires Q32 (the x64 and x86 instruction profiles)
+  to succeed without a waiver on the exact host configuration.
 
 <a id="CECLIENT5004"></a>
 
@@ -302,8 +303,8 @@ exact host profile of the release; the documentation link of each diagnostic poi
 - **Bounds:** Cheat Engine's host text (check messages, rejection detail, compilation warnings) is copied up to 4096
   UTF-8 bytes, never parsed, and is user data like `CheatEngineFailure.Message`. A cancellation token is observed only
   before dispatch.
-- **Exit:** the attribute is removed once the live scenarios Q35 (a benign patch applied then disabled, and a failing
-  variant) and Q44 (the policy refusal without the opt-in) succeed on the exact host tuple the Client supports.
+- **Exit criteria.** Removing the experimental attribute requires Q35 (a benign patch applied then disabled, and a
+  failing variant) and Q44 (policy refusal without opt-in) to succeed without a waiver on the exact host configuration.
 
 <a id="not-offered-in-10"></a>
 
@@ -878,8 +879,8 @@ access reaches Cheat Engine. The Client uses four terms for these limits:
   `FailedIndex`), `Completed`, or `Unknown`.
 
 `MemoryStringReadRequest.MaximumLength` is passed unchanged as Cheat Engine's `readString` `maxlength` argument. Cheat
-Engine 7.7 does not document whether it counts bytes or characters, so treat it as a host-side bound. This is still to be
-qualified on a live host (C3). For admission, the Client charges it as bytes for UTF-8 and as twice that for UTF-16.
+Engine 7.7 does not document whether it counts bytes or characters, so treat it as a host-side bound. Verify the unit
+on the exact host before relying on it. For admission, the Client charges it as bytes for UTF-8 and as twice that for UTF-16.
 
 ## Public API charter
 

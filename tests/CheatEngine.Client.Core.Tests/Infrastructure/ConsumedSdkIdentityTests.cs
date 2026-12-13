@@ -13,11 +13,11 @@ namespace CheatEngine.Client.Core.Tests.Infrastructure;
 public sealed class ConsumedSdkIdentityTests
 {
 	private const string SdkVersion = "3.0.0";
-	private const string SdkCommit = "325c47b573f8bd39a247f1d0101f110fa36c1696";
+	private const string SdkCommit = "421054787390d54c710e0c12c16eb5252bad44ac";
 	private const string SdkSupportedMajor = "3";
 
 	private const string SdkContentHash =
-		"NLEdZYJ9LKW3EFNB4X5snKCQf7ZS86GkCQ+El7o+S1XQcxHQGjS45Q1ap8lfjQuIwm004mQ3TPxo+ph1yvRrlQ==";
+		"RSoqt4JKDdRC01BLhezuCDLoDBEIVIWh/jT/IKQmOJBCak/sHvEP020RVA/7qDOGhiJziMym/92+eNqgnfVCPg==";
 
 	private const string OtherCommit = "0123456789abcdef0123456789abcdef01234567";
 

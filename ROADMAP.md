@@ -8,14 +8,16 @@ SDK owns CE integration; Client owns developer-facing workflows. Independent rel
 
 ## After 1.0.0
 
-Version 1.0.0 was the first Client release. Nothing below has a date or breaks 2.x: a new public API arrives in a 2.x minor release, under the versioning rules of the [README](README.md#versioning-and-compatibility), and a new CheatEngine.SDK major means a Client 2.0.
+Client 2 uses SDK 3. Follow the [migration guide](MIGRATION.md) when upgrading from Client 1.x.
+New APIs can ship in a 2.x minor release. A new SDK major requires a new Client major under the
+[versioning rules](README.md#versioning-and-compatibility).
 
 ### Client 2 host integration
 
-The [developer guide](CLIENT-GUIDE.md#choose-a-workflow) covers the source APIs. Each addition requires
+The [developer guide](CLIENT-GUIDE.md#choose-a-workflow) covers the Client 2 APIs. Each addition requires
 evidence from its own scenarios before release qualification.
 
-| Area | Source support | Checks |
+| Area | Client 2 support | Checks |
 | --- | --- | --- |
 | Host annotations and status | Disassembler comments, breakpoint inspection, speed and DBVM observations | Q49, Q50 |
 | Record inspection | Typed child counts, script read status, offsets, grouping, record diagnostics and attachment metadata | Q51 |
@@ -34,7 +36,9 @@ The remaining request is a protected chunk execution service for caller-supplied
 
 ### Leaving experimental
 
-Each experimental id leaves experimental once every scenario its capability requires succeeds on the exact host tuple, without a waiver ([RELEASING](RELEASING.md#qualification-gate)). An id lifted before 1.0.0 ships stable in 1.0.0; an id still experimental then is lifted in a 2.x minor release, and until that release its API can change or be removed in a minor release.
+These APIs remain experimental in Client 2.0.0. To remove an experimental diagnostic, every listed scenario
+must pass on the exact host configuration without a waiver. See the [qualification gate](RELEASING.md#qualification-gate).
+Until then, a minor release can change or remove an experimental API.
 
 | Id | API | Scenarios |
 |---|---|---|

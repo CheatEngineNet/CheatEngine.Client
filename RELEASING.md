@@ -1,7 +1,7 @@
 # Releasing CheatEngine.Client
 
-**Before Client 2.0 can ship**, publish the reviewed SDK 3.0, refresh the SDK package identity and all
-production locks from NuGet, then rerun the production verification below. A locally packed candidate
+**Verify the SDK dependency first.** When the SDK pin changes, refresh the reviewed package identity
+and all production locks from NuGet, then rerun the production verification below. A locally packed candidate
 cannot attest a signed public package. Check [the migration guide](MIGRATION.md) for the local package workflow.
 
 The seven Client packages are released together, with one version, from one tag:
@@ -82,7 +82,7 @@ Development and PR CI use the pinned SDK submodule. Client's published packages 
 When Client starts using an SDK API from source, record the upstream commit that provides it. Before releasing Client,
 verify that the published SDK package includes the API, then update the package pin, reviewed identity and package-mode
 locks together using `eng/CheatEngineSdk.props`. Client uses `BeginFailedEnableRollback` for failed enable cleanup.
-Verify this API and both context-aware lifecycle overrides against the signed SDK 3 package before releasing Client 2.
+Verify this API and both context-aware lifecycle overrides against the signed SDK 3 package before each Client release.
 
 Set `CheatEngineSdkSourceMode=false` for all local release restore, build, pack and test commands below. Run the locked
 restore and Release build in this mode before creating a Client tag. The release workflow sets the same mode through
@@ -96,8 +96,10 @@ The package checks and live qualification establish release readiness separately
    `## [Unreleased]` keeps its four category headings, empty. For 1.0.0, the section summarizes the initial release by
    feature and contract instead of listing every change of the remediation.
 2. Ship the public API and the analyzer rules of the release, by hand, in every project that changed:
-   - move every entry of each project's `PublicAPI.Unshipped.txt` into its `PublicAPI.Shipped.txt` (keep `*REMOVED*`
-     lines), leaving `#nullable enable` first and the file empty otherwise;
+   - add new entries from each project's `PublicAPI.Unshipped.txt` to `PublicAPI.Shipped.txt` in ordinal order.
+     For each `*REMOVED*` entry, delete its matching signature from the shipped file. The marker itself is only
+     valid in the unshipped file (RS0024). Leave just `#nullable enable` in `PublicAPI.Unshipped.txt` and document
+     removed APIs and their replacements in the changelog;
    - move the rows of `AnalyzerReleases.Unshipped.md` into a new `## Release X.Y.Z` section of
      `AnalyzerReleases.Shipped.md`.
 
@@ -182,9 +184,10 @@ show for the tuple:
 - a green consumer-contract run against the pinned SDK (Q48 at the managed-test level, which CI runs on every change);
 - the scenarios of each capability (`ClientCapabilityCatalog`): the qualification gate of a capability requires
   committed evidence that each of its scenarios succeeded without a waiver, and stays `Unknown` without it; an
-  experimental id is lifted only when every scenario of its capability succeeds without a waiver (`CECLIENT5001`: Q25
-  and Q26; `CECLIENT5002`: Q30.a; `CECLIENT5003`: Q32; `CECLIENT5004`: Q35 and Q44);
-- that audit finding F05 (Client and SDK diverge) stays open until `Client.ValueScanning` has the Q25 and Q26
+  experimental diagnostic can be lifted only when every required scenario succeeds without a waiver.
+  The required checks are Q25, Q26 and Q54 for `CECLIENT5001`, Q30.a for `CECLIENT5002`, Q32 for `CECLIENT5003`
+  and Q35 and Q44 for `CECLIENT5004`.
+- that audit finding F05 (Client and SDK diverge) stays open until `Client.ValueScanning` has the Q25, Q26 and Q54
   receipts: the Client composes the consumed `CheatEngine.SDK` value-scan sessions through an experimental adapter
   (`CECLIENT5001`), and closing F05 takes those receipts.
 
@@ -360,28 +363,19 @@ replaced by `draft-release`, so the release always carries the packages `publish
 
 ## Next change after the release
 
-Once the release is public, check the [NuGet packages](https://www.nuget.org/packages/CheatEngine.Client) and the
-GitHub release. Then open the next line in one pull request of its own, never in the release pull request (after
-1.0.0: the 1.0.0 baseline and the 1.1 floor):
+Once the release is public, check the [NuGet packages](https://www.nuget.org/packages/CheatEngine.Client) and
+the GitHub release. Update the baseline in a separate pull request.
 
-1. Set `CheatEngineClientPackageValidationBaselineVersion` in [Directory.Build.props](Directory.Build.props) to the
-   released version (`1.0.0` after the first release), and update the comment of the baseline hook in
-   `eng/Shipping.props` to identify the published baseline. Package validation then compares every package with
-   the published package of that version and fails the pack on a breaking change. The 1.1 development line uses
-   `1.0.0` as its baseline and disables `EnableStrictModeForBaselineValidation`, allowing additive APIs while retaining
-   breaking-change checks. Two consequences must be reviewed when changing that policy:
-   - Turning `EnableStrictModeForBaselineValidation` on makes the comparison an equality check: an API that a minor
-     release adds fails the pack too. Every reviewed addition then needs a project's `CompatibilitySuppressions.xml`.
-   - The 2.x policy of the [README](README.md#versioning-and-compatibility) allows changes that package validation
-     reports even without strict mode: a member added to a call-only interface (`CP0006`), and the removal or change
-     of an experimental API (`CP0001`, `CP0002`). Each one carries a reviewed suppression, generated with
-     `-p:GenerateCompatibilitySuppressionFile=true`, in the pull request that makes the change.
-2. Raise `MinVerMinimumMajorMinor` to the next line (`1.1` after 1.0.0), so later untagged builds become
-   `X.(Y+1).0-alpha.0.N`. The evaluation-time `VersionPrefix` follows it and NuGet records it in the project-reference
-   entries of the lock files, the three coexistence fixture locks included, so regenerate every lock file in the same
-   pull request as [CONTRIBUTING](CONTRIBUTING.md#lock-files) describes: `dotnet restore <project> --force-evaluate`,
-   the coexistence fixtures first, one project at a time, never the solution.
-3. Reopen `## [Unreleased]` in [CHANGELOG.md](CHANGELOG.md): the changes of the next line go under its four headings,
-   and the section of the released version stays as it was released.
-4. Switch the NuGet badge at the top of [README.md](README.md) from `nuget/vpre` to `nuget/v`, so that it shows the
-   latest stable version.
+1. Set `CheatEngineClientPackageValidationBaselineVersion` in [Directory.Build.props](Directory.Build.props)
+   to the version just released and update the baseline comment in `eng/Shipping.props`. After 2.0.0, compare
+   against 2.0.0 and retire suppressions that the new baseline no longer needs.
+2. Keep `EnableStrictModeForBaselineValidation` disabled to allow additive APIs. Review any remaining
+   compatibility diagnostics. A member added to a call-only interface (`CP0006`) or a change to an
+   experimental API (`CP0001`, `CP0002`) can require a suppression under the
+   [2.x policy](README.md#versioning-and-compatibility). Generate it with
+   `-p:GenerateCompatibilitySuppressionFile=true` and review it in the pull request that changes the API.
+3. Keep `MinVerMinimumMajorMinor` at `2.0` while shipping 2.0.x patches from this branch. Raise the floor
+   when development moves to a new line. `VersionPrefix` follows the floor, so regenerate the .NET 10 and
+   .NET 11 [lock files](CONTRIBUTING.md#lock-files), including the coexistence fixtures, in the same change.
+4. Keep the four empty headings under `## [Unreleased]` in [CHANGELOG.md](CHANGELOG.md). Preserve the
+   published release section.

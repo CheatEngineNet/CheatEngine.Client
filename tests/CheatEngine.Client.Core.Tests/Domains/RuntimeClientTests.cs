@@ -15,10 +15,10 @@ namespace CheatEngine.Client.Core.Tests.Domains;
 public sealed class RuntimeClientTests
 {
 	private const string SdkVersion = "3.0.0";
-	private const string SdkCommit = "1111111111111111111111111111111111111111";
+	private const string SdkCommit = "421054787390d54c710e0c12c16eb5252bad44ac";
 
 	private const string SdkContentHash =
-		"AQIDBAUGBwgJCgsMDQ4PEBESExQVFhcYGRobHB0eHyAhIiMkJSYnKCkqKywtLi8wMTIzNDU2Nzg5Ojs8PT4/QA==";
+		"RSoqt4JKDdRC01BLhezuCDLoDBEIVIWh/jT/IKQmOJBCak/sHvEP020RVA/7qDOGhiJziMym/92+eNqgnfVCPg==";
 
 	private const string SdkSupportedMajor = "3";
 
@@ -739,6 +739,16 @@ public sealed class RuntimeClientTests
 			static () => 1, sdkIdentity: MatchingIdentity(), qualificationEvidence: evidence, clientVersion: "1.0.1")
 			.GetSnapshot(TestContext.Current.CancellationToken);
 
+		ConsumedSdkIdentity source = new(SdkVersion, SdkCommit, null, SdkSupportedMajor, evidence.SdkInformationalVersion,
+			source: true);
+		Assert.True(source.ExactReviewedIdentity);
+		CheatEngineRuntimeSnapshot sourceBuild = new RuntimeClient(new InlineDispatcher(), new FakeRuntimeObservationPort(),
+			static () => 1, sdkIdentity: source, qualificationEvidence: evidence, clientVersion: evidence.ClientVersion)
+			.GetSnapshot(TestContext.Current.CancellationToken);
+
+		Assert.True(sourceBuild.Capabilities.TryGet(ClientCapabilityId.TypedMemory, out ClientCapabilityAvailability unqualified));
+		Assert.Equal(ClientCapabilityEvidenceState.Unknown, unqualified.Evidence.LiveQualification.State);
+		Assert.Contains("SDK sources", unqualified.Evidence.LiveQualification.Reason, StringComparison.Ordinal);
 		Assert.True(qualified.Capabilities.TryGet(ClientCapabilityId.TypedMemory, out ClientCapabilityAvailability memory));
 		Assert.Equal(ClientCapabilityEvidenceState.Satisfied, memory.Evidence.LiveQualification.State);
 		Assert.True(qualified.Capabilities.TryGet(ClientCapabilityId.Tables, out ClientCapabilityAvailability tables));

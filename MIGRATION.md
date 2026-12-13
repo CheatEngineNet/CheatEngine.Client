@@ -12,8 +12,8 @@ plugin directory can leave a class overriding a lifecycle method that no longer 
 
 ## Use the new host services
 
-No interface implementation changes are required for these additions. Rebuild with the SDK revision pinned
-by Client and inject `CheatEngine.Client.Assembly.IAssemblyCommentClient` or
+No interface implementation changes are required for these additions. Rebuild with Client 2 and SDK 3,
+then inject `CheatEngine.Client.Assembly.IAssemblyCommentClient` or
 `CheatEngine.Client.Inspection.IHostDiagnosticsClient` into an activation service. The published Client 1.2
 packages do not contain these services. See [the Client guide](CLIENT-GUIDE.md#edit-a-disassembler-comment).
 
@@ -27,7 +27,7 @@ Client 1.2.x uses SDK 2.x. For example, an existing plugin can have these refere
 ```
 
 For Client 2, reference both packages directly. Use the same version for every Client package you install.
-The SDK range is `[3.0.0, 4.0.0)`. These versions describe the local review build until publication.
+The SDK range is `[3.0.0, 4.0.0)`.
 
 ```xml
 <PackageReference Include="CheatEngine.Client" Version="2.0.0" />

@@ -1,4 +1,34 @@
 #nullable enable
+CheatEngine.Client.Assembly.IAssemblyCommentClient
+CheatEngine.Client.Assembly.IAssemblyCommentClient.ClearComment(CheatEngine.SDK.Engine.Values.Address address, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> void
+CheatEngine.Client.Assembly.IAssemblyCommentClient.GetComment(CheatEngine.SDK.Engine.Values.Address address, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> string!
+CheatEngine.Client.Assembly.IAssemblyCommentClient.SetComment(CheatEngine.SDK.Engine.Values.Address address, string! comment, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> void
+CheatEngine.Client.Assembly.IAssemblyCommentClient.TryClearComment(CheatEngine.SDK.Engine.Values.Address address, out CheatEngine.Client.Results.CheatEngineFailure failure, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> bool
+CheatEngine.Client.Assembly.IAssemblyCommentClient.TryGetComment(CheatEngine.SDK.Engine.Values.Address address, out string! comment, out CheatEngine.Client.Results.CheatEngineFailure failure, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> bool
+CheatEngine.Client.Assembly.IAssemblyCommentClient.TrySetComment(CheatEngine.SDK.Engine.Values.Address address, string! comment, out CheatEngine.Client.Results.CheatEngineFailure failure, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> bool
+CheatEngine.Client.Assembly.IInstructionDetailsClient
+CheatEngine.Client.Assembly.IInstructionDetailsClient.DecodeInstruction(CheatEngine.SDK.Engine.Values.Address address, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> CheatEngine.SDK.Engine.Assembly.DecodedInstruction
+CheatEngine.Client.Assembly.IInstructionDetailsClient.DisassembleBytes(System.ReadOnlySpan<byte> bytes, CheatEngine.SDK.Engine.Values.Address? origin = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> string!
+CheatEngine.Client.Assembly.IInstructionDetailsClient.EstimateFunctionRange(CheatEngine.SDK.Engine.Values.Address address, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> CheatEngine.SDK.Engine.Assembly.EstimatedFunctionRange?
+CheatEngine.Client.Assembly.IInstructionDetailsClient.GetHeader(CheatEngine.SDK.Engine.Values.Address address, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> string!
+CheatEngine.Client.Assembly.IInstructionDetailsClient.TryDecodeInstruction(CheatEngine.SDK.Engine.Values.Address address, out CheatEngine.SDK.Engine.Assembly.DecodedInstruction instruction, out CheatEngine.Client.Results.CheatEngineFailure failure, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> bool
+CheatEngine.Client.Assembly.IInstructionDetailsClient.TryDisassembleBytes(System.ReadOnlySpan<byte> bytes, CheatEngine.SDK.Engine.Values.Address? origin, out string! text, out CheatEngine.Client.Results.CheatEngineFailure failure, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> bool
+CheatEngine.Client.Assembly.IInstructionDetailsClient.TryEstimateFunctionRange(CheatEngine.SDK.Engine.Values.Address address, out CheatEngine.SDK.Engine.Assembly.EstimatedFunctionRange? range, out CheatEngine.Client.Results.CheatEngineFailure failure, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> bool
+CheatEngine.Client.Assembly.IInstructionDetailsClient.TryGetHeader(CheatEngine.SDK.Engine.Values.Address address, out string! header, out CheatEngine.Client.Results.CheatEngineFailure failure, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> bool
+CheatEngine.Client.Debugging.ILocalDebuggerClient
+CheatEngine.Client.Debugging.ILocalDebuggerClient.Start(int expectedProcessId, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> CheatEngine.Client.Debugging.ILocalDebuggerSession!
+CheatEngine.Client.Debugging.ILocalDebuggerClient.TryStart(int expectedProcessId, out CheatEngine.Client.Debugging.ILocalDebuggerSession? session, out CheatEngine.Client.Results.CheatEngineFailure failure, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> bool
+CheatEngine.Client.Debugging.ILocalDebuggerSession
+CheatEngine.Client.Debugging.ILocalDebuggerSession.Detach() -> CheatEngine.Client.Results.LeaseReleaseOutcome
+CheatEngine.Client.Debugging.ILocalDebuggerSession.GetBreakpoints(CheatEngine.Client.Inspection.InspectionCollectionRequest request, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Collections.Immutable.ImmutableArray<CheatEngine.SDK.Engine.Values.Address>
+CheatEngine.Client.Debugging.ILocalDebuggerSession.GetState(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> CheatEngine.SDK.Engine.Inspection.DebuggerObservation
+CheatEngine.Client.Debugging.ILocalDebuggerSession.Pause(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> void
+CheatEngine.Client.Debugging.ILocalDebuggerSession.ProcessId.get -> int
+CheatEngine.Client.Debugging.ILocalDebuggerSession.ResumeExecution(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> void
+CheatEngine.Client.Debugging.ILocalDebuggerSession.TryGetBreakpoints(CheatEngine.Client.Inspection.InspectionCollectionRequest request, out System.Collections.Immutable.ImmutableArray<CheatEngine.SDK.Engine.Values.Address> addresses, out CheatEngine.Client.Results.CheatEngineFailure failure, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> bool
+CheatEngine.Client.Debugging.ILocalDebuggerSession.TryGetState(out CheatEngine.SDK.Engine.Inspection.DebuggerObservation state, out CheatEngine.Client.Results.CheatEngineFailure failure, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> bool
+CheatEngine.Client.Debugging.ILocalDebuggerSession.TryPause(out CheatEngine.Client.Results.CheatEngineFailure failure, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> bool
+CheatEngine.Client.Debugging.ILocalDebuggerSession.TryResumeExecution(out CheatEngine.Client.Results.CheatEngineFailure failure, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> bool
 CheatEngine.Client.Dispatching.ICheatEngineDispatcher
 CheatEngine.Client.Dispatching.ICheatEngineDispatcher.Invoke(System.Action! callback) -> void
 CheatEngine.Client.Dispatching.ICheatEngineDispatcher.Invoke(System.Action! callback, System.Threading.CancellationToken cancellationToken) -> void
@@ -9,6 +39,15 @@ CheatEngine.Client.Dispatching.ICheatEngineDispatcher.TryInvoke(System.Action! c
 CheatEngine.Client.Dispatching.ICheatEngineDispatcher.TryInvoke(System.Action! callback, out CheatEngine.Client.Results.CheatEngineFailure failure, System.Threading.CancellationToken cancellationToken) -> bool
 CheatEngine.Client.Dispatching.ICheatEngineDispatcher.TryInvoke<T>(System.Func<T>! callback, out T result, out CheatEngine.Client.Results.CheatEngineFailure failure) -> bool
 CheatEngine.Client.Dispatching.ICheatEngineDispatcher.TryInvoke<T>(System.Func<T>! callback, out T result, out CheatEngine.Client.Results.CheatEngineFailure failure, System.Threading.CancellationToken cancellationToken) -> bool
+CheatEngine.Client.Events.IPluginEventsClient
+CheatEngine.Client.Events.IPluginEventsClient.RegisterHotkey(System.ReadOnlySpan<int> keys, System.Action! handler, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> CheatEngine.Client.Events.IPluginSubscription!
+CheatEngine.Client.Events.IPluginEventsClient.StartTimer(int milliseconds, System.Action! tick, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> CheatEngine.Client.Events.IPluginSubscription!
+CheatEngine.Client.Events.IPluginEventsClient.TryRegisterHotkey(System.ReadOnlySpan<int> keys, System.Action! handler, out CheatEngine.Client.Events.IPluginSubscription? subscription, out CheatEngine.Client.Results.CheatEngineFailure failure, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> bool
+CheatEngine.Client.Events.IPluginEventsClient.TryStartTimer(int milliseconds, System.Action! tick, out CheatEngine.Client.Events.IPluginSubscription? subscription, out CheatEngine.Client.Results.CheatEngineFailure failure, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> bool
+CheatEngine.Client.Events.IPluginEventsClient.TryWatchRecord(CheatEngine.SDK.Engine.AddressList.MemoryRecordId id, bool userEditsOnly, System.Action! handler, out CheatEngine.Client.Events.IPluginSubscription? subscription, out CheatEngine.Client.Results.CheatEngineFailure failure, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> bool
+CheatEngine.Client.Events.IPluginEventsClient.WatchRecord(CheatEngine.SDK.Engine.AddressList.MemoryRecordId id, bool userEditsOnly, System.Action! handler, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> CheatEngine.Client.Events.IPluginSubscription!
+CheatEngine.Client.Events.IPluginSubscription
+CheatEngine.Client.Events.IPluginSubscription.LastCallbackException.get -> System.Exception?
 CheatEngine.Client.ICheatEngineClient
 CheatEngine.Client.ICheatEngineClient.Dispatcher.get -> CheatEngine.Client.Dispatching.ICheatEngineDispatcher!
 CheatEngine.Client.ICheatEngineClient.Epoch.get -> long
@@ -28,6 +67,17 @@ CheatEngine.Client.ICheatEngineLease.RequiresManualRecovery.get -> bool
 CheatEngine.Client.Inspection.AddressResolutionMode
 CheatEngine.Client.Inspection.AddressResolutionMode.Default = 0 -> CheatEngine.Client.Inspection.AddressResolutionMode
 CheatEngine.Client.Inspection.AddressResolutionMode.Shallow = 1 -> CheatEngine.Client.Inspection.AddressResolutionMode
+CheatEngine.Client.Inspection.IHostDiagnosticsClient
+CheatEngine.Client.Inspection.IHostDiagnosticsClient.GetBreakpoints(CheatEngine.Client.Inspection.InspectionCollectionRequest request, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Collections.Immutable.ImmutableArray<CheatEngine.SDK.Engine.Values.Address>
+CheatEngine.Client.Inspection.IHostDiagnosticsClient.GetDbvmInitialized(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> bool
+CheatEngine.Client.Inspection.IHostDiagnosticsClient.GetDebuggerPaused(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> bool
+CheatEngine.Client.Inspection.IHostDiagnosticsClient.GetDebuggerStarted(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> bool
+CheatEngine.Client.Inspection.IHostDiagnosticsClient.GetSpeedFactor(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> double
+CheatEngine.Client.Inspection.IHostDiagnosticsClient.TryGetBreakpoints(CheatEngine.Client.Inspection.InspectionCollectionRequest request, out System.Collections.Immutable.ImmutableArray<CheatEngine.SDK.Engine.Values.Address> breakpoints, out CheatEngine.Client.Results.CheatEngineFailure failure, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> bool
+CheatEngine.Client.Inspection.IHostDiagnosticsClient.TryGetDbvmInitialized(out bool initialized, out CheatEngine.Client.Results.CheatEngineFailure failure, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> bool
+CheatEngine.Client.Inspection.IHostDiagnosticsClient.TryGetDebuggerPaused(out bool paused, out CheatEngine.Client.Results.CheatEngineFailure failure, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> bool
+CheatEngine.Client.Inspection.IHostDiagnosticsClient.TryGetDebuggerStarted(out bool started, out CheatEngine.Client.Results.CheatEngineFailure failure, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> bool
+CheatEngine.Client.Inspection.IHostDiagnosticsClient.TryGetSpeedFactor(out double factor, out CheatEngine.Client.Results.CheatEngineFailure failure, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> bool
 CheatEngine.Client.Inspection.IInspectionClient
 CheatEngine.Client.Inspection.IInspectionClient.GetMemoryRegion(CheatEngine.SDK.Engine.Values.Address address, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> CheatEngine.SDK.Engine.Inspection.MemoryRegionInfo
 CheatEngine.Client.Inspection.IInspectionClient.GetMemoryRegions(CheatEngine.Client.Inspection.InspectionCollectionRequest request, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Collections.Immutable.ImmutableArray<CheatEngine.SDK.Engine.Inspection.MemoryRegionInfo>
@@ -45,6 +95,19 @@ CheatEngine.Client.Inspection.IInspectionClient.TryGetSymbol(CheatEngine.SDK.Eng
 CheatEngine.Client.Inspection.IInspectionClient.TryRegisterSymbol(CheatEngine.Client.Inspection.SymbolRegistration registration, out CheatEngine.Client.Inspection.ISymbolRegistrationLease? lease, out CheatEngine.Client.Results.CheatEngineFailure failure, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> bool
 CheatEngine.Client.Inspection.IInspectionClient.TryResolveAddress(CheatEngine.SDK.Engine.Inspection.SymbolExpression expression, CheatEngine.Client.Inspection.AddressResolutionMode mode, out CheatEngine.SDK.Engine.Values.Address address, out CheatEngine.Client.Results.CheatEngineFailure failure, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> bool
 CheatEngine.Client.Inspection.IInspectionClient.TryResolveName(CheatEngine.SDK.Engine.Values.Address address, out string? name, out CheatEngine.Client.Results.CheatEngineFailure failure, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> bool
+CheatEngine.Client.Inspection.IInspectionDetailsClient
+CheatEngine.Client.Inspection.IInspectionDetailsClient.GetDebuggerObservation(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> CheatEngine.SDK.Engine.Inspection.DebuggerObservation
+CheatEngine.Client.Inspection.IInspectionDetailsClient.GetModuleMembership(CheatEngine.SDK.Engine.Values.Address address, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> CheatEngine.SDK.Engine.Inspection.ModuleMembership
+CheatEngine.Client.Inspection.IInspectionDetailsClient.GetModulePreferences(CheatEngine.Client.Inspection.InspectionCollectionRequest request, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Collections.Immutable.ImmutableArray<string!>
+CheatEngine.Client.Inspection.IInspectionDetailsClient.GetRegisteredSymbolLists(CheatEngine.Client.Inspection.InspectionCollectionRequest request, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Collections.Immutable.ImmutableArray<CheatEngine.SDK.Engine.Inspection.RegisteredSymbolListInfo>
+CheatEngine.Client.Inspection.IInspectionDetailsClient.GetRegisteredSymbols(CheatEngine.Client.Inspection.InspectionCollectionRequest request, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Collections.Immutable.ImmutableArray<CheatEngine.SDK.Engine.Inspection.RegisteredSymbolInfo>
+CheatEngine.Client.Inspection.IInspectionDetailsClient.GetSymbolsLoaded(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> bool
+CheatEngine.Client.Inspection.IInspectionDetailsClient.TryGetDebuggerObservation(out CheatEngine.SDK.Engine.Inspection.DebuggerObservation observation, out CheatEngine.Client.Results.CheatEngineFailure failure, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> bool
+CheatEngine.Client.Inspection.IInspectionDetailsClient.TryGetModuleMembership(CheatEngine.SDK.Engine.Values.Address address, out CheatEngine.SDK.Engine.Inspection.ModuleMembership membership, out CheatEngine.Client.Results.CheatEngineFailure failure, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> bool
+CheatEngine.Client.Inspection.IInspectionDetailsClient.TryGetModulePreferences(CheatEngine.Client.Inspection.InspectionCollectionRequest request, out System.Collections.Immutable.ImmutableArray<string!> modules, out CheatEngine.Client.Results.CheatEngineFailure failure, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> bool
+CheatEngine.Client.Inspection.IInspectionDetailsClient.TryGetRegisteredSymbolLists(CheatEngine.Client.Inspection.InspectionCollectionRequest request, out System.Collections.Immutable.ImmutableArray<CheatEngine.SDK.Engine.Inspection.RegisteredSymbolListInfo> lists, out CheatEngine.Client.Results.CheatEngineFailure failure, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> bool
+CheatEngine.Client.Inspection.IInspectionDetailsClient.TryGetRegisteredSymbols(CheatEngine.Client.Inspection.InspectionCollectionRequest request, out System.Collections.Immutable.ImmutableArray<CheatEngine.SDK.Engine.Inspection.RegisteredSymbolInfo> symbols, out CheatEngine.Client.Results.CheatEngineFailure failure, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> bool
+CheatEngine.Client.Inspection.IInspectionDetailsClient.TryGetSymbolsLoaded(out bool loaded, out CheatEngine.Client.Results.CheatEngineFailure failure, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> bool
 CheatEngine.Client.Inspection.ISymbolRegistrationLease
 CheatEngine.Client.Inspection.ISymbolRegistrationLease.Address.get -> CheatEngine.SDK.Engine.Values.Address
 CheatEngine.Client.Inspection.ISymbolRegistrationLease.Name.get -> string!
@@ -633,6 +696,21 @@ CheatEngine.Client.Tables.ITableClient.TrySetActive(CheatEngine.SDK.Engine.Addre
 CheatEngine.Client.Tables.ITableClient.TrySetParent(CheatEngine.SDK.Engine.AddressList.MemoryRecordId childId, CheatEngine.SDK.Engine.AddressList.MemoryRecordId? parentId, out CheatEngine.Client.Tables.MemoryRecordSnapshot record, out CheatEngine.Client.Results.CheatEngineFailure failure, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> bool
 CheatEngine.Client.Tables.ITableClient.TryUpdate(CheatEngine.SDK.Engine.AddressList.MemoryRecordId id, CheatEngine.Client.Tables.MemoryRecordUpdate update, out CheatEngine.Client.Tables.MemoryRecordSnapshot record, out CheatEngine.Client.Results.CheatEngineFailure failure, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> bool
 CheatEngine.Client.Tables.ITableClient.Update(CheatEngine.SDK.Engine.AddressList.MemoryRecordId id, CheatEngine.Client.Tables.MemoryRecordUpdate update, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> CheatEngine.Client.Tables.MemoryRecordSnapshot
+CheatEngine.Client.Tables.ITableDetailsClient
+CheatEngine.Client.Tables.ITableDetailsClient.FindAttachment(string! name, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> CheatEngine.SDK.Engine.Tables.TableAttachmentInfo
+CheatEngine.Client.Tables.ITableDetailsClient.GetChildCount(CheatEngine.SDK.Engine.AddressList.MemoryRecordId id, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> int
+CheatEngine.Client.Tables.ITableDetailsClient.GetDiagnostics(CheatEngine.SDK.Engine.AddressList.MemoryRecordId id, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> CheatEngine.SDK.Engine.AddressList.MemoryRecordDiagnostics
+CheatEngine.Client.Tables.ITableDetailsClient.GetGroupKind(CheatEngine.SDK.Engine.AddressList.MemoryRecordId id, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> CheatEngine.SDK.Engine.AddressList.MemoryRecordGrouping
+CheatEngine.Client.Tables.ITableDetailsClient.GetLoadedTableVersion(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> int
+CheatEngine.Client.Tables.ITableDetailsClient.GetOffsets(CheatEngine.SDK.Engine.AddressList.MemoryRecordId id, CheatEngine.Client.Tables.MemoryRecordCollectionRequest request, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Collections.Immutable.ImmutableArray<CheatEngine.SDK.Engine.AddressList.MemoryRecordOffset>
+CheatEngine.Client.Tables.ITableDetailsClient.GetScript(CheatEngine.SDK.Engine.AddressList.MemoryRecordId id, int maximumBytes, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> string?
+CheatEngine.Client.Tables.ITableDetailsClient.TryFindAttachment(string! name, out CheatEngine.SDK.Engine.Tables.TableAttachmentInfo attachment, out CheatEngine.Client.Results.CheatEngineFailure failure, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> bool
+CheatEngine.Client.Tables.ITableDetailsClient.TryGetChildCount(CheatEngine.SDK.Engine.AddressList.MemoryRecordId id, out int count, out CheatEngine.Client.Results.CheatEngineFailure failure, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> bool
+CheatEngine.Client.Tables.ITableDetailsClient.TryGetDiagnostics(CheatEngine.SDK.Engine.AddressList.MemoryRecordId id, out CheatEngine.SDK.Engine.AddressList.MemoryRecordDiagnostics recordStatus, out CheatEngine.Client.Results.CheatEngineFailure failure, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> bool
+CheatEngine.Client.Tables.ITableDetailsClient.TryGetGroupKind(CheatEngine.SDK.Engine.AddressList.MemoryRecordId id, out CheatEngine.SDK.Engine.AddressList.MemoryRecordGrouping kind, out CheatEngine.Client.Results.CheatEngineFailure failure, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> bool
+CheatEngine.Client.Tables.ITableDetailsClient.TryGetLoadedTableVersion(out int version, out CheatEngine.Client.Results.CheatEngineFailure failure, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> bool
+CheatEngine.Client.Tables.ITableDetailsClient.TryGetOffsets(CheatEngine.SDK.Engine.AddressList.MemoryRecordId id, CheatEngine.Client.Tables.MemoryRecordCollectionRequest request, out System.Collections.Immutable.ImmutableArray<CheatEngine.SDK.Engine.AddressList.MemoryRecordOffset> offsets, out CheatEngine.Client.Results.CheatEngineFailure failure, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> bool
+CheatEngine.Client.Tables.ITableDetailsClient.TryGetScript(CheatEngine.SDK.Engine.AddressList.MemoryRecordId id, int maximumBytes, out string? script, out CheatEngine.Client.Results.CheatEngineFailure failure, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> bool
 CheatEngine.Client.Tables.MemoryRecordCollectionRequest
 CheatEngine.Client.Tables.MemoryRecordCollectionRequest.Equals(CheatEngine.Client.Tables.MemoryRecordCollectionRequest other) -> bool
 CheatEngine.Client.Tables.MemoryRecordCollectionRequest.MaximumItems.get -> int
@@ -718,6 +796,21 @@ CheatEngine.Client.Tables.TrustedTableFile.FullPath.get -> string!
 CheatEngine.Client.Tables.TrustedTableFile.TrustedTableFile() -> void
 CheatEngine.Client.Tables.TrustedTableFile.TrustedTableFile(string! path) -> void
 [CECLIENT5001]CheatEngine.Client.ICheatEngineClient.ValueScans.get -> CheatEngine.Client.Scanning.IValueScanner!
+[CECLIENT5001]CheatEngine.Client.Scanning.IValueScanDetailsSession
+[CECLIENT5001]CheatEngine.Client.Scanning.IValueScanDetailsSession.GetProgress(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> CheatEngine.Client.Scanning.ValueScanProgress
+[CECLIENT5001]CheatEngine.Client.Scanning.IValueScanDetailsSession.GetSavedResults(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Collections.Immutable.ImmutableArray<string!>
+[CECLIENT5001]CheatEngine.Client.Scanning.IValueScanDetailsSession.GetSummary(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> CheatEngine.Client.Scanning.ValueScanSummary
+[CECLIENT5001]CheatEngine.Client.Scanning.IValueScanDetailsSession.SaveResults(string! name, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> void
+[CECLIENT5001]CheatEngine.Client.Scanning.IValueScanDetailsSession.StartFirstScan(CheatEngine.Client.Scanning.ValueScanFirstRequest request, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> void
+[CECLIENT5001]CheatEngine.Client.Scanning.IValueScanDetailsSession.StartNextScan(CheatEngine.Client.Scanning.ValueScanNextRequest request, string? savedResultName, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> void
+[CECLIENT5001]CheatEngine.Client.Scanning.IValueScanDetailsSession.TryGetProgress(out CheatEngine.Client.Scanning.ValueScanProgress progress, out CheatEngine.Client.Results.CheatEngineFailure failure, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> bool
+[CECLIENT5001]CheatEngine.Client.Scanning.IValueScanDetailsSession.TryGetSavedResults(out System.Collections.Immutable.ImmutableArray<string!> names, out CheatEngine.Client.Results.CheatEngineFailure failure, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> bool
+[CECLIENT5001]CheatEngine.Client.Scanning.IValueScanDetailsSession.TryGetSummary(out CheatEngine.Client.Scanning.ValueScanSummary summary, out CheatEngine.Client.Results.CheatEngineFailure failure, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> bool
+[CECLIENT5001]CheatEngine.Client.Scanning.IValueScanDetailsSession.TrySaveResults(string! name, out CheatEngine.Client.Results.CheatEngineFailure failure, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> bool
+[CECLIENT5001]CheatEngine.Client.Scanning.IValueScanDetailsSession.TryStartFirstScan(CheatEngine.Client.Scanning.ValueScanFirstRequest request, out CheatEngine.Client.Results.CheatEngineFailure failure, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> bool
+[CECLIENT5001]CheatEngine.Client.Scanning.IValueScanDetailsSession.TryStartNextScan(CheatEngine.Client.Scanning.ValueScanNextRequest request, string? savedResultName, out CheatEngine.Client.Results.CheatEngineFailure failure, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> bool
+[CECLIENT5001]CheatEngine.Client.Scanning.IValueScanDetailsSession.TryWaitForCompletion(out CheatEngine.Client.Results.CheatEngineFailure failure, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> bool
+[CECLIENT5001]CheatEngine.Client.Scanning.IValueScanDetailsSession.WaitForCompletion(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> void
 [CECLIENT5001]CheatEngine.Client.Scanning.IValueScanSession
 [CECLIENT5001]CheatEngine.Client.Scanning.IValueScanSession.FirstScan(CheatEngine.Client.Scanning.ValueScanFirstRequest request, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> void
 [CECLIENT5001]CheatEngine.Client.Scanning.IValueScanSession.GetResultCount(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> ulong
@@ -787,6 +880,13 @@ CheatEngine.Client.Tables.TrustedTableFile.TrustedTableFile(string! path) -> voi
 [CECLIENT5001]CheatEngine.Client.Scanning.ValueScanPage.StartIndex.get -> long
 [CECLIENT5001]CheatEngine.Client.Scanning.ValueScanPage.ValueScanPage() -> void
 [CECLIENT5001]CheatEngine.Client.Scanning.ValueScanPage.ValueScanPage(long startIndex, ulong resultCount, System.Collections.Immutable.ImmutableArray<CheatEngine.Client.Scanning.ValueScanMatch> matches) -> void
+[CECLIENT5001]CheatEngine.Client.Scanning.ValueScanProgress
+[CECLIENT5001]CheatEngine.Client.Scanning.ValueScanProgress.CurrentlyScanned.get -> ulong
+[CECLIENT5001]CheatEngine.Client.Scanning.ValueScanProgress.Equals(CheatEngine.Client.Scanning.ValueScanProgress other) -> bool
+[CECLIENT5001]CheatEngine.Client.Scanning.ValueScanProgress.ResultsFound.get -> ulong
+[CECLIENT5001]CheatEngine.Client.Scanning.ValueScanProgress.TotalAddressesToScan.get -> ulong
+[CECLIENT5001]CheatEngine.Client.Scanning.ValueScanProgress.ValueScanProgress() -> void
+[CECLIENT5001]CheatEngine.Client.Scanning.ValueScanProgress.ValueScanProgress(ulong totalAddressesToScan, ulong currentlyScanned, ulong resultsFound) -> void
 [CECLIENT5001]CheatEngine.Client.Scanning.ValueScanReadRequest
 [CECLIENT5001]CheatEngine.Client.Scanning.ValueScanReadRequest.Equals(CheatEngine.Client.Scanning.ValueScanReadRequest other) -> bool
 [CECLIENT5001]CheatEngine.Client.Scanning.ValueScanReadRequest.MaximumCount.get -> int
@@ -800,6 +900,15 @@ CheatEngine.Client.Tables.TrustedTableFile.TrustedTableFile(string! path) -> voi
 [CECLIENT5001]CheatEngine.Client.Scanning.ValueScanSessionState.ResultsReady = 3 -> CheatEngine.Client.Scanning.ValueScanSessionState
 [CECLIENT5001]CheatEngine.Client.Scanning.ValueScanSessionState.Scanning = 2 -> CheatEngine.Client.Scanning.ValueScanSessionState
 [CECLIENT5001]CheatEngine.Client.Scanning.ValueScanSessionState.Unknown = 0 -> CheatEngine.Client.Scanning.ValueScanSessionState
+[CECLIENT5001]CheatEngine.Client.Scanning.ValueScanSummary
+[CECLIENT5001]CheatEngine.Client.Scanning.ValueScanSummary.Equals(CheatEngine.Client.Scanning.ValueScanSummary other) -> bool
+[CECLIENT5001]CheatEngine.Client.Scanning.ValueScanSummary.FoundCount.get -> ulong?
+[CECLIENT5001]CheatEngine.Client.Scanning.ValueScanSummary.LastScanType.get -> string?
+[CECLIENT5001]CheatEngine.Client.Scanning.ValueScanSummary.LastScanValue.get -> string?
+[CECLIENT5001]CheatEngine.Client.Scanning.ValueScanSummary.LastScanWasRegionScan.get -> bool?
+[CECLIENT5001]CheatEngine.Client.Scanning.ValueScanSummary.ValueScanSummary() -> void
+[CECLIENT5001]CheatEngine.Client.Scanning.ValueScanSummary.ValueScanSummary(ulong? foundCount, bool? lastScanWasRegionScan, string? lastScanValue, bool valueTruncated, string? lastScanType) -> void
+[CECLIENT5001]CheatEngine.Client.Scanning.ValueScanSummary.ValueTruncated.get -> bool
 [CECLIENT5001]CheatEngine.Client.Scanning.ValueScanValue
 [CECLIENT5001]CheatEngine.Client.Scanning.ValueScanValue.Equals(CheatEngine.Client.Scanning.ValueScanValue other) -> bool
 [CECLIENT5001]CheatEngine.Client.Scanning.ValueScanValue.IsNumeric.get -> bool
@@ -819,7 +928,9 @@ CheatEngine.Client.Tables.TrustedTableFile.TrustedTableFile(string! path) -> voi
 [CECLIENT5001]override CheatEngine.Client.Scanning.ValueScanFirstRequest.GetHashCode() -> int
 [CECLIENT5001]override CheatEngine.Client.Scanning.ValueScanMatch.GetHashCode() -> int
 [CECLIENT5001]override CheatEngine.Client.Scanning.ValueScanNextRequest.GetHashCode() -> int
+[CECLIENT5001]override CheatEngine.Client.Scanning.ValueScanProgress.GetHashCode() -> int
 [CECLIENT5001]override CheatEngine.Client.Scanning.ValueScanReadRequest.GetHashCode() -> int
+[CECLIENT5001]override CheatEngine.Client.Scanning.ValueScanSummary.GetHashCode() -> int
 [CECLIENT5001]override CheatEngine.Client.Scanning.ValueScanValue.GetHashCode() -> int
 [CECLIENT5001]static CheatEngine.Client.Scanning.ValueScanFirstRequest.Between(CheatEngine.Client.Scanning.ValueScanValue lowest, CheatEngine.Client.Scanning.ValueScanValue highest) -> CheatEngine.Client.Scanning.ValueScanFirstRequest
 [CECLIENT5001]static CheatEngine.Client.Scanning.ValueScanFirstRequest.BiggerThan(CheatEngine.Client.Scanning.ValueScanValue value) -> CheatEngine.Client.Scanning.ValueScanFirstRequest
@@ -842,8 +953,12 @@ CheatEngine.Client.Tables.TrustedTableFile.TrustedTableFile(string! path) -> voi
 [CECLIENT5001]static CheatEngine.Client.Scanning.ValueScanNextRequest.Unchanged() -> CheatEngine.Client.Scanning.ValueScanNextRequest
 [CECLIENT5001]static CheatEngine.Client.Scanning.ValueScanNextRequest.operator !=(CheatEngine.Client.Scanning.ValueScanNextRequest left, CheatEngine.Client.Scanning.ValueScanNextRequest right) -> bool
 [CECLIENT5001]static CheatEngine.Client.Scanning.ValueScanNextRequest.operator ==(CheatEngine.Client.Scanning.ValueScanNextRequest left, CheatEngine.Client.Scanning.ValueScanNextRequest right) -> bool
+[CECLIENT5001]static CheatEngine.Client.Scanning.ValueScanProgress.operator !=(CheatEngine.Client.Scanning.ValueScanProgress left, CheatEngine.Client.Scanning.ValueScanProgress right) -> bool
+[CECLIENT5001]static CheatEngine.Client.Scanning.ValueScanProgress.operator ==(CheatEngine.Client.Scanning.ValueScanProgress left, CheatEngine.Client.Scanning.ValueScanProgress right) -> bool
 [CECLIENT5001]static CheatEngine.Client.Scanning.ValueScanReadRequest.operator !=(CheatEngine.Client.Scanning.ValueScanReadRequest left, CheatEngine.Client.Scanning.ValueScanReadRequest right) -> bool
 [CECLIENT5001]static CheatEngine.Client.Scanning.ValueScanReadRequest.operator ==(CheatEngine.Client.Scanning.ValueScanReadRequest left, CheatEngine.Client.Scanning.ValueScanReadRequest right) -> bool
+[CECLIENT5001]static CheatEngine.Client.Scanning.ValueScanSummary.operator !=(CheatEngine.Client.Scanning.ValueScanSummary left, CheatEngine.Client.Scanning.ValueScanSummary right) -> bool
+[CECLIENT5001]static CheatEngine.Client.Scanning.ValueScanSummary.operator ==(CheatEngine.Client.Scanning.ValueScanSummary left, CheatEngine.Client.Scanning.ValueScanSummary right) -> bool
 [CECLIENT5001]static CheatEngine.Client.Scanning.ValueScanValue.FromByte(byte value) -> CheatEngine.Client.Scanning.ValueScanValue
 [CECLIENT5001]static CheatEngine.Client.Scanning.ValueScanValue.FromBytes(System.ReadOnlySpan<byte> bytes) -> CheatEngine.Client.Scanning.ValueScanValue
 [CECLIENT5001]static CheatEngine.Client.Scanning.ValueScanValue.FromDouble(double value, int decimals) -> CheatEngine.Client.Scanning.ValueScanValue
@@ -1057,11 +1172,18 @@ static CheatEngine.Client.Runtime.ClientCapabilityEvidenceGate.operator !=(Cheat
 static CheatEngine.Client.Runtime.ClientCapabilityEvidenceGate.operator ==(CheatEngine.Client.Runtime.ClientCapabilityEvidenceGate left, CheatEngine.Client.Runtime.ClientCapabilityEvidenceGate right) -> bool
 static CheatEngine.Client.Runtime.ClientCapabilityId.Allocations.get -> CheatEngine.Client.Runtime.ClientCapabilityId
 static CheatEngine.Client.Runtime.ClientCapabilityId.Assembly.get -> CheatEngine.Client.Runtime.ClientCapabilityId
+static CheatEngine.Client.Runtime.ClientCapabilityId.AssemblyComments.get -> CheatEngine.Client.Runtime.ClientCapabilityId
 static CheatEngine.Client.Runtime.ClientCapabilityId.AutoAssemblerPatches.get -> CheatEngine.Client.Runtime.ClientCapabilityId
+static CheatEngine.Client.Runtime.ClientCapabilityId.HostDiagnostics.get -> CheatEngine.Client.Runtime.ClientCapabilityId
 static CheatEngine.Client.Runtime.ClientCapabilityId.Inspection.get -> CheatEngine.Client.Runtime.ClientCapabilityId
+static CheatEngine.Client.Runtime.ClientCapabilityId.InspectionDetails.get -> CheatEngine.Client.Runtime.ClientCapabilityId
+static CheatEngine.Client.Runtime.ClientCapabilityId.InstructionDetails.get -> CheatEngine.Client.Runtime.ClientCapabilityId
+static CheatEngine.Client.Runtime.ClientCapabilityId.LocalDebugger.get -> CheatEngine.Client.Runtime.ClientCapabilityId
 static CheatEngine.Client.Runtime.ClientCapabilityId.PatternScanning.get -> CheatEngine.Client.Runtime.ClientCapabilityId
+static CheatEngine.Client.Runtime.ClientCapabilityId.PluginEvents.get -> CheatEngine.Client.Runtime.ClientCapabilityId
 static CheatEngine.Client.Runtime.ClientCapabilityId.ProcessSelection.get -> CheatEngine.Client.Runtime.ClientCapabilityId
 static CheatEngine.Client.Runtime.ClientCapabilityId.ProtectedLua.get -> CheatEngine.Client.Runtime.ClientCapabilityId
+static CheatEngine.Client.Runtime.ClientCapabilityId.TableDetails.get -> CheatEngine.Client.Runtime.ClientCapabilityId
 static CheatEngine.Client.Runtime.ClientCapabilityId.Tables.get -> CheatEngine.Client.Runtime.ClientCapabilityId
 static CheatEngine.Client.Runtime.ClientCapabilityId.TypedMemory.get -> CheatEngine.Client.Runtime.ClientCapabilityId
 static CheatEngine.Client.Runtime.ClientCapabilityId.UnsafeLuaExecution.get -> CheatEngine.Client.Runtime.ClientCapabilityId
@@ -1112,8 +1234,12 @@ static CheatEngine.Client.Tables.TrustedTableFile.operator ==(CheatEngine.Client
 ~[CECLIENT5001]override CheatEngine.Client.Scanning.ValueScanMatch.ToString() -> string
 ~[CECLIENT5001]override CheatEngine.Client.Scanning.ValueScanNextRequest.Equals(object obj) -> bool
 ~[CECLIENT5001]override CheatEngine.Client.Scanning.ValueScanNextRequest.ToString() -> string
+~[CECLIENT5001]override CheatEngine.Client.Scanning.ValueScanProgress.Equals(object obj) -> bool
+~[CECLIENT5001]override CheatEngine.Client.Scanning.ValueScanProgress.ToString() -> string
 ~[CECLIENT5001]override CheatEngine.Client.Scanning.ValueScanReadRequest.Equals(object obj) -> bool
 ~[CECLIENT5001]override CheatEngine.Client.Scanning.ValueScanReadRequest.ToString() -> string
+~[CECLIENT5001]override CheatEngine.Client.Scanning.ValueScanSummary.Equals(object obj) -> bool
+~[CECLIENT5001]override CheatEngine.Client.Scanning.ValueScanSummary.ToString() -> string
 ~[CECLIENT5001]override CheatEngine.Client.Scanning.ValueScanValue.Equals(object obj) -> bool
 ~[CECLIENT5001]override CheatEngine.Client.Scanning.ValueScanValue.ToString() -> string
 ~[CECLIENT5002]override CheatEngine.Client.Allocations.AllocationRequest.Equals(object obj) -> bool

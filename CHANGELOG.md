@@ -25,31 +25,47 @@ ship.
 
 ### Added
 
-- [Save and compare value scan results](VALUE-SCAN-RESULTS.md). Use `IValueScanDetailsSession` on a
+### Changed
+
+### Security
+
+### Deployment
+
+## [2.0.0] - 2026-12-13
+
+**Rebuild plugins and modules together.** Client 2 breaks binary compatibility with Client 1. Upgrade all
+`CheatEngine.Client*` packages to 2.0.0 and reference `CheatEngine.SDK` 3.0.0 directly. The
+[migration guide](https://github.com/CheatEngineNet/CheatEngine.Client/blob/v2.0.0/MIGRATION.md) covers project files, callback changes and a complete Lua example.
+New plugins default to .NET 11. Existing .NET 10 plugins can keep their target.
+
+### Added
+
+- [Save and compare value scan results](https://github.com/CheatEngineNet/CheatEngine.Client/blob/v2.0.0/VALUE-SCAN-RESULTS.md). Use `IValueScanDetailsSession` on a
   session from `client.ValueScans` to sample progress before waiting or read the completed summary.
   Existing `FirstScan` and `NextScan` calls still wait for results. `CECLIENT5001` still applies.
-- Inject [`ITableDetailsClient`](TABLE-DETAILS.md) for offsets, group type, attachment metadata and script
+- Inject [`ITableDetailsClient`](https://github.com/CheatEngineNet/CheatEngine.Client/blob/v2.0.0/TABLE-DETAILS.md) for offsets, group type, attachment metadata and script
   read status. Use `GetDiagnostics(id)` or `TryGetDiagnostics` for `MemoryRecordDiagnostics`.
-- Inject [`IInspectionDetailsClient`](INSPECTION-DETAILS.md) for symbol lists, module membership and debugger
-  observations or [`IInstructionDetailsClient`](INSTRUCTION-DETAILS.md) for byte previews and decoded fields.
-- [Plugin events and local debugging](DEVELOPMENT-TOOLS.md) use separate activation services.
+- Inject [`IInspectionDetailsClient`](https://github.com/CheatEngineNet/CheatEngine.Client/blob/v2.0.0/INSPECTION-DETAILS.md) for symbol lists, module membership and debugger
+  observations or [`IInstructionDetailsClient`](https://github.com/CheatEngineNet/CheatEngine.Client/blob/v2.0.0/INSTRUCTION-DETAILS.md) for byte previews and decoded fields.
+- [Plugin events and local debugging](https://github.com/CheatEngineNet/CheatEngine.Client/blob/v2.0.0/DEVELOPMENT-TOOLS.md) use separate activation services.
   `IPluginEventsClient` returns subscriptions. `ILocalDebuggerClient` returns a target-bound session.
   Release these leases before switching targets or disabling the plugin.
 - Resolve `IAssemblyCommentClient` to read, replace and clear disassembler comments. The selected process
   and address width are checked on each call. Check `HostEffect` after a failed edit.
 - Resolve `IHostDiagnosticsClient` for on-demand debugger state, breakpoint addresses, speed factor and
   DBVM status. Neither service adds required members to your `ICheatEngineClient` implementation.
-  Use the matching SDK 3 source revision and rebuild. See [examples and limits](CLIENT-GUIDE.md#edit-a-disassembler-comment).
+  See [examples and limits](https://github.com/CheatEngineNet/CheatEngine.Client/blob/v2.0.0/CLIENT-GUIDE.md#edit-a-disassembler-comment).
 - The host harness covers comments and status in Q49–Q50. Q51–Q56 cover table, symbol and instruction
-  details, scan sessions, plugin events and local debugger ownership.
+  details, scan sessions, plugin events and local debugger ownership. The live checks require an actual F24
+  callback and the exact temporary breakpoint address. They wait for removal and verify cleanup after detach.
 - The plugin build profile accepts the .NET 11 default, C# 15, when targeting `net11.0`. Use C# 14 to build the same source on both frameworks.
 - The runtime packages and plugin build profile support both `net11.0` and `net10.0`. Keep all
   `CheatEngine.Client*` packages on the same version. Existing .NET 10 projects can keep their target.
 
 ### Changed
 
-- Rebuild Client with its matching SDK 3 source revision. Existing `ICheatEngineClient` implementations
-  need no new members. Record snapshots now read child counts through `MemoryRecord.TryGetChildCount`.
+- Existing `ICheatEngineClient` implementations need no new members. Record snapshots now read child counts
+  through `MemoryRecord.TryGetChildCount`.
   The snapshot's nullable `Script` is unchanged. Use `TryGetScript` to distinguish a failed read from no script.
 - Qualification summaries now require every check from every required session. Partial runs, repeated
   observations and mixed package identities cannot establish a pass. Missing runtime evidence names
@@ -58,25 +74,18 @@ ship.
   Disassembly rejects incomplete reads and instructions that would cross the address-width limit.
   Resource cleanup preserves the original failure when an unpublished scan, allocation or Auto Assembler
   patch cannot be released. An unconfirmed release should be investigated before retrying.
-- **Client 2 breaks binary compatibility with Client 1.** Upgrade all Client packages together, add a direct
-  reference to CheatEngine.SDK 3.0.0 and rebuild your plugin. See the [migration guide](MIGRATION.md) for
-  project files, callback changes and a complete Lua example.
-- Hosting receives the SDK context in both sealed lifecycle overrides. Keep using `Configure`, `OnClientEnabled`
-  and `OnClientDisabling` in Client plugins. Plugins derived directly from `CheatEnginePlugin` must add
-  `PluginContext context` to both overrides.
+- Hosting replaces `OnEnable()` and `OnDisable()` with `OnEnable(PluginContext context)` and
+  `OnDisable(PluginContext context)`. Keep using `Configure`, `OnClientEnabled` and `OnClientDisabling`
+  in Client plugins. Plugins derived directly from `CheatEnginePlugin` must update both overrides.
 - Each enable owns a fresh service provider and scope. Client services retain that enable's context.
   A rollback request during startup prevents the next module or plugin hook from starting,
   even when the callback that requested rollback returns normally.
   Discard services after disable and make cleanup safe for partially started modules.
-- The source-built `ceplugin` template defaults to .NET 11. For a .NET 10 host, run
-  `dotnet new ceplugin --name MyPlugin --framework net10.0`. The published 1.2.0 template targets .NET 10.
-  Follow the [quick start](https://github.com/CheatEngineNet/CheatEngine.Client/blob/main/README.md#quick-start)
-  to build the .NET 11 template and use the local feed.
+- Install the template with `dotnet new install CheatEngine.Client.Templates@2.0.0`. Use
+  `dotnet new ceplugin --name MyPlugin` for .NET 11. Add `--framework net10.0` for a .NET 10 host.
 - Module shutdown now uses one reverse traversal for each cleanup phase. The callback contracts and order
   stay the same. A module whose enable callback started can receive cleanup callbacks even if it threw.
   Make sure cleanup tolerates partial initialization.
-
-### Security
 
 ### Deployment
 
@@ -85,29 +94,27 @@ ship.
   Existing `net10.0` projects keep C# 14 and the 10.0.16 floor. Use `dotnet new ceplugin --framework net10.0`
   for a .NET 10 host. Recreate your lock file with `dotnet restore --force-evaluate` and review the changes.
   The template authoring tasks follow the build SDK and stay private to the template package.
-- **Plugin authors** can keep existing calls. The XML docs now explain how to preserve embedded NULs.
+- **Text operations** have updated XML documentation on preserving embedded NULs.
   For a length-delimited UTF-16 field, read or write the exact encoded bytes and decode with
   `Encoding.Unicode`. Cheat Engine's text operations can stop at the first NUL.
 - **Maintainers** can run S2 and both S5 sessions without manually toggling plugins. Start with an empty
   plugin list on a disposable qualification profile. The driver requires observed state changes and
-  restores the saved settings. See the [live test guide](tests/CheatEngine.Client.Tests/README.md#live-qualification).
+  restores the saved settings. See the [live test guide](https://github.com/CheatEngineNet/CheatEngine.Client/blob/v2.0.0/tests/CheatEngine.Client.Tests/README.md#live-qualification).
 - **Generator and template projects** now sit beside the runtime projects. Change project paths from
   `source-generators/CheatEngine.Client.SourceGenerators.Lua/` to
-  [`src/CheatEngine.Client.SourceGenerators.Lua/`](https://github.com/CheatEngineNet/CheatEngine.Client/tree/main/src/CheatEngine.Client.SourceGenerators.Lua) and from
-  `templates/CheatEngine.Client.Templates/` to [`src/CheatEngine.Client.Templates/`](https://github.com/CheatEngineNet/CheatEngine.Client/tree/main/src/CheatEngine.Client.Templates).
+  [`src/CheatEngine.Client.SourceGenerators.Lua/`](https://github.com/CheatEngineNet/CheatEngine.Client/tree/v2.0.0/src/CheatEngine.Client.SourceGenerators.Lua) and from
+  `templates/CheatEngine.Client.Templates/` to [`src/CheatEngine.Client.Templates/`](https://github.com/CheatEngineNet/CheatEngine.Client/tree/v2.0.0/src/CheatEngine.Client.Templates).
   If an older package opens a missing help page, use the
-  [Lua diagnostic reference](https://github.com/CheatEngineNet/CheatEngine.Client/blob/main/src/CheatEngine.Client.SourceGenerators.Lua/README.md#diagnostics)
+  [Lua diagnostic reference](https://github.com/CheatEngineNet/CheatEngine.Client/blob/v2.0.0/src/CheatEngine.Client.SourceGenerators.Lua/README.md#diagnostics)
   and update any bookmarks. The `ceplugin` template name is unchanged.
-- **NuGet consumers** can keep their existing package references and namespaces. The SDK package dependency
-  remains at 2.0.2. The SDK submodule revision applies to source builds.
 - **Source builds** now use `src/` for all runtime projects. Change direct paths such as
   `libs/CheatEngine.Client.Core/CheatEngine.Client.Core.csproj` to
-  [`src/CheatEngine.Client.Core/CheatEngine.Client.Core.csproj`](https://github.com/CheatEngineNet/CheatEngine.Client/blob/main/src/CheatEngine.Client.Core/CheatEngine.Client.Core.csproj).
+  [`src/CheatEngine.Client.Core/CheatEngine.Client.Core.csproj`](https://github.com/CheatEngineNet/CheatEngine.Client/blob/v2.0.0/src/CheatEngine.Client.Core/CheatEngine.Client.Core.csproj).
   Update scripts and solution filters that still refer to `libs/`.
 - Run `git submodule update --init --recursive` and `dotnet restore CheatEngine.Client.slnx --locked-mode`
   from the checkout root with .NET SDK `11.0.101`. If you override `CheatEngineSdkSourceRoot`, point it at
   the SDK checkout root. Client detects both the new `src/` layout and the previous `libs/` layout.
-  See the [Client guide](https://github.com/CheatEngineNet/CheatEngine.Client/blob/main/CLIENT-GUIDE.md)
+  See the [Client guide](https://github.com/CheatEngineNet/CheatEngine.Client/blob/v2.0.0/CLIENT-GUIDE.md)
   for separate .NET 10 and .NET 11 source lock directories.
 
 ## [1.2.0] - 2026-12-10
@@ -444,4 +451,5 @@ exact surface.
   them again, and requires the lock-file guard, the NuGet audit policy (high and critical advisories fail every
   build), formatting and the workflow security checks to pass before `CI / Gate` does.
 
+[2.0.0]: https://github.com/CheatEngineNet/CheatEngine.Client/releases/tag/v2.0.0
 [1.2.0]: https://github.com/CheatEngineNet/CheatEngine.Client/releases/tag/v1.2.0

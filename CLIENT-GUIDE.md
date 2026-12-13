@@ -14,8 +14,8 @@ never exposes a `LuaState`, CE object handle, raw native pointer, or SDK ownersh
 
 ### Choose a workflow
 
-These additions are in the source checkout. Build against its matching SDK revision and resolve the service
-from the current plugin activation. Existing `ICheatEngineClient` implementations can stay unchanged.
+With Client 2.0 and SDK 3.0, resolve these services from the current plugin activation.
+Existing `ICheatEngineClient` implementations can stay unchanged.
 
 | Task | Start here |
 | --- | --- |
@@ -124,7 +124,7 @@ Building this repository needs:
 |---|---|
 | Operating system | Windows x64 |
 | .NET SDK | 11.0.101 for the default build and 10.0.405 for compatibility tests |
-| `CheatEngine.SDK` | The Git commit pinned by `externals/CheatEngine.SDK`; verify locally with the SDK 3.0.0 candidate until publication |
+| `CheatEngine.SDK` | Use the `externals/CheatEngine.SDK` commit for source builds and the signed 3.0.0 package for Client 2.0.0 releases |
 | Tools | PowerShell 7.4 or later and Git, to run the CI checks locally ([CONTRIBUTING](CONTRIBUTING.md#prerequisites)) |
 | Cheat Engine | Only for the opt-in live qualification tests, never for an ordinary build or test run |
 
@@ -134,8 +134,7 @@ standalone executable; it runs only in process inside an enabled Cheat Engine pl
 
 ## Quick start
 
-The template built from this checkout defaults to .NET 11. The published 1.2.0 template creates a .NET 10 plugin.
-For the .NET 11 version, follow the [local package instructions](MIGRATION.md#build-from-source).
+The Client 2.0 template defaults to .NET 11.
 Use `dotnet new ceplugin --framework net10.0` with the dual-target template for a .NET 10 host.
 Match the TFM and all three framework versions in Cheat Engine's `ce.runtimeconfig.json` to the plugin's major version.
 Existing .NET 10 projects can keep their target. NuGet selects the matching Client assemblies automatically.
@@ -143,7 +142,7 @@ Existing .NET 10 projects can keep their target. NuGet selects the matching Clie
 To use the published version of the `ceplugin` template, run the following commands.
 
 ```powershell
-dotnet new install CheatEngine.Client.Templates@1.2.0
+dotnet new install CheatEngine.Client.Templates@2.0.0
 dotnet new ceplugin --name MyPlugin
 Set-Location MyPlugin
 dotnet build --configuration Release
@@ -392,8 +391,8 @@ when no release evidence is embedded. The runner checks each named observation i
 | Table details | Q51 | S1 reads a disposable record's structure, script status, table format and attachment metadata. |
 | Inspection details | Q52 | S1 checks registered symbols and lists, module membership and debugger observations. |
 | Instruction details | Q53 | S1 previews bytes and checks a header, an estimated range and decoded fields. |
-| Plugin events | Q55 | S1 checks timer delivery, hotkey registration, record notifications and cleanup. |
-| Local debugger | Q56 | S1 checks a Windows debugger session, breakpoint inspection, pause, resume and detach on the disposable tutorial. |
+| Plugin events | Q55 | S1 sends F24 and checks the hotkey callback, timer delivery, record notifications and cleanup. Avoid running S1 if another application binds F24. |
+| Local debugger | Q56 | S1 checks the exact address and removal of a temporary write breakpoint on the disposable tutorial’s scratch buffer, then checks pause, resume and detach. |
 
 A partial run stays `NotExecuted` for missing checks. A failed observation takes precedence.
 A local SDK candidate is useful for review. Only committed evidence for the reviewed signed SDK can satisfy
