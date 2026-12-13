@@ -133,7 +133,7 @@ public sealed class SdkConsumerContractTests
 	private static void AssertTheGeneratorUsesTheSharedAllowlistFile()
 	{
 		string root = FindRepositoryRoot();
-		string generator = File.ReadAllText(Path.Combine(root, "source-generators",
+		string generator = File.ReadAllText(Path.Combine(root, "src",
 			"CheatEngine.Client.SourceGenerators.Lua", "CheatEngineLuaGenerator.cs"));
 		string project = File.ReadAllText(Path.Combine(root, "tests", "CheatEngine.Client.Tests",
 			"CheatEngine.Client.Tests.csproj"));

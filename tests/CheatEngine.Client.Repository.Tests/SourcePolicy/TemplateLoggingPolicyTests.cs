@@ -10,7 +10,7 @@ namespace CheatEngine.Client.Repository.Tests.SourcePolicy;
 /// </summary>
 public sealed partial class TemplateLoggingPolicyTests
 {
-	private const string TemplateContentRoot = "templates/CheatEngine.Client.Templates/content/";
+	private const string TemplateContentRoot = "src/CheatEngine.Client.Templates/content/";
 
 	private static readonly HashSet<string> SensitiveTypeNames = new(StringComparer.Ordinal)
 	{

@@ -71,7 +71,7 @@ each run of other characters, non-ASCII letters included, into `_`: `MyPlugin` a
 generated `Modules/PluginLuaFunctions.cs` when another plugin exports it.
 
 The generated project's
-[README](https://github.com/CheatEngineNet/CheatEngine.Client/blob/main/templates/CheatEngine.Client.Templates/content/CheatEngine.Plugin/README.md)
+[README](https://github.com/CheatEngineNet/CheatEngine.Client/blob/main/src/CheatEngine.Client.Templates/content/CheatEngine.Plugin/README.md)
 explains the composition, configuration, and managed deployment requirements. Keep both direct package references when
 adapting the project. The generated project references the exact `CheatEngine.Client` version of this template package
 and `CheatEngine.SDK` 2.0.2; keep `CheatEngine.SDK` on 2.x until a Client release says otherwise. A 3.x SDK fails the

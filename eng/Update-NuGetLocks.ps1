@@ -13,7 +13,7 @@ function Invoke-LockRestore {
 }
 
 # Dependabot can move the central version without editing the standalone template project.
-$templatePath = Join-Path (Get-Location) 'templates/CheatEngine.Client.Templates/content/CheatEngine.Plugin/CheatEngine.Plugin.csproj'
+$templatePath = Join-Path (Get-Location) 'src/CheatEngine.Client.Templates/content/CheatEngine.Plugin/CheatEngine.Plugin.csproj'
 [xml] $centralVersions = Get-Content -Raw -LiteralPath 'Directory.Packages.props'
 $configurationVersions = @($centralVersions.SelectNodes('/Project/ItemGroup/PackageVersion[@Include="Microsoft.Extensions.Configuration.Json"]/@Version'))
 if ($configurationVersions.Count -ne 1 -or [string]::IsNullOrWhiteSpace($configurationVersions[0].Value)) {

@@ -6,11 +6,11 @@
 
   <!-- The diagnostic catalog tests compare the descriptors with the release-tracking files and the generator README. -->
   <ItemGroup>
-    <None Include="../../source-generators/CheatEngine.Client.SourceGenerators.Lua/AnalyzerReleases.Shipped.md"
+    <None Include="../../src/CheatEngine.Client.SourceGenerators.Lua/AnalyzerReleases.Shipped.md"
           Link="Diagnostics/AnalyzerReleases.Shipped.md" CopyToOutputDirectory="PreserveNewest"/>
-    <None Include="../../source-generators/CheatEngine.Client.SourceGenerators.Lua/AnalyzerReleases.Unshipped.md"
+    <None Include="../../src/CheatEngine.Client.SourceGenerators.Lua/AnalyzerReleases.Unshipped.md"
           Link="Diagnostics/AnalyzerReleases.Unshipped.md" CopyToOutputDirectory="PreserveNewest"/>
-    <None Include="../../source-generators/CheatEngine.Client.SourceGenerators.Lua/README.md"
+    <None Include="../../src/CheatEngine.Client.SourceGenerators.Lua/README.md"
           Link="Diagnostics/Generator.README.md" CopyToOutputDirectory="PreserveNewest"/>
   </ItemGroup>
 
@@ -25,7 +25,7 @@
   </ItemGroup>
 
   <ItemGroup Condition="'$(CheatEngineSdkSourceMode)' == 'true'">
-    <ProjectReference Include="$(_CheatEngineSdkSourceDirectory)source-generators/CheatEngine.SDK.SourceGenerators.LuaBindings/CheatEngine.SDK.SourceGenerators.LuaBindings.csproj"/>
+    <ProjectReference Include="$(_CheatEngineSdkSourceDirectory)$(_CheatEngineSdkGeneratorDirectory)/CheatEngine.SDK.SourceGenerators.LuaBindings/CheatEngine.SDK.SourceGenerators.LuaBindings.csproj"/>
   </ItemGroup>
   <Target Name="CheatEngineClientSourceGeneratorTestIdentity" BeforeTargets="GetAssemblyAttributes"
           Condition="'$(CheatEngineSdkSourceMode)' == 'true'">
@@ -36,7 +36,7 @@
   </Target>
 
   <ItemGroup>
-    <ProjectReference Include="../../source-generators/CheatEngine.Client.SourceGenerators.Lua/CheatEngine.Client.SourceGenerators.Lua.csproj"/>
+    <ProjectReference Include="../../src/CheatEngine.Client.SourceGenerators.Lua/CheatEngine.Client.SourceGenerators.Lua.csproj"/>
     <ProjectReference Include="../../src/CheatEngine.Client.Abstractions/CheatEngine.Client.Abstractions.csproj"/>
     <ProjectReference Include="../../src/CheatEngine.Client.Extensions.DependencyInjection/CheatEngine.Client.Extensions.DependencyInjection.csproj"/>
   </ItemGroup>

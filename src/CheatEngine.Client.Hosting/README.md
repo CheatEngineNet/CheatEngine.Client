@@ -207,7 +207,7 @@ A `CheatEngine.SDK` below 2.0.2 never reaches these checks: the restore fails wi
 analyzer diagnostics (`CESDK...`) are documented in the
 [CheatEngine.SDK repository](https://github.com/CheatEngineNet/CheatEngine.SDK/tree/main/analyzers/docs), and those of
 the Lua module generator this package carries (`CECLUA...`) in its
-[README](https://github.com/CheatEngineNet/CheatEngine.Client/blob/main/source-generators/CheatEngine.Client.SourceGenerators.Lua/README.md#diagnostics).
+[README](https://github.com/CheatEngineNet/CheatEngine.Client/blob/main/src/CheatEngine.Client.SourceGenerators.Lua/README.md#diagnostics).
 
 ## Managed deployment folder
 

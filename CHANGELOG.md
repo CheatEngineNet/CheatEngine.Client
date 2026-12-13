@@ -41,6 +41,12 @@ ship.
 
 ### Deployment
 
+- **Generator and template projects** now sit beside the runtime projects. Change project paths from
+  `source-generators/CheatEngine.Client.SourceGenerators.Lua/` to
+  [`src/CheatEngine.Client.SourceGenerators.Lua/`](src/CheatEngine.Client.SourceGenerators.Lua/) and from
+  `templates/CheatEngine.Client.Templates/` to [`src/CheatEngine.Client.Templates/`](src/CheatEngine.Client.Templates/).
+  If an older package opens a missing help page, use the [Lua diagnostic reference](src/CheatEngine.Client.SourceGenerators.Lua/README.md#diagnostics)
+  and update any bookmarks. The `ceplugin` template name is unchanged.
 - **NuGet consumers** can keep their existing package references and namespaces. The SDK package dependency
   remains at 2.0.2. The SDK submodule revision applies to source builds.
 - **Source builds** now use `src/` for all runtime projects. Change direct paths such as

@@ -14,7 +14,8 @@ and tests that describe the behavior you change.
 
 ## Build and test
 
-`src/` contains the package facade and five runtime projects. For source builds, `eng/CheatEngineSdk.props`
+`src/` contains the package facade, five runtime projects, the Lua source generator and the template package.
+For source builds, `eng/CheatEngineSdk.props`
 resolves the SDK runtime projects together. The packaged Hosting guard checks the same paths when a plugin
 references source projects. Keep both layouts covered by `SdkSourceBuildTests` and `SourceConsumerProfileTests`
 until all supported SDK checkouts use `src/`. See the [developer guide](CLIENT-GUIDE.md#building-with-an-sdk-source-checkout).
@@ -216,7 +217,8 @@ commit, ref and correlator before submitting it.
 
 ### Static analysis with Sonda
 
-CI follows C# renames within a directory and moves from `libs/` to `src/` that keep the same relative path.
+CI follows C# renames within a directory and moves from `libs/`, `source-generators/` or `templates/` to `src/`
+that keep the same relative project path.
 Git must detect at least 90% similarity. The runner compares the original base files at their new paths so edits
 remain visible. It verifies both the exact base contents and the unchanged checkout tree before scanning.
 The comparison commits exist only on the runner.
@@ -545,7 +547,7 @@ advisory and never blocks a merge. Follow them anyway, since the title becomes t
 
 - **Title:** an imperative sentence (`Add`, `Fix`, `Keep`...) that starts with an uppercase letter, has at most 72
   characters, no Conventional Commit prefix such as `feat:` and no trailing period.
-- **Changelog:** a change under `src/`, `source-generators/` or `templates/` (lock files excepted) needs an entry
+- **Changelog:** a change under `src/` (lock files excepted) needs an entry
   under `## [Unreleased]` in `CHANGELOG.md`. When nothing consumer-visible changes, put the line
   `<!-- changelog: not-needed -->` on its own line in the description instead.
 - **Dependabot:** its pull requests are exempt. Rename their `chore(deps): ...` squash subject to an imperative sentence

@@ -8,7 +8,7 @@ public sealed class SolutionInventoryTests
 	/// <summary>Projects deliberately kept out of the solution, with the reason. Adding one is a review decision.</summary>
 	private static readonly Dictionary<string, string> OutOfSolution = new(StringComparer.Ordinal)
 	{
-		["templates/CheatEngine.Client.Templates/content/CheatEngine.Plugin/CheatEngine.Plugin.csproj"] =
+		["src/CheatEngine.Client.Templates/content/CheatEngine.Plugin/CheatEngine.Plugin.csproj"] =
 			"Template content: it is packed as text and built only after 'dotnet new' instantiates it in the package smoke test."
 	};
 
@@ -27,6 +27,20 @@ public sealed class SolutionInventoryTests
 
 		Assert.True(missing.Count == 0,
 			$"Add these projects to CheatEngine.Client.slnx (dotnet sln add) or justify them in {nameof(OutOfSolution)}: {string.Join(", ", missing)}");
+	}
+
+	[Fact]
+	public void ProductProjectsAreDirectChildrenOfSrc()
+	{
+		string[] products = [.. ReadSolutionProjects().Where(static path => !path.StartsWith("tests/", StringComparison.Ordinal))];
+		Assert.NotEmpty(products);
+		Assert.All(products, static project =>
+		{
+			string[] parts = project.Split('/');
+			Assert.Equal(3, parts.Length);
+			Assert.Equal("src", parts[0]);
+			Assert.Equal(parts[1] + ".csproj", parts[2]);
+		});
 	}
 
 	[Fact]

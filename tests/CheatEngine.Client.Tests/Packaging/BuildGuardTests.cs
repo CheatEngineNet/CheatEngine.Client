@@ -12,7 +12,7 @@ public sealed class BuildGuardTests
 	private const string SdkPinGuard = "CheatEngineClientValidateSdkPin";
 	private const string SdkPackGuard = "CheatEngineClientRefuseUnsupportedSdkPack";
 	private const string GeneratorProject =
-		"source-generators/CheatEngine.Client.SourceGenerators.Lua/CheatEngine.Client.SourceGenerators.Lua.csproj";
+		"src/CheatEngine.Client.SourceGenerators.Lua/CheatEngine.Client.SourceGenerators.Lua.csproj";
 	private const string RoslynPinGuard = "CheatEngineClientCheckRoslynPin";
 	private const string PackableLibrary = "src/CheatEngine.Client.Fluent/CheatEngine.Client.Fluent.csproj";
 	private const string LockstepGuard = "CheatEngineClientValidateLockstepVersion";

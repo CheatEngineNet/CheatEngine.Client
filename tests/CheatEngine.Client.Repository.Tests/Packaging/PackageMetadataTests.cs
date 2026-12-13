@@ -14,7 +14,7 @@ public sealed class PackageMetadataTests
 		"src/CheatEngine.Client.Fluent/CheatEngine.Client.Fluent.csproj",
 		"src/CheatEngine.Client.Hosting/CheatEngine.Client.Hosting.csproj",
 		"src/CheatEngine.Client/CheatEngine.Client.csproj",
-		"templates/CheatEngine.Client.Templates/CheatEngine.Client.Templates.csproj"
+		"src/CheatEngine.Client.Templates/CheatEngine.Client.Templates.csproj"
 	];
 
 	[Fact]

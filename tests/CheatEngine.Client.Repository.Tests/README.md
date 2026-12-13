@@ -24,8 +24,8 @@ read committed files: the project never builds, packs, restores or starts a proc
   `RELEASING.md` that documents the trusted publishing policy for `CheatEngine.Client*`, with the `CheatEngine`
   organization as policy owner and `AriusII` as `NUGET_USER`.
 - `Packaging/SdkPinTests` proves that the Client consumes one reviewed `CheatEngine.SDK` package (audit ADR-10, A21-01,
-  A21-02). Its documentation checks read the Markdown and C# files of `src/`, `source-generators/` and
-  `templates/`, the template content project, the governance documents, every text file under `.github/` and the
+  A21-02). Its documentation checks read the Markdown and C# files under `src/`,
+  the template content project, the governance documents, every text file under `.github/` and the
   CHANGELOG except the sections below the MinVer floor, which are released history:
   - `SdkVersionAppearsAsALiteralOnlyInTheSdkPropsFile`: project files derive every SDK version from
     `eng/CheatEngineSdk.props`;
@@ -41,8 +41,8 @@ read committed files: the project never builds, packs, restores or starts a proc
     source commit of an SDK package the Client no longer consumes;
   - `SdkPinIsAStableVersionOfTheSupportedMajor`, `CoexistenceFixturesDeriveTheirSdkVersionFromThePin` and
     `ConsumerSdkMajorGuardMatchesThePinUpperBound`.
-- `Packaging/NoStaleSdkWordingTests` refuses, in every text file of `src/`, `source-generators/` and
-  `templates/`, a wording about another CheatEngine.SDK version or a pending migration ("SDK 1.0.0", "SDK 2.0 ...
+- `Packaging/NoStaleSdkWordingTests` refuses, in every text file under `src/`, including the generator and
+  template, a wording about another CheatEngine.SDK version or a pending migration ("SDK 1.0.0", "SDK 2.0 ...
   owners", "migration guide", "when the Client migrates", "until the SDK 2.0"), also when a comment wraps the phrase;
   `TheDetectorFindsEveryStaleFormAcrossWrappedCommentsAndSparesTheCurrentWording` pins each form.
 - `Packaging/ConsumerDiagnosticCatalogTests` catalogs the `CECLIENT` build diagnostics that the Hosting package's

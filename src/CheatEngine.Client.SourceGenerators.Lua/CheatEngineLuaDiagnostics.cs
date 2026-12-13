@@ -13,7 +13,7 @@ internal static class CheatEngineLuaDiagnostics
 	internal const string Category = "CheatEngine.Client.Lua";
 
 	internal const string HelpLinkUri =
-		"https://github.com/CheatEngineNet/CheatEngine.Client/blob/main/source-generators/CheatEngine.Client.SourceGenerators.Lua/README.md#diagnostics";
+		"https://github.com/CheatEngineNet/CheatEngine.Client/blob/main/src/CheatEngine.Client.SourceGenerators.Lua/README.md#diagnostics";
 
 	public static readonly DiagnosticDescriptor InvalidModuleShape = new(
 		"CECLUA1001", "Lua module must be a non-static partial class",

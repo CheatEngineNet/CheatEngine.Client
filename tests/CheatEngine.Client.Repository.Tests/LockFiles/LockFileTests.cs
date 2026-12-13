@@ -17,7 +17,7 @@ public sealed class LockFileTests
 {
 	private const string LockFileName = "packages.lock.json";
 	private const string TemplateContentProject =
-		"templates/CheatEngine.Client.Templates/content/CheatEngine.Plugin/CheatEngine.Plugin.csproj";
+		"src/CheatEngine.Client.Templates/content/CheatEngine.Plugin/CheatEngine.Plugin.csproj";
 	private const string CoexistenceFolder = "tests/CheatEngine.Client.LivePlugin.Coexistence/";
 	private const string CoexistenceProps = CoexistenceFolder + "CoexistencePlugin.props";
 

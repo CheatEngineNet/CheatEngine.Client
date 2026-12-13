@@ -32,7 +32,7 @@ A parent workspace can override the submodule by placing `CheatEngine.Source.pro
 ```
 
 The SDK root must contain its Engine and Hosting runtime projects in the same directory.
-Source builds use `src/` when it contains the Engine project and fall back to `libs/` for the previous layout.
+Source builds use `src/` when it contains the Engine project and fall back to `libs/` for the previous layout. SDK compiler components likewise resolve from `src/` when present, with `analyzers/` and `source-generators/` as the previous layout.
 When moving the submodule, check both projects and run the [source and package tests](CONTRIBUTING.md#build-and-test). Source dependency locks default to
 `eng/locks/net11/source/` with SDK 11 and `eng/locks/source/` with SDK 10. An existing workspace that sets only
 `CheatEngineSourceLockFileDirectory` keeps that location. Set `CheatEngineSdk11SourceLockFileDirectory` as shown
@@ -162,8 +162,8 @@ diagnostic.
 
 Start with the template rather than copying this fragment into an existing plugin: it also demonstrates module
 registration, generated Lua exports, validated options, bounded AOB and typed-memory access, and an Address List
-snapshot. See the [template guide](templates/CheatEngine.Client.Templates/README.md) and the generated
-[plugin README](templates/CheatEngine.Client.Templates/content/CheatEngine.Plugin/README.md).
+snapshot. See the [template guide](src/CheatEngine.Client.Templates/README.md) and the generated
+[plugin README](src/CheatEngine.Client.Templates/content/CheatEngine.Plugin/README.md).
 
 ### Minimal plugin shape
 
@@ -245,7 +245,7 @@ public contracts ─────────────────────
 | [`CheatEngine.Client.Fluent`](src/CheatEngine.Client.Fluent/README.md)                                                 | Immutable fluent memory and AOB builders                          | Depending only on fluent request construction          |
 | [`CheatEngine.Client.Abstractions`](src/CheatEngine.Client.Abstractions/README.md)                                     | Contracts, requests, failures, and value vocabulary               | Referencing contracts without an implementation        |
 | [`CheatEngine.Client.Core`](src/CheatEngine.Client.Core/README.md)                                                     | SDK-facing implementation                                         | Normally composed through DI, not called directly      |
-| [`CheatEngine.Client.Templates`](templates/CheatEngine.Client.Templates/README.md)                                      | `dotnet new ceplugin`                                             | Starting a new plugin                                  |
+| [`CheatEngine.Client.Templates`](src/CheatEngine.Client.Templates/README.md)                                      | `dotnet new ceplugin`                                             | Starting a new plugin                                  |
 
 Package and assembly names describe delivery, not user code. Consumer-facing APIs use functional namespaces such as
 `CheatEngine.Client.Memory`, `.Scanning`, `.Tables`, `.Lua`, `.Processes`, `.Runtime`, and `.Hosting`.

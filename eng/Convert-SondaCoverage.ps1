@@ -23,7 +23,7 @@ foreach ($report in $reports) {
         }
 
         # Scope line coverage to product code and generators.
-        if ($filename -notmatch '^(src|source-generators)/') {
+        if ($filename -notmatch '^src/') {
             [void] $class.ParentNode.RemoveChild($class)
             continue
         }

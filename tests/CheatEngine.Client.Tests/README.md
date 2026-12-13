@@ -202,8 +202,9 @@ One session runs in this order:
     check passed or one failed), and `registryRestored`.
 
 `QualifiedSourceDigest` binds evidence to the shipping sources. It is the SHA-256 of a `sha256sum`-style manifest (one
-`<sha256>  <path>` line per input, ordinal order) over `libs/**`, `src/**`, `source-generators/**` and `templates/**`
-(lock files included), `Directory.Build.*`, `Directory.Packages.props`, `eng/*.props` and `global.json`, each with CRLF
+`<sha256>  <path>` line per input, ordinal order) over `src/**` (including generators, template content and lock files),
+`Directory.Build.*`, `Directory.Packages.props`, `eng/*.props` and `global.json`. For older checkouts, the digest
+also covers `libs/**`, `source-generators/**` and `templates/**`. Each file is hashed with CRLF
 normalized to LF. It excludes `*.md`, `PublicAPI.*.txt`, `AnalyzerReleases.*.md` and `HostQualificationEvidence.cs`, and
 skips what `.gitignore` excludes (`bin`, `obj`, `artifacts` and tool folders). The same source file is compiled into
 `CheatEngine.Client.Repository.Tests`, whose evidence tests recompute it; a change to any input after a recorded run
