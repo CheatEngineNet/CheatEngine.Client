@@ -53,6 +53,35 @@ public sealed class CheatEngineClientServiceCollectionExtensionsTests
 		Assert.NotNull(provider);
 	}
 
+	[Fact]
+	public void ResolvingAClientWithoutTheHostingContextFailsBeforeHostWork()
+	{
+		ServiceCollection services = new();
+		services.AddCheatEngineClient();
+		using ServiceProvider provider = services.BuildServiceProvider();
+
+		CheatEngineInvalidStateException failure =
+			Assert.Throws<CheatEngineInvalidStateException>(() => provider.GetRequiredService<ICheatEngineClient>());
+
+		Assert.Equal("Client.Activate", failure.Failure.Operation);
+		Assert.Equal(CheatEngineHostEffect.NotStarted, failure.Failure.HostEffect);
+	}
+
+	[Fact]
+	public void RepeatedCompositionPreservesExplicitDomainServicesAndSingleRegistrations()
+	{
+		RecordingLuaClient lua = new();
+		ServiceCollection services = new();
+		services.AddSingleton<ILuaClient>(lua);
+		services.AddCheatEngineClient();
+		services.AddCheatEngineClient();
+		using ServiceProvider provider = services.BuildServiceProvider();
+
+		Assert.Same(lua, Assert.Single(provider.GetServices<ILuaClient>()));
+		Assert.Single(services, static descriptor => descriptor.ServiceType == typeof(ICheatEngineClient));
+		Assert.Single(services, static descriptor => descriptor.ServiceType == typeof(ICheatEngineRuntime));
+	}
+
 	/// <summary>
 	///     The detailed scan is a member of <see cref="IPatternScanner" />: DI registers the scanner once, as the Core
 	///     singleton, and no companion service for its outcomes.

@@ -48,6 +48,30 @@ public sealed class SourceConsumerProfileTests
 		Assert.True(result.ExitCode == 0, result.ToString());
 	}
 
+	[Theory]
+	[InlineData("net11.0", "15.0", true)]
+	[InlineData("net11.0", "14.0", true)]
+	[InlineData("net10.0", "14.0", true)]
+	[InlineData("net10.0", "15.0", false)]
+	[InlineData("net11.0", "13.0", false)]
+	public async Task PluginGuardChecksLanguageForTheSelectedFrameworkAsync(string framework, string language, bool accepted)
+	{
+		using TemporaryDirectory directory = new("source-consumer-language");
+		string root = await CreateSdkSourceRootAsync(directory);
+		string project = await CreateConsumerProjectAsync(directory, root,
+			[RepositoryLayout.Combine(ClientFacade), EngineProject(root), HostingProject(root)]);
+
+		DotNetProcessResult result = await DotNetProcess.RunAsync(directory.Path, "msbuild", project,
+			$"-t:{ValidationTarget}", $"-p:TargetFramework={framework}", $"-p:LangVersion={language}",
+			"-nologo", "-nodeReuse:false", "-verbosity:minimal");
+
+		Assert.True(accepted == (result.ExitCode == 0), result.ToString());
+		if (!accepted)
+		{
+			Assert.Contains("error CECLIENT006", result.StandardOutput, StringComparison.Ordinal);
+		}
+	}
+
 	[Fact]
 	public async Task MissingClientFacadeFailsWithCECLIENT002Async()
 	{
@@ -100,9 +124,10 @@ public sealed class SourceConsumerProfileTests
 	}
 
 	[Theory]
-	[InlineData(2, true)]
+	[InlineData(3, true)]
 	[InlineData(1, false)]
-	[InlineData(3, false)]
+	[InlineData(2, false)]
+	[InlineData(4, false)]
 	[InlineData(0, false)]
 	public async Task SourceMajorGuardReadsTheResolvedEngineMetadataAsync(int major, bool accepted)
 	{

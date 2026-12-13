@@ -1,6 +1,3 @@
-using CheatEngine.SDK.Hosting.Bootstrap;
-using CheatEngine.SDK.Hosting.Context;
-
 namespace CheatEngine.Client.Core.Infrastructure;
 
 /// <summary>Captures one enabled plugin context and owns all client-created resources for its epoch.</summary>
@@ -11,11 +8,6 @@ internal sealed class CoreLifetime : IDisposable
 	private int _cleanupScopeDepth;
 	private int _disposed;
 	private int _resourcesDrained;
-
-	private CoreLifetime(PluginContext context, ICoreDiagnostics? diagnostics)
-		: this(new PluginContextAdapter(context), diagnostics)
-	{
-	}
 
 	/// <summary>Creates an activation lifetime over a context, with an optional diagnostics sink.</summary>
 	/// <param name="context">The captured plugin context.</param>
@@ -158,16 +150,10 @@ internal sealed class CoreLifetime : IDisposable
 																	   exception.GetType().Name);
 	}
 
-	internal static CoreLifetime Capture()
+	/// <summary>Starts a lifetime only for the current enable supplied by Hosting.</summary>
+	internal static CoreLifetime Capture(ICoreLifetimeContext? context, ICoreDiagnostics? diagnostics = null)
 	{
-		return Capture(null);
-	}
-
-	/// <summary>Captures the enabled plugin context with the diagnostics sink of this activation.</summary>
-	internal static CoreLifetime Capture(ICoreDiagnostics? diagnostics)
-	{
-		PluginContext? context = PluginHost.Context;
-		if (context is null || !context.IsCurrent)
+		if (context is null || !context.IsCurrent || context.Stopping.IsCancellationRequested)
 		{
 			throw ClientExceptions.InvalidState(
 				"Client.Activate",
@@ -260,18 +246,5 @@ internal sealed class CoreLifetime : IDisposable
 			CoreLifetime? owner = Interlocked.Exchange(ref _lifetime, null);
 			owner?.ExitCleanupScope();
 		}
-	}
-
-	private sealed class PluginContextAdapter(PluginContext context) : ICoreLifetimeContext
-	{
-		private readonly PluginContext _context = context ?? throw new ArgumentNullException(nameof(context));
-
-		public long Epoch => _context.Epoch;
-
-		public CancellationToken Stopping => _context.ShutdownToken;
-
-		public bool IsCurrent => _context.IsCurrent;
-
-		public bool IsMainThread => _context.IsMainThread;
 	}
 }

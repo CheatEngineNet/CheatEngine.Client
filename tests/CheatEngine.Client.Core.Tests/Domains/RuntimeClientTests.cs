@@ -14,16 +14,16 @@ namespace CheatEngine.Client.Core.Tests.Domains;
 
 public sealed class RuntimeClientTests
 {
-	private const string SdkVersion = "2.0.2";
-	private const string SdkCommit = "0aac856c6ef09473613e530061f00addd42846bb";
+	private const string SdkVersion = "3.0.0";
+	private const string SdkCommit = "1111111111111111111111111111111111111111";
 
 	private const string SdkContentHash =
-		"1g5KK0aG4wONIk0mkbaEV7QdA/r3KlgK7KHJUgNNi13h8nCX1xGpTL2EKmaFCmpF25N64c4UXFbQ/JrSGAU0nA==";
+		"AQIDBAUGBwgJCgsMDQ4PEBESExQVFhcYGRobHB0eHyAhIiMkJSYnKCkqKywtLi8wMTIzNDU2Nzg5Ojs8PT4/QA==";
 
-	private const string SdkSupportedMajor = "2";
+	private const string SdkSupportedMajor = "3";
 
 	// Another CheatEngine.SDK build loaded next to this Client: a prerelease of the next major.
-	private const string OtherSdkInformationalVersion = "3.0.0-alpha.0.1+0123456789abcdef0123456789abcdef01234567";
+	private const string OtherSdkInformationalVersion = "4.0.0-alpha.0.1+0123456789abcdef0123456789abcdef01234567";
 
 	[Fact]
 	public void SnapshotReportsTheFactsOfTheSdkRuntimeSnapshotInOneObservation()
@@ -578,11 +578,11 @@ public sealed class RuntimeClientTests
 
 	[Theory]
 	[InlineData(SdkVersion + "+" + SdkCommit, ClientCapabilityEvidenceState.Satisfied, true)]
-	[InlineData("2.0.3", ClientCapabilityEvidenceState.Satisfied, false)]
-	[InlineData("2.1.0-beta.1", ClientCapabilityEvidenceState.Satisfied, false)]
+	[InlineData("3.0.1", ClientCapabilityEvidenceState.Satisfied, false)]
+	[InlineData("3.1.0-beta.1", ClientCapabilityEvidenceState.Satisfied, false)]
 	[InlineData(SdkVersion + "-rc.1", ClientCapabilityEvidenceState.Missing, false)]
 	[InlineData("1.0.0", ClientCapabilityEvidenceState.Missing, false)]
-	[InlineData("3.0.0", ClientCapabilityEvidenceState.Missing, false)]
+	[InlineData("4.0.0", ClientCapabilityEvidenceState.Missing, false)]
 	[InlineData(OtherSdkInformationalVersion, ClientCapabilityEvidenceState.Missing, false)]
 	[InlineData(null, ClientCapabilityEvidenceState.Unknown, false)]
 	public void PackageGateAcceptsEveryReleaseOfTheSupportedMajorAtOrAboveThePin(string? loaded,
@@ -613,14 +613,14 @@ public sealed class RuntimeClientTests
 		}
 		else if (expected == ClientCapabilityEvidenceState.Satisfied)
 		{
-			Assert.Contains($"is a release of the supported CheatEngine.SDK 2.x at or above {SdkVersion}", reason,
+			Assert.Contains($"is a release of the supported CheatEngine.SDK 3.x at or above {SdkVersion}", reason,
 				StringComparison.Ordinal);
 			Assert.Contains($"another release than the reviewed package this Client build consumed ({SdkVersion}+{SdkCommit})",
 				reason, StringComparison.Ordinal);
 		}
 		else if (expected == ClientCapabilityEvidenceState.Missing)
 		{
-			Assert.Contains($"is not a release of the supported CheatEngine.SDK 2.x at or above {SdkVersion}", reason,
+			Assert.Contains($"is not a release of the supported CheatEngine.SDK 3.x at or above {SdkVersion}", reason,
 				StringComparison.Ordinal);
 		}
 		else

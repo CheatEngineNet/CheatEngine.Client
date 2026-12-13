@@ -53,7 +53,7 @@ internal static class SessionFacts
 	/// <summary>The lower-case SHA-256 of the native bridge deployed with the plugin.</summary>
 	internal const string BundleBridgeSha256 = "bundle-bridge-sha256";
 
-	/// <summary>The lower-case SHA-256 of the bridge the reviewed CheatEngine.SDK package ships.</summary>
+	/// <summary>The lower-case SHA-256 of the bridge the selected CheatEngine.SDK package ships.</summary>
 	internal const string ExpectedBridgeSha256 = "expected-bridge-sha256";
 
 	/// <summary>
@@ -62,7 +62,7 @@ internal static class SessionFacts
 	/// </summary>
 	internal const string TemplateSdkContentHash = "template-sdk-content-hash";
 
-	/// <summary>The content hash of the reviewed CheatEngine.SDK package.</summary>
+	/// <summary>The content hash of the selected CheatEngine.SDK package.</summary>
 	internal const string ExpectedSdkContentHash = "expected-sdk-content-hash";
 
 	/// <summary>How many paths of the build workspace the template bundle's <c>deps.json</c> holds.</summary>

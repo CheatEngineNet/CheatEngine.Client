@@ -12,7 +12,8 @@ namespace CheatEngine.Client.Core.Domains;
 
 /// <summary>Captures only independently observed, synchronous runtime facts from the active Cheat Engine host.</summary>
 /// <remarks>
-///     The facts are the read-only CheatEngine.SDK 2.0.2 runtime observations, through <see cref="RuntimeObserver" />:
+///     The facts are the read-only runtime observations of the CheatEngine.SDK 3.0.0 candidate, through
+///     <see cref="RuntimeObserver" />:
 ///     the snapshot reports what the SDK established and leaves every other fact unknown.
 /// </remarks>
 internal sealed class RuntimeClient : ICheatEngineRuntime
@@ -34,20 +35,20 @@ internal sealed class RuntimeClient : ICheatEngineRuntime
 	private readonly Version _sdkAssemblyVersion;
 	private readonly ConsumedSdkIdentity _sdkIdentity;
 
-	internal RuntimeClient(ICheatEngineDispatcher dispatcher, CoreLifetime lifetime, CoreClientPolicy policy)
+	internal RuntimeClient(ICheatEngineDispatcher dispatcher, CoreLifetime lifetime, CoreClientPolicy policy,
+		IRuntimeObservationPort port)
 		: this(
 			dispatcher,
-			SdkRuntimeObservationPort.Instance,
+			port,
 			() => lifetime.Epoch,
 			typeof(ICheatEngineRuntime).Assembly.GetName().Version,
 			typeof(RuntimeInfo).Assembly.GetName().Version,
 			policy,
 			() => lifetime.IsCurrent,
 			ConsumedSdkIdentity.Current,
-			lifetime.Diagnostics,
+			lifetime?.Diagnostics ?? throw new ArgumentNullException(nameof(lifetime)),
 			HostQualificationEvidence.Recorded)
 	{
-		ArgumentNullException.ThrowIfNull(lifetime);
 		_lifetime = lifetime;
 	}
 

@@ -118,11 +118,6 @@ internal static partial class LiveSandboxSession
 			[SessionFacts.ClientPackageVersion] = feed.ClientVersion,
 			[SessionFacts.ExpectedHostFileVersion] = profile.HostFileVersion
 		};
-		if (feed.UsesPinnedSdk)
-		{
-			facts[SessionFacts.ExpectedBridgeSha256] = feed.ConsumedSdk.GetProperty("nativeBridge").GetProperty("sha256").GetString() ?? string.Empty;
-			facts[SessionFacts.ExpectedSdkContentHash] = feed.ConsumedSdk.GetProperty("contentHashSha512").GetString() ?? string.Empty;
-		}
 
 		HostExit exit = HostExit.Exited;
 		List<string> sensitive = [ScriptMarker];
@@ -321,10 +316,40 @@ internal static partial class LiveSandboxSession
 		return template;
 	}
 
+	/// <summary>Q40 compares deployed files and restored dependencies with independent package expectations.</summary>
+	internal static (string BridgeSha256, string ContentHash) ExpectedSdk(PackagedClientFeedFixture feed)
+	{
+		feed.RequirePackages();
+		if (feed.UsesPinnedSdk)
+		{
+			JsonElement reviewed = feed.ConsumedSdk;
+			return (reviewed.GetProperty("nativeBridge").GetProperty("sha256").GetString()!,
+				reviewed.GetProperty("contentHashSha512").GetString()!);
+		}
+
+		// Compare a local review build with the input archive, never with the deployment or its own restore.
+		// A candidate cannot supply the reviewed identity required by the production feed.
+		string directory = Assert.IsType<string>(feed.CandidateDirectory);
+		string path = Assert.Single(Directory.GetFiles(directory, "*.nupkg"));
+		using FileStream package = File.OpenRead(path);
+		PackageArchive candidate = PackageArchive.Read(path);
+		Assert.Equal(PackagedClientFeedFixture.SdkPackageId, candidate.Id);
+		Assert.Equal(feed.SdkVersion, candidate.Version);
+		string contentHash = Convert.ToBase64String(SHA512.HashData(package));
+		string metadata = Path.Combine(feed.PackageCache, "cheatengine.sdk", candidate.Version.ToLowerInvariant(), ".nupkg.metadata");
+		using JsonDocument restored = JsonDocument.Parse(File.ReadAllText(metadata));
+		Assert.Equal(Path.TrimEndingDirectorySeparator(directory),
+			Path.TrimEndingDirectorySeparator(restored.RootElement.GetProperty("source").GetString()!), ignoreCase: true);
+		Assert.Equal(contentHash, restored.RootElement.GetProperty("contentHash").GetString());
+		byte[] bridge = candidate.Entry($"build/native/{PackagedClientFeedFixture.BridgeFileName}");
+		return (Convert.ToHexStringLower(SHA256.HashData(bridge)), contentHash);
+	}
+
 	/// <summary>Q40: the Client assemblies of the harness bundle against the packed packages, and the deployed bridge.</summary>
 	private static void RecordBundleFacts(PackagedClientFeedFixture feed, Dictionary<SessionBundle, PluginBundle> bundles,
 		TemplateBundle? template, Dictionary<string, string> facts)
 	{
+		(facts[SessionFacts.ExpectedBridgeSha256], facts[SessionFacts.ExpectedSdkContentHash]) = ExpectedSdk(feed);
 		if (bundles.TryGetValue(SessionBundle.Harness, out PluginBundle? harness))
 		{
 			List<string> mismatches = [];
@@ -336,8 +361,9 @@ internal static partial class LiveSandboxSession
 					continue;
 				}
 
-				PackageArchive? archive = feed.Archives.FirstOrDefault(archive => !archive.IsSymbolPackage && archive.Contains("lib/net10.0/" + name));
-				if (archive is null || !archive.Entry("lib/net10.0/" + name).AsSpan().SequenceEqual(File.ReadAllBytes(assembly)))
+				string entry = $"lib/{PluginBundleBuilder.TargetFramework}/{name}";
+				PackageArchive? archive = feed.Archives.FirstOrDefault(archive => !archive.IsSymbolPackage && archive.Contains(entry));
+				if (archive is null || !archive.Entry(entry).AsSpan().SequenceEqual(File.ReadAllBytes(assembly)))
 				{
 					mismatches.Add(name);
 				}

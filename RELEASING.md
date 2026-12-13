@@ -1,5 +1,9 @@
 # Releasing CheatEngine.Client
 
+**Before Client 2.0 can ship**, publish the reviewed SDK 3.0, refresh the SDK package identity and all
+production locks from NuGet, then rerun the production verification below. A locally packed candidate
+cannot attest a signed public package. Check [the migration guide](MIGRATION.md) for the draft workflow.
+
 The seven Client packages are released together, with one version, from one tag:
 
 | Package                                             | Content                                                     |
@@ -136,7 +140,7 @@ The package checks and live qualification establish release readiness separately
 
 A Client release is a claim about a tuple: the Client version, the exact `CheatEngine.SDK` package it consumes, that
 package's native bridge, the Cheat Engine host profile and the load profile. The release tuple includes all seven
-Client packages and `CheatEngine.SDK` 2.0.2 with the content hash and bridge SHA-256 in the install guides. The
+Client packages and `CheatEngine.SDK` 3.0.0 with the content hash and bridge SHA-256 in the install guides. The
 minimum qualification profile is Cheat Engine 7.7.0.10621 x64 (`cheatengine-x86_64.exe`) loading a managed plugin
 through hostfxr (`ce-7.7.0.10621-x64-managed-hostfxr`).
 
@@ -144,9 +148,11 @@ The gate goes through the live qualification runner of
 [`tests/CheatEngine.Client.Tests`](tests/CheatEngine.Client.Tests/README.md#live-qualification). It builds the plugins
 from the packed release candidates, loads them into a sandboxed copy of Cheat Engine that drives disposable gtutorial
 targets, restores the user's Cheat Engine state, and writes redacted receipts and a run summary. That README gives the
-prerequisites; the whole run, from the repository root with Cheat Engine, every gtutorial and DebugView closed, is:
+prerequisites and the separate local review procedure. Only evidence from the signed SDK is eligible for a release.
+For the release rehearsal, start a fresh PowerShell session with Cheat Engine, every gtutorial and DebugView closed.
 
 ```powershell
+$env:CheatEngineSdkSourceMode = 'false'
 dotnet restore CheatEngine.Client.slnx --locked-mode
 dotnet build CheatEngine.Client.slnx -c Release --no-restore -p:MinVerVersionOverride=X.Y.Z
 Remove-Item artifacts/rehearsal -Recurse -Force -ErrorAction SilentlyContinue
@@ -366,7 +372,7 @@ GitHub release. Then open the next line in one pull request of its own, never in
    breaking-change checks. Two consequences must be reviewed when changing that policy:
    - Turning `EnableStrictModeForBaselineValidation` on makes the comparison an equality check: an API that a minor
      release adds fails the pack too. Every reviewed addition then needs a project's `CompatibilitySuppressions.xml`.
-   - The 1.x policy of the [README](README.md#versioning-and-compatibility) allows changes that package validation
+   - The 2.x policy of the [README](README.md#versioning-and-compatibility) allows changes that package validation
      reports even without strict mode: a member added to a call-only interface (`CP0006`), and the removal or change
      of an experimental API (`CP0001`, `CP0002`). Each one carries a reviewed suppression, generated with
      `-p:GenerateCompatibilitySuppressionFile=true`, in the pull request that makes the change.

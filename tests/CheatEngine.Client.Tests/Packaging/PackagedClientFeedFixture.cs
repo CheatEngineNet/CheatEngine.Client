@@ -100,18 +100,18 @@ public sealed class PackagedClientFeedFixture : IAsyncLifetime
 	                                      """;
 
 	/// <summary>
-	/// The reviewed identity of the published CheatEngine.SDK 2.0.2, verified 2026-12-10:
-	/// the NuGet content hash a lock file records, the nuget.org repository-signed file's SHA-512, and the SHA-256 of
+	/// SDK 3.0.0 review package. Its unsigned archive hash is only a local build reference.
+	/// Before publication record the NuGet content hash, repository-signed SHA-512 and SHA-256 of
 	/// the native bridge packaged inside it. Hardcoded, not read from a reviewed-identity file: the sync mechanism
 	/// that used to keep such a file current was removed, and the Client's SDK pin (eng/CheatEngineSdk.props) does not
 	/// move without updating these literals in the same change.
 	/// </summary>
 	private static readonly JsonDocument PinnedSdkIdentity = JsonDocument.Parse("""
 		{
-		  "version": "2.0.2",
-		  "contentHashSha512": "1g5KK0aG4wONIk0mkbaEV7QdA/r3KlgK7KHJUgNNi13h8nCX1xGpTL2EKmaFCmpF25N64c4UXFbQ/JrSGAU0nA==",
-		  "nugetOrgSignedSha512": "MCmo/TJydKxcFlA1Xyz1BT8vbZU1lKKPcXmTNUxUTWlpm+C96PvS2elEKIQVCn51mFWL0FDJdGm2JI5rlVQJJw==",
-		  "nativeBridge": { "sha256": "aba0a8d106e5517b77a17801452f7940698f8270d2ada78cf45057a85d43ccc9" }
+		  "version": "3.0.0",
+		  "contentHashSha512": "nilxRwU9fmdBjlzmk+YA96kqK+OR56o3LzG0UyN0XuC/6nESFRy2K76t/n9TtNdod0Fx+ejoGhgQ1ZwFz2roqA==",
+		  "nugetOrgSignedSha512": null,
+		  "nativeBridge": { "sha256": "889dc4c231d182f9b7baa9e29880555aad949f42023dde232fe327542c3c5387" }
 		}
 		""");
 
@@ -161,6 +161,13 @@ public sealed class PackagedClientFeedFixture : IAsyncLifetime
 		get;
 		private set;
 	} = string.Empty;
+
+	/// <summary>The explicitly supplied local feed, or null when testing the published SDK.</summary>
+	internal string? CandidateDirectory
+	{
+		get;
+		private set;
+	}
 
 	/// <summary>Whether the consumers use the committed pin from nuget.org (so the reviewed SDK identity applies).</summary>
 	internal bool UsesPinnedSdk
@@ -237,7 +244,7 @@ public sealed class PackagedClientFeedFixture : IAsyncLifetime
 		private set;
 	}
 
-	/// <summary>The reviewed identity of the pinned SDK (the hardcoded 1.0.0 reference values above).</summary>
+	/// <summary>The reviewed identity of the pinned SDK (the recorded reference values above).</summary>
 	internal JsonElement ConsumedSdk
 	{
 		get
@@ -347,7 +354,11 @@ public sealed class PackagedClientFeedFixture : IAsyncLifetime
 	}
 
 	/// <summary>A consumer project file that references the packed Client and, optionally, CheatEngine.SDK directly.</summary>
-	internal static string CreateConsumerProject(string clientVersion, string? sdkVersion, string extraProperties = "")
+	internal static string CreateConsumerProject(
+		string clientVersion,
+		string? sdkVersion,
+		string extraProperties = "",
+		string targetFramework = "net10.0")
 	{
 		string sdkPackageReference = sdkVersion is null
 			? string.Empty
@@ -356,7 +367,7 @@ public sealed class PackagedClientFeedFixture : IAsyncLifetime
 		return $$"""
 		         <Project Sdk="Microsoft.NET.Sdk">
 		           <PropertyGroup>
-		             <TargetFramework>net10.0</TargetFramework>
+		             <TargetFramework>{{targetFramework}}</TargetFramework>
 		             <LangVersion>14.0</LangVersion>
 		             <Nullable>enable</Nullable>
 		             <ImplicitUsings>enable</ImplicitUsings>
@@ -441,7 +452,7 @@ public sealed class PackagedClientFeedFixture : IAsyncLifetime
 	internal string CreateReversionedSdkPackage(string feed, string version)
 	{
 		RequireConsumer();
-		Assert.True(UsesPinnedSdk, $"Re-versioning needs the pinned SDK from nuget.org; unset {SdkPackageSourceVariable}.");
+		Assert.Equal(SdkPin.Version, SdkVersion);
 		string pinned = SdkVersion.ToLowerInvariant();
 		string source = Path.Combine(PackageCache, "cheatengine.sdk", pinned, $"cheatengine.sdk.{pinned}.nupkg");
 		string destination = Path.Combine(feed, $"{SdkPackageId}.{version}.nupkg");
@@ -503,14 +514,19 @@ public sealed class PackagedClientFeedFixture : IAsyncLifetime
 			Assert.True(packages.Length == 1, $"{SdkPackageSourceVariable} must name a directory with exactly one {SdkPackageId} package.");
 			PackageArchive sdk = PackageArchive.Read(packages[0]);
 			Assert.Equal(SdkPackageId, sdk.Id);
+			Assert.False(string.Equals(System.Environment.GetEnvironmentVariable("PRODUCTION_PACKAGES"), "true",
+				StringComparison.OrdinalIgnoreCase), "Production verification requires the signed SDK from NuGet.");
 			SdkVersion = sdk.Version;
+			CandidateDirectory = Path.GetFullPath(sdkSource);
 			UsesPinnedSdk = false;
-			return Path.GetFullPath(sdkSource);
+			return CandidateDirectory;
 		}
 
 		XDocument pin = XDocument.Load(RepositoryLayout.Combine("eng/CheatEngineSdk.props"));
 		SdkVersion = Assert.Single(pin.Descendants("CheatEngineSdkVersion")).Value.Trim();
 		Assert.Equal(PinnedSdkIdentity.RootElement.GetProperty("version").GetString(), SdkVersion);
+		Assert.False(string.IsNullOrEmpty(PinnedSdkIdentity.RootElement.GetProperty("nugetOrgSignedSha512").GetString()),
+			"SDK 3 is under review. Use the local SDK candidate until the signed NuGet identity has been recorded.");
 		_hasConsumedSdkIdentity = true;
 		return null;
 	}

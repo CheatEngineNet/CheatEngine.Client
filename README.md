@@ -7,13 +7,16 @@ Build a C# plugin with typed host operations and a fresh service scope on each e
 [![CI](https://img.shields.io/github/actions/workflow/status/CheatEngineNet/CheatEngine.Client/main-ci.yml?branch=main&style=flat-square)](https://github.com/CheatEngineNet/CheatEngine.Client/actions/workflows/main-ci.yml)
 [![NuGet](https://img.shields.io/nuget/v/CheatEngine.Client?style=flat-square)](https://www.nuget.org/packages/CheatEngine.Client)
 
-[Documentation](https://cheatenginenet.github.io/docs/client/) · [Quick start](#quick-start) · [Client guide](CLIENT-GUIDE.md) · [Changelog](CHANGELOG.md) · [Contributing](CONTRIBUTING.md)
+[Documentation](https://cheatenginenet.github.io/docs/client/) · [Quick start](#quick-start) · [Client guide](CLIENT-GUIDE.md) · [Migrate to Client 2](MIGRATION.md) · [Changelog](CHANGELOG.md) · [Contributing](CONTRIBUTING.md)
 
 </div>
 
 <a id="context"></a>
 <a id="why-this-project-exists"></a>
 <a id="how-it-helps-improve-cheat-engine-plugin-projects"></a>
+
+> **Client 2 and SDK 3 are under review.** [Upgrade both packages and rebuild your plugin](MIGRATION.md).
+> Keep the published Client 1.2.x and SDK 2.x together until you are ready to test the upgrade.
 
 Use `ICheatEngineClient` to check runtime capabilities, configure services and manage resources for one plugin activation.
 [CheatEngine.SDK](https://github.com/CheatEngineNet/CheatEngine.SDK) owns the native host boundary and Lua bindings.
@@ -28,12 +31,12 @@ Use Windows x64 and a managed Cheat Engine 7.7 host.
 
 | Host | Template | Target |
 | --- | --- | --- |
-| .NET 11 | [Build the current template from source](https://cheatenginenet.github.io/docs/client/getting-started/#build-the-net-11-template) | `net11.0` by default |
+| .NET 11 | [Build the current template from source](MIGRATION.md#try-the-draft) | `net11.0` by default |
 | .NET 10 | Published 1.2.0 template or the current template with `--framework net10.0` | `net10.0` |
 
 ## Quick start
 
-For .NET 11, follow the [source build instructions](https://cheatenginenet.github.io/docs/client/getting-started/#build-the-net-11-template) to install the template and restore from your local feed.
+For .NET 11, follow the [source build instructions](MIGRATION.md#try-the-draft) to test the template and restore from an isolated feed.
 For the published .NET 10 template, run these commands in an empty working directory.
 
 ```powershell
@@ -106,7 +109,7 @@ public sealed class HostStatusModule(ILogger<HostStatusModule> logger) : ICheatE
 
 Keep direct references to `CheatEngine.Client` and `CheatEngine.SDK` in the plugin project.
 The SDK provides the generator and native Lua bridge.
-Client 1.2.x requires CheatEngine.SDK 2.0.2 or newer in the 2.x line.
+Client 2.0.x requires CheatEngine.SDK 3.0.0 or newer in the 3.x line.
 Keep all seven Client packages on the same version.
 
 | Project | Purpose |
@@ -123,7 +126,7 @@ Keep all seven Client packages on the same version.
 Existing .NET 10 plugins can keep their target. Both targets include XML documentation for IntelliSense.
 Review the [compatibility policy](CLIENT-GUIDE.md#versioning-and-compatibility) before implementing an interface.
 
-- **Frozen for all of 1.x:** the *Implementable* interfaces (`ILuaModule`, `ILuaOperation<TResult>`,
+- **Frozen for all of 2.x:** the *Implementable* interfaces (`ILuaModule`, `ILuaOperation<TResult>`,
   `ILuaResultMapper<TSource, TResult>`, `IMemoryCodec<T>`, `ICheatEngineClientModule`,
   `ICheatEngineClientModuleDeactivationNotification` and `ICheatEngineClientResourceCleanup`) never gain, lose or change a
   member.

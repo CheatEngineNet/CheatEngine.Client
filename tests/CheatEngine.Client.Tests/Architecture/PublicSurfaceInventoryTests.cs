@@ -1,12 +1,12 @@
 namespace CheatEngine.Client.Tests.Architecture;
 
 /// <summary>
-///     The public surface of 1.x keeps out of the namespaces that the Client removed or never shipped, and Core, the
+///     The public surface of 2.x keeps out of the namespaces that the Client removed or never shipped, and Core, the
 ///     CheatEngine.SDK-facing implementation, exports nothing.
 /// </summary>
 /// <remarks>
 ///     A list of forbidden namespaces, not an exact pin of the surface: the PublicAPI files and their analyzers pin every
-///     symbol, and a 1.x minor release may add types anywhere else.
+///     symbol, and a 2.x minor release may add types anywhere else.
 /// </remarks>
 public sealed class PublicSurfaceInventoryTests
 {
@@ -37,7 +37,7 @@ public sealed class PublicSurfaceInventoryTests
 		];
 
 		Assert.True(offenders.Length == 0,
-			"These types are exported in a namespace the 1.x surface does not have: " + string.Join(", ", offenders));
+			"These types are exported in a namespace the 2.x surface does not have: " + string.Join(", ", offenders));
 	}
 
 	[Fact]

@@ -269,14 +269,14 @@ pull request that finds it; there is no scheduled job that re-runs threading-sen
 - Keep consumer code building with warnings as errors. Describe parameters, results, errors and lifetime in XML.
   Before deprecating a stable member, ship a compatible alternative and document the migration. When introducing
   a warning-only `[Obsolete]` diagnostic, include a stable ID, help link and replacement in the message, XML summary
-  and changelog. Keep existing signatures and behavior throughout 1.x. Experimental opt-ins are a separate contract.
+  and changelog. Keep existing signatures and behavior throughout 2.x. Experimental opt-ins are a separate contract.
 - Public APIs require XML documentation. A public API change in Abstractions, Fluent, Hosting or the DI extensions is
   declared in that project's `PublicAPI.Unshipped.txt` (RS0016/RS0017 are errors); Core has no public API and the
   `CheatEngine.Client` facade ships no assembly. `PublicAPI.Shipped.txt` changes only in a release pull request, which
   moves `Unshipped` to `Shipped` once, as its last API commit ([RELEASING](RELEASING.md#prepare-a-release)). 1.0.0 is
   the first release: its pull request (#59) cleared every `PublicAPI.Shipped.txt` when it started, so no `*REMOVED*`
-  entry exists for an API that never shipped. From 1.0.0 on, the 1.x rules of the
-  [README](README.md#versioning-and-compatibility) apply: a stable public API is never removed or changed before 2.0.
+  entry exists for an API that never shipped. Follow the 2.x rules in the
+  [README](README.md#versioning-and-compatibility). Keep stable 2.x APIs intact until the next major release.
 - An experimental API carries `[Experimental("CECLIENT500x")]`, whose `UrlFormat` points to its section of the
   Abstractions README, and its PublicAPI lines keep the `[CECLIENT500x]` prefix (`ClientExperimentalDiagnosticsTests`).
   It leaves experimental only when committed host evidence covers every scenario of its capability

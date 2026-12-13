@@ -1,7 +1,9 @@
 using System.Reflection;
+using System.Runtime.CompilerServices;
 
 using CheatEngine.Client.Extensions.DependencyInjection;
 using CheatEngine.Client.Results;
+using CheatEngine.SDK.Hosting.Context;
 
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -15,6 +17,32 @@ namespace CheatEngine.Client.Hosting.Tests;
 public sealed class CheatEnginePluginBuilderTests
 {
 	private static readonly ReflectionAssembly PluginAssembly = typeof(CheatEnginePluginBuilderTests).Assembly;
+
+	[Fact]
+	public void CoreReceivesExactlyTheSdkCallbackContextEvenWhenAnotherBuilderExists()
+	{
+		// Neither context is published in the SDK. We can check identity and refusal without writing host state.
+		PluginContext first = (PluginContext) RuntimeHelpers.GetUninitializedObject(typeof(PluginContext));
+		PluginContext second = (PluginContext) RuntimeHelpers.GetUninitializedObject(typeof(PluginContext));
+		CheatEnginePluginBuilder builder = new(PluginAssembly, first);
+		CheatEnginePluginBuilder next = new(PluginAssembly, second);
+		using ConfigurationManager firstConfiguration = builder.Configuration;
+		using ConfigurationManager secondConfiguration = next.Configuration;
+		using ServiceProvider provider = builder.BuildServiceProvider();
+		ResolutionRecorder resolutions = new(provider);
+		ServiceDescriptor lifetime = Assert.Single(builder.Services, static descriptor =>
+			descriptor.ServiceType.FullName == "CheatEngine.Client.Core.Infrastructure.CoreLifetime");
+
+		CheatEngineInvalidStateException exception =
+			Assert.Throws<CheatEngineInvalidStateException>(() => lifetime.ImplementationFactory!(resolutions));
+
+		Assert.Equal("Client.Activate", exception.Failure.Operation);
+		PluginContextAdapter supplied = Assert.Single(resolutions.Resolved.OfType<PluginContextAdapter>());
+		Assert.Same(builder.ActivationContext, supplied);
+		Assert.Same(first, supplied.Context);
+		Assert.NotSame(second, supplied.Context);
+		Assert.NotSame(next.ActivationContext, supplied);
+	}
 
 	[Fact]
 	public void BuildServiceProviderValidatesServicesAndBindsTheActivationConfiguration()
@@ -117,7 +145,9 @@ public sealed class CheatEnginePluginBuilderTests
 		(string Category, EventId EventId) entry = Assert.Single(logs.Entries);
 		Assert.Equal(LoggerCoreDiagnostics.MemoryCategory, entry.Category);
 		Assert.Equal(1200, entry.EventId.Id);
-		Assert.Equal([typeof(LoggerCoreDiagnostics)], resolutions.Requested);
+		Assert.Collection(resolutions.Requested,
+			type => Assert.Equal("CheatEngine.Client.Core.Infrastructure.ICoreLifetimeContext", type.FullName),
+			type => Assert.Equal(typeof(LoggerCoreDiagnostics), type));
 		Assert.Same(diagnostics, Assert.Single(resolutions.Resolved));
 	}
 

@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Reflection;
+using System.Runtime.CompilerServices;
 using System.Text.Json;
 
 using CheatEngine.Client.Allocations;
@@ -15,6 +16,7 @@ using CheatEngine.Client.Results;
 using CheatEngine.Client.Runtime;
 using CheatEngine.Client.Scanning;
 using CheatEngine.Client.Tables;
+using CheatEngine.SDK.Hosting.Context;
 
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -56,6 +58,33 @@ public sealed class CheatEngineClientPluginTests
 	}
 
 	[Fact]
+	public void StaleSdkCallbacksCannotConfigureOrTearDownAnotherActivation()
+	{
+		// IsCurrent compares object identity. A context never published by the SDK is always stale.
+		PluginContext stale = (PluginContext) RuntimeHelpers.GetUninitializedObject(typeof(PluginContext));
+		List<string> events = [];
+		FakeClient client = new(42);
+		RecordingCleanup cleanup = new(events);
+		TestPlugin plugin = CreatePlugin(events, client, cleanup, static _ =>
+		{
+		});
+
+		CheatEngineInvalidStateException enable =
+			Assert.Throws<CheatEngineInvalidStateException>(() => plugin.EnableWithContext(stale));
+		Assert.Equal("Client.Activate", enable.Failure.Operation);
+		Assert.Empty(events);
+
+		plugin.EnableForTest();
+		CheatEngineInvalidStateException disable =
+			Assert.Throws<CheatEngineInvalidStateException>(() => plugin.DisableWithContext(stale));
+		Assert.Equal("Client.Disable", disable.Failure.Operation);
+		Assert.Same(client, plugin.GetRequiredClientForTest());
+		Assert.Equal(0, cleanup.DrainCount);
+		plugin.DisableForTest();
+		Assert.Equal(1, cleanup.DrainCount);
+	}
+
+	[Fact]
 	public void EnableThenDisableUsesOneScopedClientLifecycleAndReleasesCleanupResourcesInOrder()
 	{
 		List<string> events = [];
@@ -82,6 +111,63 @@ public sealed class CheatEngineClientPluginTests
 		Assert.Equal(1, cleanup.DrainCount);
 		Assert.Equal(1, cleanup.ScopeDisposeCount);
 		Assert.Throws<CheatEngineInvalidStateException>(plugin.GetRequiredClientForTest);
+	}
+
+	[Theory]
+	[InlineData(false)]
+	[InlineData(true)]
+	public void RollbackRequestedByAnEnableCallbackReleasesTheActivationAndAllowsRetry(bool requestFromLogger)
+	{
+		using CancellationTokenSource shutdown = new();
+		List<string> events = [];
+		FakeClient client = new(42);
+		RecordingCleanup cleanup = new(events);
+		DisposableModuleState state = new();
+		CapturingLoggerProvider logs = new(entry =>
+		{
+			if (requestFromLogger && entry.EventId == 1)
+			{
+				shutdown.Cancel();
+			}
+		});
+		TestPlugin plugin = CreatePlugin(events, client, cleanup,
+			builder =>
+			{
+				builder.Logging.SetMinimumLevel(LogLevel.Trace).AddProvider(logs);
+				AddDisposableModule(builder, state);
+				builder.Client.AddModule<ResourceCleanupModule>();
+			},
+			_ =>
+			{
+				events.Add("client.enabled");
+				// BeginFailedEnableRollback signals the SDK token even when the callback returns normally.
+				if (!requestFromLogger)
+				{
+					shutdown.Cancel();
+				}
+			});
+
+		CheatEngineInvalidStateException failure =
+			Assert.Throws<CheatEngineInvalidStateException>(() => plugin.EnableForHostingTest(shutdown.Token));
+
+		Assert.Equal("Client.Activate", failure.Failure.Operation);
+		Assert.Throws<CheatEngineInvalidStateException>(plugin.GetRequiredClientForTest);
+		Assert.Equal(
+			[
+				"configure", "module.enabled", "client.enabled", "cleanup.enter", "client.disabling",
+				"module.disabling", "module.deactivated", "module.resources", "cleanup.drain", "cleanup.exit"
+			], events);
+		Assert.Equal(1, cleanup.ScopeDisposeCount);
+		Assert.Equal(1, state.ModuleDisposeCount);
+		Assert.Equal(1, state.DependencyDisposeCount);
+		Assert.Equal(1, state.ProviderSingletonDisposeCount);
+
+		plugin.EnableForTest();
+		Assert.Same(client, plugin.GetRequiredClientForTest());
+		plugin.DisableForTest();
+		Assert.Equal(2, cleanup.DrainCount);
+		Assert.Equal(2, cleanup.ScopeDisposeCount);
+		Assert.Equal(2, state.ProviderSingletonDisposeCount);
 	}
 
 	[Fact]
@@ -406,12 +492,7 @@ public sealed class CheatEngineClientPluginTests
 		TestPlugin plugin = CreatePlugin(events, client, cleanup, builder =>
 		{
 			builder.Configuration["CheatEngineClient:AllowedTableRoots:0"] = Path.GetTempPath();
-			builder.Services.AddSingleton(state);
-			builder.Services.AddSingleton<ProviderOwnedActivationSingleton>();
-			builder.Services.AddScoped<ActivationOwnedDisposable>();
-			builder.Services.AddScoped<IActivationOwnedAlias>(static services => new ActivationOwnedAlias(
-				services.GetRequiredService<ActivationOwnedDisposable>()));
-			builder.Client.AddModule<DisposableOptionsModule>();
+			AddDisposableModule(builder, state);
 		});
 
 		plugin.EnableForTest();
@@ -705,6 +786,16 @@ public sealed class CheatEngineClientPluginTests
 			   ?? throw new InvalidOperationException($"The Core assembly embeds no {key} value.");
 	}
 
+	private static void AddDisposableModule(CheatEnginePluginBuilder builder, DisposableModuleState state)
+	{
+		builder.Services.AddSingleton(state);
+		builder.Services.AddSingleton<ProviderOwnedActivationSingleton>();
+		builder.Services.AddScoped<ActivationOwnedDisposable>();
+		builder.Services.AddScoped<IActivationOwnedAlias>(static services => new ActivationOwnedAlias(
+			services.GetRequiredService<ActivationOwnedDisposable>()));
+		builder.Client.AddModule<DisposableOptionsModule>();
+	}
+
 	private static void AddFailingConstructionRegistrations(CheatEnginePluginBuilder builder, List<string> events)
 	{
 		builder.Configuration.Sources.Add(new ThrowingDisposeConfigurationSource(events));
@@ -790,6 +881,10 @@ public sealed class CheatEngineClientPluginTests
 			_onClientDisabling(client);
 		}
 
+		internal void EnableWithContext(PluginContext context) => OnEnable(context);
+
+		internal void DisableWithContext(PluginContext context) => OnDisable(context);
+
 		internal void EnableForTest()
 		{
 			EnableForHostingTest();
@@ -797,7 +892,7 @@ public sealed class CheatEngineClientPluginTests
 
 		internal void DisableForTest()
 		{
-			OnDisable();
+			DisableForHostingTest();
 		}
 
 		internal ICheatEngineClient GetRequiredClientForTest()
@@ -820,7 +915,7 @@ public sealed class CheatEngineClientPluginTests
 
 		internal void DisableForTest()
 		{
-			OnDisable();
+			DisableForHostingTest();
 		}
 
 		internal ICheatEngineClient GetRequiredClientForTest()
@@ -1318,7 +1413,7 @@ public sealed class CheatEngineClientPluginTests
 
 	private sealed record LogEntry(int EventId, LogLevel Level, string Message, Exception? Exception);
 
-	private sealed class CapturingLoggerProvider : ILoggerProvider
+	private sealed class CapturingLoggerProvider(Action<LogEntry>? onLog = null) : ILoggerProvider
 	{
 		private readonly Lock _gate = new();
 		private readonly List<LogEntry> _entries = [];
@@ -1349,6 +1444,8 @@ public sealed class CheatEngineClientPluginTests
 			{
 				_entries.Add(entry);
 			}
+
+			onLog?.Invoke(entry);
 		}
 
 		private sealed class CapturingLogger(CapturingLoggerProvider owner) : ILogger

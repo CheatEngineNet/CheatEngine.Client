@@ -27,9 +27,9 @@
     (the loaded CheatEngine.SDK.Engine informational version) with the package this build restored, instead of trusting a
     version name. The identity is read at evaluation time, so "dotnet msbuild -getItem:AssemblyMetadata" shows it, from
     files every restored checkout has:
-    - Version and ContentHashSha512: the resolved CheatEngine.SDK entry of this project's packages.lock.json. The version
-      must equal $(CheatEngineSdkVersion) (eng/CheatEngineSdk.props); a locked restore verifies the downloaded package
-      against the content hash.
+    - Version and ContentHashSha512: the resolved CheatEngine.SDK entry of this project's packages.lock.json. Local
+      candidate checks use a private copy with the exact candidate archive hash. Production always reads the committed
+      lock. The version must equal $(CheatEngineSdkVersion) and a locked restore verifies the archive's content hash.
     - SourceCommit: the repository commit that the restored package's nuspec declares, taken only when the restored
       package's .nupkg.metadata content hash equals the lock value (the restored package is the locked one).
     - SupportedMajor: _CheatEngineClientSupportedSdkMajor of eng/CheatEngineSdk.props. The package gate accepts a loaded
@@ -42,6 +42,7 @@
   -->
   <PropertyGroup Label="Consumed CheatEngine.SDK identity" Condition="'$(CheatEngineSdkSourceMode)' != 'true'">
     <_CheatEngineClientSdkLockFile>$(MSBuildThisFileDirectory)packages.lock.json</_CheatEngineClientSdkLockFile>
+    <_CheatEngineClientSdkLockFile Condition="'$(NETCoreSdkVersion)' == '11.0.101' and '$(CheatEngineClientCandidateLockDirectory)' != '' and '$(PRODUCTION_PACKAGES)' != 'true'">$(CheatEngineClientCandidateLockDirectory)/$(MSBuildProjectName).lock.json</_CheatEngineClientSdkLockFile>
     <_CheatEngineClientSdkLockJson Condition="Exists('$(_CheatEngineClientSdkLockFile)')">$([System.IO.File]::ReadAllText('$(_CheatEngineClientSdkLockFile)'))</_CheatEngineClientSdkLockJson>
     <_CheatEngineClientLockedSdkVersion Condition="$([System.Text.RegularExpressions.Regex]::IsMatch('$(_CheatEngineClientSdkLockJson)', '&quot;CheatEngine\.SDK&quot;\s*:\s*\{[^}]*?&quot;resolved&quot;\s*:\s*&quot;[0-9A-Za-z.+-]+&quot;'))">$([System.Text.RegularExpressions.Regex]::Replace('$(_CheatEngineClientSdkLockJson)', '(?s)^.*?&quot;CheatEngine\.SDK&quot;\s*:\s*\{[^}]*?&quot;resolved&quot;\s*:\s*&quot;([0-9A-Za-z.+-]+)&quot;.*$', '$1'))</_CheatEngineClientLockedSdkVersion>
     <_CheatEngineClientLockedSdkContentHash Condition="$([System.Text.RegularExpressions.Regex]::IsMatch('$(_CheatEngineClientSdkLockJson)', '&quot;CheatEngine\.SDK&quot;\s*:\s*\{[^}]*?&quot;contentHash&quot;\s*:\s*&quot;[A-Za-z0-9+/=]+&quot;'))">$([System.Text.RegularExpressions.Regex]::Replace('$(_CheatEngineClientSdkLockJson)', '(?s)^.*?&quot;CheatEngine\.SDK&quot;\s*:\s*\{[^}]*?&quot;contentHash&quot;\s*:\s*&quot;([A-Za-z0-9+/=]+)&quot;.*$', '$1'))</_CheatEngineClientLockedSdkContentHash>

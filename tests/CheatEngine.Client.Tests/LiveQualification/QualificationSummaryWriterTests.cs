@@ -72,12 +72,25 @@ public sealed class QualificationSummaryWriterTests
 			tuple.GetProperty("clientPackages").EnumerateArray().Select(static package => package.GetProperty("id").GetString()));
 		Assert.Equal(new string('d', 64), tuple.GetProperty("qualifiedSourceDigest").GetString());
 		Assert.Equal("b008c8d8", tuple.GetProperty("sdk").GetProperty("bridgeSha256").GetString());
+		Assert.False(tuple.GetProperty("sdk").GetProperty("reviewCandidate").GetBoolean());
 		Assert.Equal("ce-7.7.0.10621-x64-managed-hostfxr", tuple.GetProperty("profile").GetString());
 		Assert.Equal("<run>\\ce\\ce.runtimeconfig.json", tuple.GetProperty("dotnetRuntime").GetString());
 		Assert.Equal("TimedOut", root.GetProperty("sessions")[0].GetProperty("outcome").GetString());
 		Assert.Equal(["Q05", "Q06", "Q43"], root.GetProperty("scenarios").EnumerateArray().Select(static verdict => verdict.GetProperty("id").GetString()));
 		Assert.Equal("Passed", root.GetProperty("capabilities")[0].GetProperty("status").GetString());
 		Assert.True(root.GetProperty("registryRestored").GetBoolean());
+	}
+
+	[Fact]
+	public void LocalSdkRunsAreMarkedAsReviewCandidates()
+	{
+		QualificationTuple tuple = Tuple("Microsoft.NETCore.App 11.0.1") with
+		{
+			SdkReviewCandidate = true
+		};
+		using JsonDocument document = JsonDocument.Parse(QualificationSummaryWriter.Serialize(Summary(tuple), Redaction()));
+
+		Assert.True(document.RootElement.GetProperty("tuple").GetProperty("sdk").GetProperty("reviewCandidate").GetBoolean());
 	}
 
 	[Fact]
@@ -106,7 +119,7 @@ public sealed class QualificationSummaryWriterTests
 		return new QualificationTuple(
 			[new PackageIdentity("CheatEngine.Client.Core", "1.0.0", "cc"), new PackageIdentity("CheatEngine.Client", "1.0.0", "aa")],
 			"0123456789abcdef", new string('d', 64), "2.0.0", "325c47b", "NLEdZ", "b008c8d8", "ce-7.7.0.10621-x64-managed-hostfxr", "7.7.0.10621",
-			"9727076D", [new TargetIdentity("gtutorial-x86_64.exe", "2DABEFFD")], runtime, "10.0.26200.0");
+			"9727076D", [new TargetIdentity("gtutorial-x86_64.exe", "2DABEFFD")], runtime, "10.0.26200.0", SdkReviewCandidate: false);
 	}
 
 	private static QualificationReceipt Receipt(string scenario, string check, ReceiptStatus status)

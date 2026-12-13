@@ -34,6 +34,8 @@
   </Folder>
   <Folder Name="/eng/dotnet11/">
     <File Path="eng/dotnet11/locks.targets" />
+    <File Path="eng/dotnet11/New-SdkCandidate.ps1" />
+    <File Path="eng/dotnet11/Test-PackageConsumer.ps1" />
     <File Path="eng/dotnet11/Verify.ps1" />
   </Folder>
   <Folder Name="/src/">

@@ -8,7 +8,7 @@ namespace CheatEngine.Client.Tests.LiveQualification;
 ///     consumer at run time, never committed, and references CheatEngine.SDK 1.x from nuget.org and nothing of the Client.
 ///     Its only export, <see cref="IdentityGlobal" />, reports its identity as booleans (plan A12): the SDK Hosting major it
 ///     loaded, whether its native bridge equals the one its package ships, whether it runs outside the default load
-///     context, and whether a CheatEngine.SDK.Hosting of major 2 is loaded in another context. No version literal, hash or
+///     context, and whether a CheatEngine.SDK.Hosting of major 3 is loaded in another context. No version literal, hash or
 ///     path of the retired package appears in its output, so no receipt can carry one.
 /// </summary>
 /// <remarks>
@@ -20,7 +20,7 @@ namespace CheatEngine.Client.Tests.LiveQualification;
 /// </remarks>
 internal static partial class NeighbourPluginSource
 {
-	/// <summary>The CheatEngine.SDK version the neighbour references: the previous major.</summary>
+	/// <summary>The original SDK 1.x package used to test isolation from Client plugins.</summary>
 	internal const string SdkVersion = "1.0.0";
 
 	/// <summary>The assembly name of the neighbour.</summary>
@@ -99,12 +99,12 @@ internal static partial class NeighbourPluginSource
 			        bool otherMajorLoaded = AssemblyLoadContext.All
 			            .Where(context => !ReferenceEquals(context, own))
 			            .SelectMany(static context => context.Assemblies)
-			            .Any(static assembly => assembly.GetName() is { Name: "CheatEngine.SDK.Hosting", Version.Major: 2 });
+			            .Any(static assembly => assembly.GetName() is { Name: "CheatEngine.SDK.Hosting", Version.Major: 3 });
 			        return "Sdk1Neighbour=Answering" +
 			               "; SdkHostingMajorIs1=" + (hosting.GetName().Version?.Major == 1) +
 			               "; BridgeMatchesPackage=" + BridgeMatchesPackage() +
 			               "; OwnLoadContextIsNotDefault=" + (own is not null && !ReferenceEquals(own, AssemblyLoadContext.Default)) +
-			               "; SdkHostingMajor2LoadedElsewhere=" + otherMajorLoaded;
+			               "; SdkHostingMajor3LoadedElsewhere=" + otherMajorLoaded;
 			    }
 
 			    private static bool BridgeMatchesPackage()

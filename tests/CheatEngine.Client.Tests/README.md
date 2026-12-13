@@ -28,7 +28,7 @@ Release leg points `CHEATENGINE_CLIENT_PACKAGE_SOURCE` at the packages it upload
 instead of packing its own. Locally, without the variable, the tests pack the repository into a temporary feed.
 `PackagedClientFeedFixture` restores and builds everything once, from folders outside any repository, with an isolated
 NuGet global packages folder and package source mapping (`CheatEngine.Client*` from the local feed only, everything
-else from nuget.org). Every fact writes its evidence (package, bridge and hash values) to the test output, which the
+else from nuget.org unless the pinned SDK candidate feed is selected). Every fact writes its evidence (package, bridge and hash values) to the test output, which the
 TRX report keeps. The facts prove that:
 
 - `SevenPackagesAndFiveSymbolPackagesAreProduced`, `EveryClientPackageSharesOneVersion` and
@@ -169,7 +169,7 @@ One session runs in this order:
    `HKCU\Software\CheatEngine.Client.Tests\<guid>` with a temporary folder. The installation is then copied to
    `<run>/ce` and verified again.
 4. `PluginBundleBuilder` compiles the harness sources in an isolated consumer outside any repository, against the
-   packed `CheatEngine.Client` of `CHEATENGINE_CLIENT_PACKAGE_SOURCE` and `CheatEngine.SDK` from nuget.org
+   packed `CheatEngine.Client` of `CHEATENGINE_CLIENT_PACKAGE_SOURCE` and `CheatEngine.SDK` from the selected SDK feed
    (`PackagedClientFeedFixture`), and deploys the complete closure under `<run>/sessions/<session>/plugins/`
    for the recorded sessions.
 5. `TargetLauncher` starts the sandbox's gtutorial after checking its hash, and records its process id, start time and
@@ -261,13 +261,27 @@ The release gate is Q09, Q10, Q40, Q43, Q44, Q45 and Q46 on the host, plus Q48 i
 sessions share one run directory, one `receipts.jsonl` and one `summary.json`, rewritten after each session. Stay at the workstation during live runs.
 A missing toggle stays NotExecuted. A driver error or the wrong observed state fails the check. Q43 requires
 the lifecycle sink to show a disable. The Q05 identification check reads the `CheatEngineSdkIdentification` line
-that CheatEngine.SDK 2.0.0 writes through its debug output sink. A live fact fails when a check fails or the workstation
+that CheatEngine.SDK 3.0.0 writes through its debug output sink. A live fact fails when a check fails or the workstation
 is not left as it was; a NotExecuted check is recorded, never turned into a pass. Run one session with the opt-in above
 and `--filter-trait Session=S1` (up to `S6`). Run all the recorded sessions with
 `--filter-trait Category=LiveQualification --filter-not-trait Session=S0`, the command `RELEASING.md` gives: it leaves
 out the S0 spike, whose receipts are never committed.
 
-Run it from the repository root, in PowerShell, with Cheat Engine, every gtutorial and DebugView closed:
+For a **local SDK 3 review build**, follow [Try the draft](../../MIGRATION.md#try-the-draft) through the
+Client pack step. Keep that PowerShell session and use the two feeds below in place of the published-package
+restore, build and pack commands. Use an x64 Cheat Engine host configured for .NET 11. The template runs on
+its default target. S5 builds the legacy neighbour in its own SDK 1.0.0 cache.
+
+```powershell
+$env:CHEATENGINE_CLIENT_PACKAGE_SOURCE = "$review/client"
+$env:CHEATENGINE_SDK_PACKAGE_SOURCE = "$review/sdk"
+$env:CHEATENGINE_CLIENT_TEST_LOCKS = "$review/locks"
+```
+
+A review run records `tuple.sdk.reviewCandidate = true`. It can demonstrate host behavior, but release claims
+require the reviewed, signed SDK. Close the private feed session before testing a published release.
+
+For **published SDK verification**, run from the repository root with Cheat Engine, every gtutorial and DebugView closed.
 
 ```powershell
 $env:CheatEngineSdkSourceMode = 'false'

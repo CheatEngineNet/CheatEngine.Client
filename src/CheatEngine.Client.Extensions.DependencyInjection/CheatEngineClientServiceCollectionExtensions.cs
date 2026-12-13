@@ -28,8 +28,8 @@ namespace CheatEngine.Client.Extensions.DependencyInjection;
 /// <remarks>
 ///     This package is the composition layer of CheatEngine.Client.Hosting: <c>CheatEnginePluginBuilder</c> calls
 ///     <c>AddCheatEngineClient</c> once for each activation provider, which Hosting builds, validates and disposes around
-///     one Cheat Engine enable epoch. Calling these methods on a collection whose provider Hosting does not own is not
-///     supported in 1.0: the Client services would outlive or precede the SDK plugin context they capture.
+///     one Cheat Engine enable epoch. Only Hosting supplies the context for that enable. Resolving a Client from an
+///     unrelated provider fails even while another plugin is active.
 /// </remarks>
 public static class CheatEngineClientServiceCollectionExtensions
 {
@@ -50,7 +50,11 @@ public static class CheatEngineClientServiceCollectionExtensions
 		services.TryAddEnumerable(
 			ServiceDescriptor
 				.Singleton<IValidateOptions<CheatEngineClientOptions>, CheatEngineClientOptionsSemanticValidator>());
-		AddCoreServices(services);
+		AddActivationServices(services);
+		AddRuntimeAndProcesses(services);
+		AddMemoryAndScanning(services);
+		AddInspectionAndTables(services);
+		AddLuaAndClient(services);
 
 		return new CheatEngineClientBuilder(services);
 	}
@@ -102,16 +106,14 @@ public static class CheatEngineClientServiceCollectionExtensions
 		return services.AddCheatEngineClient().Configure(configure);
 	}
 
-	private static void AddCoreServices(IServiceCollection services)
+	private static void AddActivationServices(IServiceCollection services)
 	{
-		// Every descriptor is a direct construction path. The client never scans assemblies, resolves arbitrary types,
-		// or creates a nested provider; Core internals are visible only to this composition assembly.
-		// The Core diagnostics of this activation log through the activation's own logger factory (audit ch.24); Core
-		// itself references no logging assembly. The sink is a registration of its own, which the lifetime resolves.
+		// Hosting supplies one context for this provider. Never fall back to another plugin's active context.
 		services.TryAddSingleton<LoggerCoreDiagnostics>(static serviceProvider =>
 			new LoggerCoreDiagnostics(serviceProvider.GetRequiredService<ILoggerFactory>()));
 		services.TryAddSingleton<CoreLifetime>(static serviceProvider =>
-			CoreLifetime.Capture(serviceProvider.GetRequiredService<LoggerCoreDiagnostics>()));
+			CoreLifetime.Capture(serviceProvider.GetService<ICoreLifetimeContext>(),
+				serviceProvider.GetRequiredService<LoggerCoreDiagnostics>()));
 		services.TryAddSingleton<ICheatEngineClientActivationCleanup>(static serviceProvider =>
 			new CheatEngineClientActivationCleanup(serviceProvider.GetRequiredService<CoreLifetime>()));
 		services.TryAddSingleton<CoreClientPolicy>(static serviceProvider =>
@@ -128,94 +130,104 @@ public static class CheatEngineClientServiceCollectionExtensions
 				enableAutoAssemblerPatches);
 		});
 
-		services.TryAddSingleton<SdkMainThreadDispatcher>(static serviceProvider =>
+		AddService<ICheatEngineDispatcher, SdkMainThreadDispatcher>(services, static serviceProvider =>
 			new SdkMainThreadDispatcher(serviceProvider.GetRequiredService<CoreLifetime>()));
-		services.TryAddSingleton<ICheatEngineDispatcher>(static serviceProvider =>
-			serviceProvider.GetRequiredService<SdkMainThreadDispatcher>());
+	}
 
-		services.TryAddSingleton<RuntimeClient>(static serviceProvider =>
+	private static void AddRuntimeAndProcesses(IServiceCollection services)
+	{
+		services.TryAddSingleton<IProcessHost>(static _ => new LocalProcessHost());
+		services.TryAddSingleton<IRuntimeObservationPort>(SdkRuntimeObservationPort.Instance);
+		services.TryAddSingleton<IProcessSelectionPort>(SdkProcessSelectionPort.Instance);
+
+		AddService<ICheatEngineRuntime, RuntimeClient>(services, static serviceProvider =>
 			new RuntimeClient(
 				serviceProvider.GetRequiredService<SdkMainThreadDispatcher>(),
 				serviceProvider.GetRequiredService<CoreLifetime>(),
-				serviceProvider.GetRequiredService<CoreClientPolicy>()));
-		services.TryAddSingleton<ICheatEngineRuntime>(static serviceProvider =>
-			serviceProvider.GetRequiredService<RuntimeClient>());
+				serviceProvider.GetRequiredService<CoreClientPolicy>(),
+				serviceProvider.GetRequiredService<IRuntimeObservationPort>()));
 
-		services.TryAddSingleton<LocalProcessHost>();
-		services.TryAddSingleton<ProcessClient>(static serviceProvider =>
+		AddService<IProcessClient, ProcessClient>(services, static serviceProvider =>
 			new ProcessClient(
 				serviceProvider.GetRequiredService<SdkMainThreadDispatcher>(),
-				serviceProvider.GetRequiredService<LocalProcessHost>(),
-				SdkRuntimeObservationPort.Instance,
-				SdkProcessSelectionPort.Instance,
+				serviceProvider.GetRequiredService<IProcessHost>(),
+				serviceProvider.GetRequiredService<IRuntimeObservationPort>(),
+				serviceProvider.GetRequiredService<IProcessSelectionPort>(),
 				serviceProvider.GetRequiredService<CoreLifetime>()));
-		services.TryAddSingleton<IProcessClient>(static serviceProvider =>
-			serviceProvider.GetRequiredService<ProcessClient>());
+	}
 
-		services.TryAddSingleton<MemoryClient>(static serviceProvider =>
-		{
-			CheatEngineClientOptions options =
-				serviceProvider.GetRequiredService<IOptions<CheatEngineClientOptions>>().Value;
-			return new MemoryClient(
+	private static void AddMemoryAndScanning(IServiceCollection services)
+	{
+		services.TryAddSingleton<IMemoryCodecContextPort>(SdkMemoryCodecContextPort.Instance);
+		services.TryAddSingleton<IAobScanPort>(static _ => new SdkAobScanPort());
+		services.TryAddSingleton<IValueScanPort>(SdkValueScanPort.Instance);
+		services.TryAddSingleton<IAllocationPort>(SdkAllocationPort.Instance);
+		services.TryAddSingleton<IInstructionPort>(SdkInstructionPort.Instance);
+
+		AddService<IMemoryClient, MemoryClient>(services, static serviceProvider =>
+			new MemoryClient(
 				serviceProvider.GetRequiredService<SdkMainThreadDispatcher>(),
 				serviceProvider.GetRequiredService<CoreLifetime>(),
-				options.MemoryResourceLimits);
-		});
-		services.TryAddSingleton<IMemoryClient>(static serviceProvider =>
-			serviceProvider.GetRequiredService<MemoryClient>());
+				serviceProvider.GetRequiredService<IMemoryCodecContextPort>(),
+				serviceProvider.GetRequiredService<IOptions<CheatEngineClientOptions>>().Value.MemoryResourceLimits));
 
-		services.TryAddSingleton<PatternScanner>(static serviceProvider =>
-			new PatternScanner(serviceProvider.GetRequiredService<SdkMainThreadDispatcher>()));
-		services.TryAddSingleton<IPatternScanner>(static serviceProvider =>
-			serviceProvider.GetRequiredService<PatternScanner>());
+		AddService<IPatternScanner, PatternScanner>(services, static serviceProvider =>
+			new PatternScanner(serviceProvider.GetRequiredService<SdkMainThreadDispatcher>(),
+				serviceProvider.GetRequiredService<IAobScanPort>()));
 
-		services.TryAddSingleton<ValueScanner>(static serviceProvider =>
+		AddService<IValueScanner, ValueScanner>(services, static serviceProvider =>
 			new ValueScanner(serviceProvider.GetRequiredService<SdkMainThreadDispatcher>(),
-				serviceProvider.GetRequiredService<ProcessClient>()));
-		services.TryAddSingleton<IValueScanner>(static serviceProvider =>
-			serviceProvider.GetRequiredService<ValueScanner>());
+				serviceProvider.GetRequiredService<ProcessClient>(),
+				serviceProvider.GetRequiredService<IValueScanPort>()));
 
-		services.TryAddSingleton<AllocationClient>(static serviceProvider =>
+		AddService<IAllocationClient, AllocationClient>(services, static serviceProvider =>
 			new AllocationClient(serviceProvider.GetRequiredService<SdkMainThreadDispatcher>(),
-				serviceProvider.GetRequiredService<ProcessClient>()));
-		services.TryAddSingleton<IAllocationClient>(static serviceProvider =>
-			serviceProvider.GetRequiredService<AllocationClient>());
+				serviceProvider.GetRequiredService<ProcessClient>(),
+				serviceProvider.GetRequiredService<IAllocationPort>()));
 
-		services.TryAddSingleton<AssemblyClient>(static serviceProvider =>
-		{
-			CheatEngineClientOptions options =
-				serviceProvider.GetRequiredService<IOptions<CheatEngineClientOptions>>().Value;
-			return new AssemblyClient(
+		AddService<IAssemblyClient, AssemblyClient>(services, static serviceProvider =>
+			new AssemblyClient(
 				serviceProvider.GetRequiredService<SdkMainThreadDispatcher>(),
 				serviceProvider.GetRequiredService<CoreLifetime>(),
-				options.MemoryResourceLimits);
-		});
-		services.TryAddSingleton<IAssemblyClient>(static serviceProvider =>
-			serviceProvider.GetRequiredService<AssemblyClient>());
+				serviceProvider.GetRequiredService<IOptions<CheatEngineClientOptions>>().Value.MemoryResourceLimits,
+				serviceProvider.GetRequiredService<IInstructionPort>()));
+	}
 
-		services.TryAddSingleton<InspectionClient>(static serviceProvider =>
+	private static void AddInspectionAndTables(IServiceCollection services)
+	{
+		services.TryAddSingleton<IInspectionPort>(static _ => new SdkInspectionPort());
+		services.TryAddSingleton<ITableRecordMutationPort>(static _ => new SdkTableRecordMutationPort());
+		services.TryAddSingleton<ITableFilePort>(SdkTableFilePort.Instance);
+		AddService<ITableRecordLookupPort, SdkTableRecordLookupPort>(services,
+			static _ => new SdkTableRecordLookupPort());
+		services.TryAddSingleton<ITableHierarchyPort>(static serviceProvider =>
+			serviceProvider.GetRequiredService<SdkTableRecordLookupPort>());
+
+		AddService<IInspectionClient, InspectionClient>(services, static serviceProvider =>
 			new InspectionClient(
 				serviceProvider.GetRequiredService<SdkMainThreadDispatcher>(),
-				serviceProvider.GetRequiredService<CoreLifetime>()));
-		services.TryAddSingleton<IInspectionClient>(static serviceProvider =>
-			serviceProvider.GetRequiredService<InspectionClient>());
+				serviceProvider.GetRequiredService<CoreLifetime>(),
+				serviceProvider.GetRequiredService<IInspectionPort>()));
 
-		services.TryAddSingleton<TableClient>(static serviceProvider =>
+		AddService<ITableClient, TableClient>(services, static serviceProvider =>
 			new TableClient(
 				serviceProvider.GetRequiredService<SdkMainThreadDispatcher>(),
 				serviceProvider.GetRequiredService<CoreClientPolicy>(),
-				lifetime: serviceProvider.GetRequiredService<CoreLifetime>()));
-		services.TryAddSingleton<ITableClient>(static serviceProvider =>
-			serviceProvider.GetRequiredService<TableClient>());
+				serviceProvider.GetRequiredService<ITableRecordMutationPort>(),
+				serviceProvider.GetRequiredService<CoreLifetime>(),
+				serviceProvider.GetRequiredService<ITableRecordLookupPort>(),
+				serviceProvider.GetRequiredService<ITableFilePort>(),
+				serviceProvider.GetRequiredService<ITableHierarchyPort>()));
+	}
 
-		services.TryAddSingleton<LuaClient>(static serviceProvider =>
+	private static void AddLuaAndClient(IServiceCollection services)
+	{
+		AddService<ILuaClient, LuaClient>(services, static serviceProvider =>
 			new LuaClient(
 				serviceProvider.GetRequiredService<SdkMainThreadDispatcher>(),
 				serviceProvider.GetRequiredService<CoreLifetime>()));
-		services.TryAddSingleton<ILuaClient>(static serviceProvider =>
-			serviceProvider.GetRequiredService<LuaClient>());
 
-		services.TryAddSingleton<CheatEngineClient>(static serviceProvider =>
+		AddService<ICheatEngineClient, CheatEngineClient>(services, static serviceProvider =>
 		{
 			CoreLifetime lifetime = serviceProvider.GetRequiredService<CoreLifetime>();
 			ICheatEngineRuntime runtime = serviceProvider.GetRequiredService<ICheatEngineRuntime>();
@@ -244,7 +256,15 @@ public static class CheatEngineClientServiceCollectionExtensions
 					allocations,
 					assembly));
 		});
-		services.TryAddSingleton<ICheatEngineClient>(static serviceProvider =>
-			serviceProvider.GetRequiredService<CheatEngineClient>());
+	}
+
+	// Internal consumers and the public contract share one implementation per enable. Honor explicit overrides.
+	private static void AddService<TContract, TImplementation>(
+		IServiceCollection services, Func<IServiceProvider, TImplementation> create)
+		where TContract : class
+		where TImplementation : class, TContract
+	{
+		services.TryAddSingleton<TImplementation>(create);
+		services.TryAddSingleton<TContract>(static provider => provider.GetRequiredService<TImplementation>());
 	}
 }

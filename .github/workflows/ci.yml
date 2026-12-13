@@ -435,7 +435,9 @@ jobs:
       - name: Install both SDKs
         uses: ./.github/actions/setup-dotnet
       - name: Verify both graphs and package consumption
-        run: ./eng/dotnet11/Verify.ps1
+        env:
+          PRODUCTION_PACKAGES: ${{ inputs.production-packages }}
+        run: ./eng/dotnet11/Verify.ps1 -SdkCandidate:($env:PRODUCTION_PACKAGES -ne 'true')
       - name: Build and test the .NET 10 source graph
         run: |
           Copy-Item eng/dotnet10/global.json global.json

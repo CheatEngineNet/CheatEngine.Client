@@ -204,20 +204,20 @@
       "cheatengine.client.abstractions": {
         "type": "Project",
         "dependencies": {
-          "CheatEngine.SDK": "[2.0.2, 3.0.0)"
+          "CheatEngine.SDK": "[3.0.0, 4.0.0)"
         }
       },
       "cheatengine.client.fluent": {
         "type": "Project",
         "dependencies": {
-          "CheatEngine.Client.Abstractions": "[1.2.0, )"
+          "CheatEngine.Client.Abstractions": "[2.0.0, )"
         }
       },
       "CheatEngine.SDK": {
         "type": "CentralTransitive",
-        "requested": "[2.0.2, )",
-        "resolved": "2.0.2",
-        "contentHash": "1g5KK0aG4wONIk0mkbaEV7QdA/r3KlgK7KHJUgNNi13h8nCX1xGpTL2EKmaFCmpF25N64c4UXFbQ/JrSGAU0nA=="
+        "requested": "[3.0.0, )",
+        "resolved": "3.0.0",
+        "contentHash": "nilxRwU9fmdBjlzmk+YA96kqK+OR56o3LzG0UyN0XuC/6nESFRy2K76t/n9TtNdod0Fx+ejoGhgQ1ZwFz2roqA=="
       },
       "Microsoft.Extensions.Logging.Abstractions": {
         "type": "CentralTransitive",

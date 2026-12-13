@@ -4,7 +4,9 @@
 
 | Version | Supported | Requires CheatEngine.SDK |
 |---|---|---|
-| 1.2.x | Yes | `[2.0.2, 3.0.0)` |
+| 2.0.x | Under review | [3.0.0, 4.0.0) |
+| 2.0 draft | Development fixes only | 3.0.0 candidate from the pinned SDK checkout |
+| 1.2.x | Yes | 2.0.2 or newer in the 2.x line |
 | Earlier releases | Update to the latest 1.2.x patch | See the corresponding release |
 
 Security fixes ship as a new version of all seven Client packages on the current 1.2.x line. A new

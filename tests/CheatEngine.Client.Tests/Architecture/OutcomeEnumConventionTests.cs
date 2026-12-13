@@ -8,7 +8,7 @@ using ReflectionAssembly = System.Reflection.Assembly;
 namespace CheatEngine.Client.Tests.Architecture;
 
 /// <summary>
-///     The enum charter of the 1.x public surface: every public enum of a shipped Client assembly is backed by
+///     The enum charter of the 2.x public surface: every public enum of a shipped Client assembly is backed by
 ///     <see cref="int" />, declares every value explicitly and defines zero, and is exactly one of two kinds. An outcome
 ///     enum reports what happened or was observed: its name ends in <c>Kind</c>, <c>Status</c>, <c>State</c>,
 ///     <c>Effect</c> or <c>Scope</c> (or it is listed in <see cref="OutcomeEnumsWithoutSuffix" />) and it has

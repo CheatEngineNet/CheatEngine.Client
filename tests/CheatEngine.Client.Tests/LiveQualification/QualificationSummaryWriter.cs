@@ -42,6 +42,7 @@ internal sealed record TargetIdentity(string Name, string Sha256);
 /// <param name="Targets">The targets.</param>
 /// <param name="DotNetRuntime">The .NET runtime the host is configured for.</param>
 /// <param name="OperatingSystemBuild">The Windows build.</param>
+/// <param name="SdkReviewCandidate">Whether this run used a local SDK candidate and cannot qualify a release.</param>
 internal sealed record QualificationTuple(
 	IReadOnlyList<PackageIdentity> ClientPackages,
 	string ClientCommit,
@@ -55,7 +56,8 @@ internal sealed record QualificationTuple(
 	string CheatEngineSha256,
 	IReadOnlyList<TargetIdentity> Targets,
 	string DotNetRuntime,
-	string OperatingSystemBuild);
+	string OperatingSystemBuild,
+	bool SdkReviewCandidate);
 
 /// <summary>One session of the run.</summary>
 /// <param name="Session">The session id.</param>
@@ -232,6 +234,7 @@ internal static class QualificationSummaryWriter
 		json.WriteString("commit", tuple.SdkCommit);
 		json.WriteString("contentHash", tuple.SdkContentHash);
 		json.WriteString("bridgeSha256", tuple.SdkBridgeSha256);
+		json.WriteBoolean("reviewCandidate", tuple.SdkReviewCandidate);
 		json.WriteEndObject();
 		json.WriteString("profile", tuple.Profile);
 		json.WriteStartObject("cheatEngine");

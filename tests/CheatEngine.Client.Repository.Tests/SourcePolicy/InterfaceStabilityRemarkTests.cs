@@ -5,9 +5,9 @@ using CheatEngine.Client.Repository.Tests.Infrastructure;
 namespace CheatEngine.Client.Repository.Tests.SourcePolicy;
 
 /// <summary>
-///     The 1.x versioning policy depends on one fact per public interface: <b>Call-only</b> interfaces (the Client
+///     The 2.x versioning policy depends on one fact per public interface: <b>Call-only</b> interfaces (the Client
 ///     implements them) may gain members in a minor release, <b>Implementable</b> interfaces (applications implement
-///     them) are frozen for 1.x. Every public interface states which it is, and the versioning sections of the root and
+///     them) are frozen for 2.x. Every public interface states which it is, and the versioning sections of the root and
 ///     facade READMEs name exactly the implementable ones.
 /// </summary>
 public sealed partial class InterfaceStabilityRemarkTests
@@ -15,7 +15,7 @@ public sealed partial class InterfaceStabilityRemarkTests
 	private const int RegexTimeoutMilliseconds = 1000;
 	private const string CallOnlyMarker = "<b>Call-only.</b>";
 	private const string ImplementableMarker = "<b>Implementable.</b>";
-	private const string FrozenBullet = "- **Frozen for all of 1.x:**";
+	private const string FrozenBullet = "- **Frozen for all of 2.x:**";
 
 	private static readonly string[] VersioningReadmes = ["README.md", "CLIENT-GUIDE.md", "src/CheatEngine.Client/README.md"];
 
