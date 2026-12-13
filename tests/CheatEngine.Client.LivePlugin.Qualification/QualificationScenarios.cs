@@ -124,7 +124,13 @@ internal static partial class QualificationScenarios
 
 			if (!active.Client.Processes.TryRefresh(out ProcessSnapshot process, out CheatEngineFailure failure))
 			{
-				return observation.Boolean("ok", false).Failure("failure", failure).Complete();
+				observation.Failure("failure", failure);
+				if (IsFileSelection(active, failure))
+				{
+					observation.BeginObject("runtime").String("backend", nameof(TargetBackend.FileAsProcess)).EndObject();
+				}
+
+				return observation.Boolean("ok", false).Complete();
 			}
 
 			observation.BeginObject("process")
@@ -250,8 +256,10 @@ internal static partial class QualificationScenarios
 
 			QualificationSession.Logs.DeclareSensitive(pattern);
 			int limit = maxResults > 0 ? (int) Math.Min(maxResults, MaximumResultLimit) : DefaultResultLimit;
-			ModuleName? module = string.IsNullOrWhiteSpace(moduleName) ? null : new ModuleName(moduleName);
-			AobScanRequest request = new(aobPattern, limit, module);
+			bool fileHeader = moduleName == "@file-header";
+			ModuleName? module = fileHeader || string.IsNullOrWhiteSpace(moduleName) ? null : new ModuleName(moduleName);
+			AobScanRange? range = fileHeader ? new AobScanRange(new Address(0), new Address(0)) : null;
+			AobScanRequest request = new(aobPattern, limit, module, range);
 			using CancellationTokenSource? cancellation = cancelAfterMs > 0
 				? new CancellationTokenSource(TimeSpan.FromMilliseconds(cancelAfterMs))
 				: null;
@@ -269,6 +277,7 @@ internal static partial class QualificationScenarios
 				.BeginObject("request")
 				.Number("patternLength", aobPattern.ByteLength)
 				.Boolean("moduleFilter", module is not null)
+				.Boolean("fileHeader", fileHeader)
 				.Number("limit", limit)
 				.Number("cancelAfterMs", cancelAfterMs)
 				.EndObject()
@@ -299,6 +308,7 @@ internal static partial class QualificationScenarios
 									(counts.UnreadHostRowCount > 0 ||
 									 counts.ExaminedCount - counts.FilteredOutCount > (ulong) counts.MaterializedCount);
 			observation.BeginObject("checks")
+				.Boolean("onlyFileHeader", fileHeader && outcome.IsSuccess && !truncated && matches is [0])
 				.Boolean("truncationExplicit", outcome.IsSuccess && truncated && truncationProven && matches.Count <= limit)
 				.Boolean("copiedBelowLimit", outcome.IsSuccess && truncated && matches.Count < limit)
 				.Boolean("cancellationHonest", (cancelled && outcome.Result is null) || (outcome.IsSuccess && !truncated))
@@ -340,8 +350,11 @@ internal static partial class QualificationScenarios
 					[0x41, 0x00, 0x42, 0x00, 0x00, 0x43]),
 				"utf8-multibyte" => StringRoundTrip(observation, active, processId, scratch + Utf8Offset,
 					"Qualification éü 漢字 🙂", wide: false),
-				"utf16-with-nul" => StringRoundTrip(observation, active, processId, scratch + Utf16Offset,
-					"A\0Bé", wide: true),
+				"utf16-text" => StringRoundTrip(observation, active, processId, scratch + Utf16Offset,
+					"ABé", wide: true),
+				// CE's string globals can stop at NUL. Exercise a separate length-delimited UTF-16LE field.
+				"utf16-with-nul" => BytesRoundTrip(observation, active, processId, scratch + Utf16Offset,
+					[0x41, 0x00, 0x00, 0x00, 0x42, 0x00, 0xE9, 0x00], expectedUtf16: "A\0Bé"),
 				"int32-minus-one" => Int32RoundTrip(observation, active, processId, scratch + Int32Offset, -1),
 				"uint32-max" => UInt32RoundTrip(observation, active, processId, scratch + UInt32Offset, uint.MaxValue),
 				"int64-limits" => Int64RoundTrip(observation, active, processId, scratch + Int64Offset),
@@ -620,9 +633,9 @@ internal static partial class QualificationScenarios
 			}
 
 			AuthorizationDecision gate = QualificationSession.Authorization;
-			bool observed = active.Client.Processes.TryRefresh(out ProcessSnapshot process, out _);
+			bool observed = active.Client.Processes.TryRefresh(out ProcessSnapshot process, out CheatEngineFailure failure);
 			int processId = observed ? process.Id.Value : 0;
-			bool fileAsProcess = observed && process.Backend == TargetBackend.FileAsProcess;
+			bool fileAsProcess = scope == MutationScope.FileAsProcessTarget && !observed && IsFileSelection(active, failure);
 			WriteRefusal refusal = QualificationWriteGuard.EvaluateScope(gate, scope, processId, fileAsProcess);
 			if (refusal == WriteRefusal.NotAuthorized)
 			{
@@ -634,6 +647,14 @@ internal static partial class QualificationScenarios
 				? body(observation, active, processId)
 				: observation.Boolean("ok", false).String("refusal", refusal.ToString()).Complete();
 		});
+	}
+
+	// A file has a runtime backend but no qualified process identity. Require both independent observations.
+	private static bool IsFileSelection(QualificationSession.ActiveClient active, CheatEngineFailure failure)
+	{
+		return failure is { Kind: CheatEngineFailureKind.TargetIdentityUnavailable, HostEffect: CheatEngineHostEffect.Completed } &&
+			   active.Client.Runtime.TryGetSnapshot(out CheatEngineRuntimeSnapshot snapshot, out _) &&
+			   snapshot.Platform.TargetBackend == TargetBackend.FileAsProcess;
 	}
 
 	private static string Guarded(string function, Func<QualificationObservation, string> body)
@@ -782,7 +803,7 @@ internal static partial class QualificationScenarios
 	}
 
 	private static string BytesRoundTrip(QualificationObservation observation, QualificationSession.ActiveClient active,
-		int processId, Address address, byte[] payload)
+		int processId, Address address, byte[] payload, string? expectedUtf16 = null)
 	{
 		if (!GuardWrite(observation, processId, address, payload.Length) ||
 			!TryReadOriginal(observation, active, address, payload.Length, out ImmutableArray<byte> original))
@@ -798,6 +819,16 @@ internal static partial class QualificationScenarios
 		observation.Boolean("ok", written && read).Number("writtenLength", payload.Length)
 			.Number("readLength", read ? readBack.Length : 0)
 			.Boolean("bytesEqual", read && readBack.AsSpan().SequenceEqual(payload));
+		if (expectedUtf16 is not null)
+		{
+			string? text = read ? Encoding.Unicode.GetString(readBack.AsSpan()) : null;
+			observation.String("encoding", "Utf16").String("textSource", "Utf16Bytes")
+				.Number("expectedByteLength", payload.Length)
+				.Boolean("textRead", read)
+				.Boolean("textEqual", string.Equals(text, expectedUtf16, StringComparison.Ordinal))
+				.Number("textLength", text?.Length ?? -1);
+		}
+
 		WriteFailures(observation, written ? null : failure, read ? null : readFailure);
 		return observation.Complete();
 	}
@@ -814,21 +845,24 @@ internal static partial class QualificationScenarios
 		}
 
 		MemoryStringEncoding encoding = wide ? MemoryStringEncoding.Utf16 : MemoryStringEncoding.Utf8;
+		// UTF-8 is bounded in bytes and UTF-16 in code units for the write request.
+		int writeLimit = wide ? value.Length : expected.Length;
 		bool written = active.Client.Memory.TryWriteString(
-			new MemoryStringWriteRequest(address, value, expected.Length, encoding), out CheatEngineFailure failure);
+			new MemoryStringWriteRequest(address, value, writeLimit, encoding), out CheatEngineFailure failure);
 		bool readBytes = active.Client.Memory.TryReadBytes(new MemoryBytesReadRequest(address, expected.Length),
 			out ImmutableArray<byte> readBack, out CheatEngineFailure readFailure);
 		bool readText = active.Client.Memory.TryReadString(
-			new MemoryStringReadRequest(address, value.Length, encoding), out string? text, out _);
+			new MemoryStringReadRequest(address, expected.Length, encoding), out string? text, out CheatEngineFailure textFailure);
 		Restore(observation, active, address, original);
-		observation.Boolean("ok", written && readBytes)
+		observation.Boolean("ok", written && readBytes && readText)
 			.String("encoding", wide ? "Utf16" : "Utf8")
+			.String("textSource", "HostString")
 			.Number("expectedByteLength", expected.Length)
 			.Boolean("bytesEqual", readBytes && readBack.AsSpan().SequenceEqual(expected))
 			.Boolean("textRead", readText)
 			.Boolean("textEqual", readText && string.Equals(text, value, StringComparison.Ordinal))
 			.Number("textLength", readText ? text!.Length : -1);
-		WriteFailures(observation, written ? null : failure, readBytes ? null : readFailure);
+		WriteFailures(observation, written ? null : failure, !readBytes ? readFailure : !readText ? textFailure : null);
 		return observation.Complete();
 	}
 

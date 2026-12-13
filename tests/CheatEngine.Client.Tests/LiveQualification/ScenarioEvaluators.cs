@@ -39,9 +39,8 @@ internal sealed record QualificationCheck(
 /// <summary>
 ///     The C# evaluators of every live check. Each reads the driver transcript (the harness's JSON observations and the
 ///     driver's own steps), the debug output, the lifecycle sink and the runner's facts, and returns Passed, Failed or
-///     NotExecuted with the facts it rests on. A missing step is NotExecuted, never a pass; a check that needs an operator
-///     toggle stays NotExecuted unless the driver observed the toggle done; nothing is inferred from a count that varies
-///     with the loaded modules (Q28 compares the bounded result with the global result inside the module).
+///     NotExecuted with the facts it rests on. A missing step is NotExecuted. A Settings transition must report
+///     the expected export state. Q28 compares the bounded result with the global result inside the module.
 /// </summary>
 [SupportedOSPlatform("windows")]
 internal static class ScenarioEvaluators
@@ -50,7 +49,7 @@ internal static class ScenarioEvaluators
 	/// <summary>The start of the identification line in the debug output (SDK <c>DebugOutputLogSink</c> and <c>LoadIdentification</c>).</summary>
 	internal const string IdentificationPrefix = "[CheatEngine.SDK.Hosting] Information: CheatEngineSdkIdentification: ";
 
-	private const string NoDisable = "the lifecycle sink records no disabled enable: no operator toggle ran, and what " +
+	private const string NoDisable = "the lifecycle sink records no disabled enable: no fixture toggle ran, and what " +
 									 "closeCE disables is a fact the S0 spike records";
 
 	internal static IReadOnlyList<QualificationCheck> Checks
@@ -70,14 +69,14 @@ internal static class ScenarioEvaluators
 		// Q05: the plugin identity and its activation epochs.
 		Add("Q05", "S1", "harness-identity", "status() reports an active harness with a plugin id and an activation epoch",
 			static evidence => evidence.Observe("status",
-				static observed => observed.Is("plugin.active") && observed.Number("plugin.pluginId") > 0 &&
+				static observed => observed.Is("plugin.active") && observed.Number("plugin.pluginId") is >= 0 and <= uint.MaxValue &&
 								   observed.Number("plugin.epoch") > 0,
 				"plugin.active", "plugin.pluginId", "plugin.epoch"));
 		Add("Q05", "S1", "identification-line",
 			"the SDK identification line of the enable names the harness assembly as its plugin.assembly",
 			IdentificationLine);
 		Add("Q05", "S2", "reenable-epochs", "a re-enable reports a new activation with a later epoch",
-			static evidence => evidence.AfterOperator(["toggle-disable", "toggle-enable"],
+			static evidence => evidence.AfterToggles(["toggle-disable", "toggle-enable"],
 				() => evidence.Observe("status-after-reenable",
 					static observed => observed.Number("plugin.activations") >= 2 &&
 									   observed.Number("plugin.lastEpoch") > observed.Number("plugin.previousEpoch"),
@@ -85,10 +84,9 @@ internal static class ScenarioEvaluators
 
 		// Q06: a failed enable rolls back and the next enable reports it.
 		Add("Q06", "S2", "failed-enable-reported", "an enable whose Configure throws fails, and the next enable reports it",
-			static evidence => evidence.AfterOperator(["toggle-disable-for-fault", "toggle-enable-faulted", "toggle-enable-after-fault"],
+			static evidence => evidence.AfterToggles(["toggle-disable-for-fault", "toggle-enable-faulted", "toggle-enable-after-fault"],
 				() => evidence.Observe("status-after-fault",
-					static observed => observed.Is("plugin.active") &&
-									   observed.Element("ledger")?.ToString().Contains("configure.threw", StringComparison.Ordinal) == true,
+					RecoveredFromConfigureFault,
 					"plugin.active", "plugin.enableAttempts", "plugin.activations")));
 
 		foreach (string session in (string[]) ["S5a", "S5b"])
@@ -98,10 +96,10 @@ internal static class ScenarioEvaluators
 				static evidence => Both(evidence.Value("a-identity", static value => value.StartsWith("Plugin=A", StringComparison.Ordinal)),
 					evidence.Value("b-identity", static value => value.StartsWith("Plugin=B", StringComparison.Ordinal))));
 			Add("Q09", session, "independent-disable", "disabling Plugin A leaves Plugin B answering",
-				static evidence => evidence.AfterOperator(["toggle-disable-a"],
+				static evidence => evidence.AfterToggles(["toggle-disable-a"],
 					() => evidence.Value("b-ping-after-a-disabled", static value => long.TryParse(value, CultureInfo.InvariantCulture, out _))));
 			Add("Q09", session, "b-disables-alone", "Plugin B then disables on its own: its functions are gone",
-				static evidence => evidence.AfterOperator(["toggle-disable-b"],
+				static evidence => evidence.AfterToggles(["toggle-disable-b"],
 					() => evidence.Value("toggle-disable-b", static value => value == "disabled")));
 
 			// Q10: a CheatEngine.SDK 1.x neighbour and the Client plugins side by side.
@@ -128,12 +126,14 @@ internal static class ScenarioEvaluators
 					evidence.Value("a-collision-after", static value => value == "CollisionOwner=A")));
 			Add("Q16", session, "third-party-survives-disable",
 				"a third-party replacement of a Plugin A global survives the disable of Plugin A",
-				static evidence => evidence.AfterOperator(["toggle-disable-a"],
+				static evidence => evidence.AfterToggles(["toggle-disable-a"],
 					() => evidence.Value("third-party-survives", static value => value == "true")));
 		}
 
 		Add("Q16", "S2", "kept-function-dies", "a harness function kept by Lua raises a classified error after the disable",
-			static evidence => evidence.AfterOperator(["toggle-disable"], () => evidence.ExpectError("kept-function-after-disable")));
+			static evidence => evidence.AfterToggles(["toggle-disable"], () => Both(
+				evidence.Value("keep-function", static value => value == "kept"),
+				evidence.ExpectError("kept-function-after-disable", "Lua function registration has expired"))));
 
 		// Q16.b: a Client symbol lease.
 		Add("Q16.b", "S1", "registered", "the lease registers the symbol on the scratch address",
@@ -160,13 +160,16 @@ internal static class ScenarioEvaluators
 				evidence.Value("worker-probe-global", static value => value == "nil")));
 
 		// Q20: byte and string round trips.
-		foreach (string kind in (string[]) ["bytes-with-nul", "utf8-multibyte", "utf16-with-nul"])
+		foreach (string kind in (string[]) ["bytes-with-nul", "utf8-multibyte", "utf16-text", "utf16-with-nul"])
 		{
 			Add("Q20", "S1", kind, $"the {kind} value is written, read back exactly and the original restored",
 				evidence => evidence.Observe("roundtrip-" + kind,
-					static observed => observed.Is("ok") && observed.Is("bytesEqual") && observed.Is("originalRestored") &&
-									   observed.Bool("textEqual") != false,
-					"ok", "bytesEqual", "textEqual", "originalRestored"));
+					observed => observed.Is("ok") && observed.Is("bytesEqual") && observed.Is("originalRestored") &&
+								(kind == "bytes-with-nul"
+									? observed.Bool("textEqual") != false
+									: observed.Is("textRead") && observed.Is("textEqual") &&
+									  observed.Text("textSource") == (kind == "utf16-with-nul" ? "Utf16Bytes" : "HostString")),
+					"ok", "bytesEqual", "textSource", "textRead", "textEqual", "textLength", "originalRestored"));
 		}
 
 		// Q21: integer and address boundaries.
@@ -272,12 +275,13 @@ internal static class ScenarioEvaluators
 		}
 
 		Add("Q28", "S3", "file-as-process-fallback",
-			"on a file opened as a process a module scan takes the global route with the managed filter, unverified",
-			static evidence => evidence.Observe("aob-module-unidentified",
-				static observed => observed.Text("route.scope") == "GlobalHostScanWithManagedFilter" &&
+			"on a file opened as a process a header range scan takes the global route with the managed filter, unverified",
+			static evidence => evidence.Observe("aob-range-unidentified",
+				static observed => observed.Is("request.fileHeader") && observed.Is("checks.onlyFileHeader") &&
+								   observed.Text("route.scope") == "GlobalHostScanWithManagedFilter" &&
 								   observed.Text("route.reason") == "TargetIdentityNotQualified" &&
 								   observed.Bool("route.targetIdentityVerified") == false,
-				"route.scope", "route.reason", "route.targetIdentityVerified", "failure.kind"));
+				"checks.onlyFileHeader", "route.scope", "route.reason", "route.targetIdentityVerified", "failure.kind"));
 
 		// Q29: copy limits and cancellation.
 		Add("Q29", "S1", "limit-truncates", "a limit of 1 truncates explicitly",
@@ -372,7 +376,7 @@ internal static class ScenarioEvaluators
 		foreach (string session in (string[]) ["S1", "S4"])
 		{
 			Add("Q32", session, "instruction-profile",
-				"nop, ret, int3 and push of the frame pointer assemble to 90, C3, CC and 55; short and long jumps to EB and E9",
+				"nop, ret, int 3 and push of the frame pointer assemble to 90, C3, CC and 55; short and long jumps to EB and E9",
 				static evidence => evidence.Observe("instructions", static observed =>
 					Assembled(observed, "nop", "90") && Assembled(observed, "ret", "C3") && Assembled(observed, "int3", "CC") &&
 					Assembled(observed, "push-frame-pointer", "55") && Assembled(observed, "jmp-short", "EB") &&
@@ -388,7 +392,9 @@ internal static class ScenarioEvaluators
 
 		Add("Q32", "S3", "file-as-process-backend", "a file opened as a process is reported with the FileAsProcess backend",
 			static evidence => evidence.Observe("runtime-file-as-process",
-				static observed => observed.Text("process.backend") == "FileAsProcess", "process.backend", "runtime.backend"));
+				static observed => observed.Text("failure.kind") == "TargetIdentityUnavailable" &&
+								   observed.Text("failure.hostEffect") == "Completed" && observed.Text("runtime.backend") == "FileAsProcess",
+				"failure.kind", "failure.hostEffect", "runtime.backend"));
 		Add("Q32", "S3", "target-change-observed",
 			"each process Cheat Engine selects (A, B, then A again) is the one the Client reports next, with a later selection epoch",
 			TargetSwitches);
@@ -405,10 +411,14 @@ internal static class ScenarioEvaluators
 			static evidence => evidence.Observe("table-probe-destroyed",
 				static observed => observed.Is("checks.oldReferenceRefused") && !observed.Is("checks.reusedAsAnotherRecord"),
 				"found", "failure.kind"));
-		Add("Q34", "S1", "table-file-round-trip", "a table saved below the table root loads again",
-			static evidence => Both(evidence.Observe("table-save", static observed => observed.Is("saved") && observed.Is("fileExists"),
-					"saved", "fileExists"),
-				evidence.Observe("table-load", static observed => observed.Is("loaded"), "loaded", "failure.kind")));
+		Add("Q34", "S1", "table-file-round-trip", "a saved table replaces an unsaved change to the test record",
+			static evidence => Both(
+				Both(evidence.Observe("table-save", static observed => observed.Is("saved") && observed.Is("fileExists"),
+						"saved", "fileExists"),
+					evidence.Value("table-mark-unsaved", static value => value == "true")),
+				Both(evidence.Observe("table-load", static observed => observed.Is("loaded"),
+						"loaded", "failure.kind", "failure.hostEffect"),
+					evidence.Value("table-verify-restored", static value => value == "true"))));
 		Add("Q34", "S1", "loaded-table-ends-ids", "a table load ends every record id handed out before",
 			static evidence => evidence.Observe("table-probe-loaded", static observed => observed.Is("checks.oldReferenceRefused"),
 				"found", "failure.kind"));
@@ -469,7 +479,7 @@ internal static class ScenarioEvaluators
 		Add("Q40", "S6", "template-deps-isolated", "the template bundle's deps.json names no path of the build workspace",
 			static evidence => evidence.FromFact(SessionFacts.TemplateDepsWorkspacePaths, static value => value == "0"));
 
-		// Q43: the last disable (at closeCE, or the operator's last toggle) runs every cleanup stage and aggregates the
+		// Q43: the last disable (at closeCE, or the driver's last toggle) runs every cleanup stage and aggregates the
 		// failures; every enable of S2 but the one that must fail carries the ModuleOnDisabling fault.
 		Add("Q43", "S2", "cleanup-continues-past-fault",
 			"in the last enable that was disabled, the faulty module's disable is followed by the first module's disable " +
@@ -558,6 +568,43 @@ internal static class ScenarioEvaluators
 
 		return CheckResult.Failed($"{lines.Length} identification line(s), none whose plugin.assembly is " +
 								  PluginBundleBuilder.HarnessAssemblyName);
+	}
+
+	/// <summary>Q06 must show a failed Configure on the immediately preceding attempt and successful recovery.</summary>
+	private static bool RecoveredFromConfigureFault(Observed observed)
+	{
+		if (!observed.Is("plugin.active") || observed.Number("plugin.enableAttempts") is not { } current ||
+			current < 2 || observed.Number("plugin.activations") != current - 1 ||
+			observed.Element("ledger") is not { ValueKind: JsonValueKind.Array } ledger)
+		{
+			return false;
+		}
+
+		string failed = "#" + (current - 1).ToString(CultureInfo.InvariantCulture);
+		string recovered = "#" + current.ToString(CultureInfo.InvariantCulture);
+		string[] stages =
+		[
+			failed + " configure fault=Configure reason=Selected",
+			failed + " configure.threw InvalidOperationException",
+			recovered + " configure fault=ModuleOnDisabling reason=Selected",
+			recovered + " activated"
+		];
+		string invalidActivation = failed + " activated";
+		int next = 0;
+		foreach (JsonElement entry in ledger.EnumerateArray())
+		{
+			if (entry.ValueKind != JsonValueKind.String || entry.ValueEquals(invalidActivation))
+			{
+				return false;
+			}
+
+			if (next < stages.Length && entry.ValueEquals(stages[next]))
+			{
+				next++;
+			}
+		}
+
+		return next == stages.Length;
 	}
 
 	/// <summary>

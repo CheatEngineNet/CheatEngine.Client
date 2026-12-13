@@ -107,19 +107,29 @@ state and runs only behind the gate and the target check (`QualificationScenario
 | `integer_echo(value)`                                    | no                        | CRIT-07            | The integer CheatEngine.SDK marshalled                                                               |
 | `address_echo(address)`                                  | no                        | CRIT-07            | The address CheatEngine.SDK marshalled                                                               |
 
-`memory_roundtrip` kinds: `bytes-with-nul`, `utf8-multibyte`, `utf16-with-nul`, `int32-minus-one`, `uint32-max`,
+`memory_roundtrip` kinds: `bytes-with-nul`, `utf8-multibyte`, `utf16-text`, `utf16-with-nul`, `int32-minus-one`, `uint32-max`,
 `int64-limits`, `address-above-4gib`.
+
+Q20 exercises Cheat Engine's string operations with `utf8-multibyte` and `utf16-text` (`textSource=HostString`).
+The host can stop at an embedded NUL. The separate `utf16-with-nul` case uses the Client byte operations for an
+eight-byte UTF-16LE field (`textSource=Utf16Bytes`). It compares every byte and decodes the returned bytes to check
+the entire `A\0Bé` value, including the suffix. Each case must restore the original bytes.
 
 `runtime()` reports the pointer size Cheat Engine is configured with as the Client exposes it
 (`configuredPointerSize.exposedByClient: true`, with `bytes` and `differsFromBitness`): the Q31 driver changes it with
 `setPointerSize` and restores it, and the harness never derives it from the target bitness. A fact the Client reports as
-unknown is written as `null`.
+unknown is written as `null`. For a file opened as a process, process refresh must return
+`TargetIdentityUnavailable` with a completed observation. A separate runtime snapshot must report
+`FileAsProcess`. Only this combination permits the two file-specific refusal probes on the authorized run.
 
 `aob()` names the route that ran (`route.scope`, `route.hostOutcome`, `route.reason`,
 `route.targetIdentityVerified`) and every metric of `PatternScanMetrics`. A global scan that finds nothing is
 indeterminate (`checks.globalZeroIsIndeterminate`: `IndeterminateHostResult` with the host outcome `NoResult`); a
 bounded scan that finds nothing is a factual empty result (`checks.boundedZeroIsNoMatches`). Truncation is proven by the
 Client's own counts (`checks.truncationExplicit`), and the harness holds no copy of the Client's copy cap.
+In S3 the driver uses the fixture-only selector `@file-header` to request the inclusive start range [0, 0].
+The file has no mapped module. The result must contain only the header at offset zero, with the managed filter
+and an unverified target identity.
 
 `value_scan` actions: `first` and `next` write the int32 marker `value` into its scratch slot and scan the scratch region
 for it, `reset`, `state`, `release` (also after a target change), `decimals` (Q25: the probe 3.14159 written as a float

@@ -227,7 +227,7 @@ internal sealed class CheatEngineRegistryGuard : ICheatEngineUserStateGuard
 
 	/// <summary>
 	///     Creates a guard of <paramref name="locations" />. During a session it removes the listed subkeys and values of
-	///     the key (the operator's plugin list, once the S0 spike has named it), which the restore brings back.
+	///     the key. The restore brings them back.
 	/// </summary>
 	internal CheatEngineRegistryGuard(CheatEngineUserStateLocations locations, IReadOnlyList<string> neutralizedSubKeys,
 		IReadOnlyList<string> neutralizedValues)
@@ -242,8 +242,7 @@ internal sealed class CheatEngineRegistryGuard : ICheatEngineUserStateGuard
 	}
 
 	/// <summary>
-	///     The guard of the workstation's real Cheat Engine user state. It neutralizes nothing yet: the plugin-list values
-	///     are among the facts the S0 spike records.
+	///     The workstation guard leaves existing settings intact. Staging requires an empty plugin list.
 	/// </summary>
 	internal static CheatEngineRegistryGuard ForWorkstation()
 	{
@@ -257,6 +256,15 @@ internal sealed class CheatEngineRegistryGuard : ICheatEngineUserStateGuard
 		RecoverLeftover(layout.RestoreMarkerPath);
 
 		RegistryTreeSnapshot registry = RegistrySnapshot.Capture(_locations.RegistrySubKey);
+		// CE loads configured plugins at startup, including in sessions with no checklist actions.
+		// Reject a populated list before creating a marker or changing any workstation state.
+		if (!_neutralizedSubKeys.Contains("Plugins64", StringComparer.OrdinalIgnoreCase) &&
+			registry.Root?.Keys.Any(static key => string.Equals(key.Name, "Plugins64", StringComparison.OrdinalIgnoreCase) &&
+												  (key.Values.Count != 0 || key.Keys.Count != 0)) == true)
+		{
+			throw new InvalidOperationException("Use a qualification profile with an empty Plugins64 list.");
+		}
+
 		string registryText = RegistrySnapshot.Serialize(registry);
 		File.WriteAllText(layout.RegistryBackupPath, registryText, new UTF8Encoding(false));
 		if (!string.Equals(RegistrySnapshot.Serialize(RegistrySnapshot.Parse(File.ReadAllText(layout.RegistryBackupPath))), registryText,
@@ -404,6 +412,45 @@ internal sealed class CheatEngineRegistryGuard : ICheatEngineUserStateGuard
 		{
 			get;
 			private set;
+		}
+
+		public void StageDisabledPlugins(string session, IReadOnlyList<string> paths)
+		{
+			ArgumentNullException.ThrowIfNull(paths);
+			if (_attempted || !File.Exists(markerPath))
+			{
+				throw new InvalidOperationException("Staging requires an active backed-up qualification session.");
+			}
+
+			QualificationSessionPlan plan = SessionPlans.All.Single(candidate => candidate.Session == session);
+			string root = Path.Combine(Path.GetDirectoryName(marker.RegistryBackup)!, "sessions", session, "plugins");
+			if (paths.Count == 0 || paths.Count != plan.Checklist.Count)
+			{
+				throw new ArgumentException("Expected the session's exact plugin checklist.", nameof(paths));
+			}
+
+			for (int index = 0; index < paths.Count; index++)
+			{
+				string path = paths[index];
+				if (!Path.IsPathFullyQualified(path) || !LiveQualificationOptIn.IsSameOrBelow(path, root) ||
+					Path.GetFileName(path) != PluginChecklist.FileName(plan.Checklist[index]) || !File.Exists(path))
+				{
+					throw new ArgumentException("Expected a deployed plugin within the session's own folder.", nameof(paths));
+				}
+			}
+
+			using RegistryKey key = Registry.CurrentUser.CreateSubKey(marker.RegistrySubKey + @"\Plugins64");
+			if (key.ValueCount != 0 || key.SubKeyCount != 0)
+			{
+				throw new InvalidOperationException("The private plugin checklist must be empty before staging fixtures.");
+			}
+
+			for (int index = 0; index < paths.Count; index++)
+			{
+				string row = index.ToString("D8", CultureInfo.InvariantCulture);
+				key.SetValue(row + " A", paths[index], RegistryValueKind.String);
+				key.SetValue(row + " B", 0, RegistryValueKind.DWord);
+			}
 		}
 
 		public void Restore()

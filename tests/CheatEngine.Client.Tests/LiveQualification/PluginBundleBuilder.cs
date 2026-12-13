@@ -62,6 +62,14 @@ internal sealed partial class PluginBundleBuilder
 		_pluginsDirectory = pluginsDirectory;
 	}
 
+	// Sessions share a feed but may rebuild the same bundle. Keep source copies and restore outputs private to each build.
+	private string CreateBundleWorkspace(string name)
+	{
+		string workspace = _feed.CreateDirectory($"bundle-{name}-{Path.GetRandomFileName()}");
+		PackagedClientFeedFixture.AssertOutsideAnyRepository(workspace);
+		return workspace;
+	}
+
 	/// <summary>The harness sources: the plugin folder's own C# files and its <c>Harness/</c> folder.</summary>
 	internal static IReadOnlyList<string> HarnessSources(string repositoryRoot)
 	{
@@ -116,8 +124,7 @@ internal sealed partial class PluginBundleBuilder
 			$"The SDK 1.x neighbour restores CheatEngine.SDK {NeighbourPluginSource.SdkVersion} from nuget.org; unset " +
 			$"{PackagedClientFeedFixture.SdkPackageSourceVariable}.");
 		const string Name = "sdk1-neighbour";
-		string consumer = _feed.CreateDirectory("bundle-" + Name);
-		PackagedClientFeedFixture.AssertOutsideAnyRepository(consumer);
+		string consumer = CreateBundleWorkspace(Name);
 		string project = Path.Combine(consumer, NeighbourPluginSource.AssemblyName + ".csproj");
 		await File.WriteAllTextAsync(project, NeighbourPluginSource.Project(), new UTF8Encoding(false));
 		await RunAsync(consumer, "restore", project, "--configfile", _feed.NuGetConfiguration, "--packages", _feed.PackageCache);
@@ -142,8 +149,7 @@ internal sealed partial class PluginBundleBuilder
 	{
 		_feed.RequirePackages();
 		const string Name = "template";
-		string home = _feed.CreateDirectory("bundle-" + Name);
-		PackagedClientFeedFixture.AssertOutsideAnyRepository(home);
+		string home = CreateBundleWorkspace(Name);
 		Dictionary<string, string> isolatedHome = new(StringComparer.Ordinal)
 		{
 			["DOTNET_CLI_HOME"] = Path.Combine(home, "cli-home"),
@@ -246,8 +252,7 @@ internal sealed partial class PluginBundleBuilder
 		IEnumerable<(string Relative, string Source)> sources)
 	{
 		_feed.RequirePackages();
-		string consumer = _feed.CreateDirectory("bundle-" + name);
-		PackagedClientFeedFixture.AssertOutsideAnyRepository(consumer);
+		string consumer = CreateBundleWorkspace(name);
 		foreach ((string relative, string source) in sources)
 		{
 			string copy = Path.Combine(consumer, relative);
