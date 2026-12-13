@@ -12,12 +12,8 @@
     <Description>Compile-time adapters for the handle-free CheatEngine.Client Lua module and operation contracts.</Description>
   </PropertyGroup>
 
-  <!-- Release tracking (RS2000-RS2008): every descriptor must be listed in these files with its category and severity. -->
   <ItemGroup>
-    <AdditionalFiles Include="AnalyzerReleases.Shipped.md;AnalyzerReleases.Unshipped.md"/>
-  </ItemGroup>
-
-  <ItemGroup>
+    <!-- The analyzer package adds both AnalyzerReleases.*.md files to AdditionalFiles for RS2000-RS2008. -->
     <PackageReference Include="Microsoft.CodeAnalysis.Analyzers" PrivateAssets="all"/>
     <PackageReference Include="Microsoft.CodeAnalysis.CSharp" PrivateAssets="all"/>
   </ItemGroup>
