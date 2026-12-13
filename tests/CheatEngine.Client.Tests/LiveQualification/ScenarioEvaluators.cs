@@ -110,12 +110,12 @@ internal static class ScenarioEvaluators
 					IReadOnlyDictionary<string, bool> facts = NeighbourPluginSource.ParseIdentity(value);
 					return facts.GetValueOrDefault("SdkHostingMajorIs1") && facts.GetValueOrDefault("BridgeMatchesPackage") &&
 						   facts.GetValueOrDefault("OwnLoadContextIsNotDefault") &&
-						   facts.GetValueOrDefault("SdkHostingMajor2LoadedElsewhere");
+						   facts.GetValueOrDefault("SdkHostingMajor3LoadedElsewhere");
 				}));
-			Add("Q10", session, "client-sdk-hosting-2", "Plugin A and Plugin B run on CheatEngine.SDK.Hosting 2.0.0.0",
+			Add("Q10", session, "client-sdk-hosting-3", "Plugin A and Plugin B run on CheatEngine.SDK.Hosting 3.0.0.0",
 				static evidence => Both(
-					evidence.Value("a-identity", static value => value.Contains("CheatEngine.SDK.Hosting, Version=2.0.0.0", StringComparison.Ordinal)),
-					evidence.Value("b-identity", static value => value.Contains("CheatEngine.SDK.Hosting, Version=2.0.0.0", StringComparison.Ordinal))));
+					evidence.Value("a-identity", static value => value.Contains("CheatEngine.SDK.Hosting, Version=3.0.0.0", StringComparison.Ordinal)),
+					evidence.Value("b-identity", static value => value.Contains("CheatEngine.SDK.Hosting, Version=3.0.0.0", StringComparison.Ordinal))));
 			Add("Q10", session, "both-answer", "both Client plugins answer with the neighbour loaded",
 				static evidence => Both(evidence.Value("a-ping", static value => long.TryParse(value, CultureInfo.InvariantCulture, out _)),
 					evidence.Value("b-ping", static value => long.TryParse(value, CultureInfo.InvariantCulture, out _))));
@@ -462,18 +462,18 @@ internal static class ScenarioEvaluators
 		// Q40: plugins built from the packed packages.
 		Add("Q40", "S1", "client-assemblies-packed", "every Client assembly of the harness bundle equals the packed package's",
 			static evidence => evidence.FromFact(SessionFacts.BundleClientAssembliesMatch, static value => value == "true"));
-		Add("Q40", "S1", "bridge-reviewed", "the deployed bridge is the reviewed CheatEngine.SDK bridge",
+		Add("Q40", "S1", "bridge-reviewed", "the deployed bridge matches the selected CheatEngine.SDK package",
 			static evidence => evidence.Fact(SessionFacts.ExpectedBridgeSha256) is { } expected
 				? evidence.FromFact(SessionFacts.BundleBridgeSha256, value => value == expected)
-				: CheckResult.NotExecuted("the reviewed bridge hash was not established"));
+				: CheckResult.NotExecuted("the expected bridge hash was not established"));
 		Add("Q40", "S1", "loaded-client-version",
 			"the loaded Client Hosting and Core assemblies are both reported and carry the packed package version",
 			LoadedClientVersion);
 		Add("Q40", "S6", "template-sdk-content-hash",
-			"the instantiated template restores the reviewed CheatEngine.SDK package (its content hash)",
+			"the instantiated template restores the selected CheatEngine.SDK package (its content hash)",
 			static evidence => evidence.Fact(SessionFacts.ExpectedSdkContentHash) is { } expected
 				? evidence.FromFact(SessionFacts.TemplateSdkContentHash, value => value == expected)
-				: CheckResult.NotExecuted("the reviewed content hash was not established"));
+				: CheckResult.NotExecuted("the expected content hash was not established"));
 		Add("Q40", "S6", "template-answers", "the template's status global answers after loadPlugin",
 			static evidence => evidence.Value("template-status", static value => value.Length > 0));
 		Add("Q40", "S6", "template-deps-isolated", "the template bundle's deps.json names no path of the build workspace",
@@ -530,7 +530,7 @@ internal static class ScenarioEvaluators
 	}
 
 	/// <summary>
-	///     Q05: with <c>CHEATENGINE_SDK_IDENTIFY_ON_ENABLE=1</c> (the runner sets it), CheatEngine.SDK 2.0.0 writes one
+	///     Q05: with <c>CHEATENGINE_SDK_IDENTIFY_ON_ENABLE=1</c> (the runner sets it), CheatEngine.SDK writes one
 	///     <c>CheatEngineSdkIdentification: </c> line per enable through its default debug output sink, which prefixes
 	///     <c>[CheatEngine.SDK.Hosting] Information: </c>; its <c>plugin.assembly</c> field is the plugin assembly's name
 	///     and version. Another debug line that merely names the harness, such as a load failure, is no identification.

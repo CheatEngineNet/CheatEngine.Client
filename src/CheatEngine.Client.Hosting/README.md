@@ -27,11 +27,11 @@ package at exactly its own version, and `CheatEngine.SDK` directly:
 | Plugin project requirement | Value |
 |---|---|
 | Target framework | `net10.0` or `net11.0` |
-| Language | C# 14 (`<LangVersion>14.0</LangVersion>`) |
+| Language | C# 14 on both targets or C# 15 on `net11.0` |
 | .NET SDK | 11.0.101 for `net11.0`, or 10.0.402 or later for `net10.0`: the Lua generator packed in this package is compiled against Roslyn 5.9.0; an older compiler does not run it and reports only warning CS9057 |
 | Platform | Windows x64; `PlatformTarget` is `x64` or `AnyCPU` |
 | Cheat Engine | 7.7 or later, Windows x64, loading the plugin through a compatible managed .NET host |
-| `CheatEngine.SDK` | A direct `PackageReference` in `[2.0.2, 3.0.0)` |
+| `CheatEngine.SDK` | A direct `PackageReference` in `[3.0.0, 4.0.0)` |
 
 ```xml
 <PropertyGroup>
@@ -45,14 +45,14 @@ package at exactly its own version, and `CheatEngine.SDK` directly:
 
 <ItemGroup>
   <PackageReference Include="CheatEngine.Client" Version="X.Y.Z" />
-  <PackageReference Include="CheatEngine.SDK" Version="2.0.2" />
+  <PackageReference Include="CheatEngine.SDK" Version="3.0.0" />
   <PackageReference Include="Microsoft.Extensions.Configuration.Json" Version="10.0.16" />
 </ItemGroup>
 ```
 
-Replace `X.Y.Z` with the installed CheatEngine.Client version. Keep `CheatEngine.SDK` on 2.x: this Client release is
-built and tested against CheatEngine.SDK 2.0.2 and declares `[2.0.2, 3.0.0)`. A 3.x SDK fails the build with
-`CECLIENT017`, and a version below 2.0.2 fails the restore with `NU1605`. The seven Client packages ship in lockstep:
+Replace `X.Y.Z` with the installed CheatEngine.Client version. Keep `CheatEngine.SDK` on 3.x: this Client release is
+built and tested against CheatEngine.SDK 3.0.0 and declares `[3.0.0, 4.0.0)`. A 4.x SDK fails the build with
+`CECLIENT017`, and a version below 3.0.0 fails the restore with `NU1605`. The seven Client packages ship in lockstep:
 reference this package directly only at the same version as `CheatEngine.Client`.
 `CheatEngine.Client.Templates` (`dotnet new ceplugin`) writes this project with a complete plugin layout: a bounded
 AOB, memory, Address List and Lua-module example.
@@ -185,12 +185,12 @@ deployment folder"). `CheatEngineClientSkipPluginProjectValidation=true` skips t
 
 | Code | Severity | Reported when | Fix |
 |---|---|---|---|
-| <a id="CECLIENT001"></a>`CECLIENT001` | Error | The plugin has neither a direct SDK package reference nor both Engine and Hosting project references below `CheatEngineSdkSourceRoot` | Reference SDK 2.x directly, or use its source projects with explicit generator and bridge imports |
+| <a id="CECLIENT001"></a>`CECLIENT001` | Error | The plugin has neither a direct SDK package reference nor both Engine and Hosting project references below `CheatEngineSdkSourceRoot` | Reference SDK 3.x directly, or use its source projects with explicit generator and bridge imports |
 | <a id="CECLIENT002"></a>`CECLIENT002` | Error | The plugin has neither a direct Client package reference nor the canonical Client facade project reference | Reference `CheatEngine.Client` directly |
 | <a id="CECLIENT003"></a>`CECLIENT003` | Error | The compiled assembly declares no `[CheatEnginePlugin]` type derived from `CheatEngineClientPlugin` | Declare exactly one |
 | <a id="CECLIENT004"></a>`CECLIENT004` | Error | The compiled assembly declares more than one such type | Keep one plugin type per assembly |
 | <a id="CECLIENT005"></a>`CECLIENT005` | Error | `TargetFramework` is neither `net10.0` nor `net11.0`, for example `net10.0-windows` | Target `net10.0` or `net11.0` |
-| <a id="CECLIENT006"></a>`CECLIENT006` | Error | `LangVersion` is not exactly `14.0` | Set `<LangVersion>14.0</LangVersion>` |
+| <a id="CECLIENT006"></a>`CECLIENT006` | Error | Unsupported `LangVersion` for this target | Use `14.0` on either target or `15.0` on `net11.0` |
 | <a id="CECLIENT007"></a>`CECLIENT007` | Error | `PlatformTarget` is neither `x64` nor `AnyCPU`: Cheat Engine hosts the plugin in an x64 process | Set `x64` or `AnyCPU` |
 | <a id="CECLIENT008"></a>`CECLIENT008` | Error | `CheatEngineSdkGenerateEntryPoint=false` without `CheatEngineClientManualBootstrap=true` | Keep the generated entry point, or write the exact `CESDK.CESDK.CEPluginInitialize` bootstrap that `CESDK0003` validates and set `CheatEngineClientManualBootstrap=true` |
 | <a id="CECLIENT009"></a>`CECLIENT009` | Error | The plugin type check could not read the compiled assembly's metadata; the message gives the reason | Rebuild; report the message if it persists |
@@ -201,9 +201,9 @@ deployment folder"). `CheatEngineClientSkipPluginProjectValidation=true` skips t
 | <a id="CECLIENT014"></a>`CECLIENT014` | Error | Deployment: `CheatEngine.Client.Hosting.dll` is not in the build output | Reference `CheatEngine.Client` and keep package assemblies copied to the output |
 | <a id="CECLIENT015"></a>`CECLIENT015` | Error | Deployment: `cheatengine-sdk-lua-bridge.dll` is not in the build output, because the direct `CheatEngine.SDK` build asset did not copy it | Reference `CheatEngine.SDK` directly and keep its bridge `Content` item |
 | <a id="CECLIENT016"></a>`CECLIENT016` | Error | Deployment: the output holds no managed file, or staging or replacing a destination file failed; the message gives the reason | Check the destination folder and deploy while the plugin is disabled |
-| <a id="CECLIENT017"></a>`CECLIENT017` | Error; Warning with `CheatEngineClientAllowUnsupportedSdk=true` | The plugin resolves an unsupported SDK major (3.x or later), or a source Engine assembly whose identity cannot be established | Reference SDK 2.x, or a Client release that supports that SDK |
+| <a id="CECLIENT017"></a>`CECLIENT017` | Error; Warning with `CheatEngineClientAllowUnsupportedSdk=true` | The plugin resolves an unsupported SDK major (3.x or later), or a source Engine assembly whose identity cannot be established | Reference SDK 3.x, or a Client release that supports that SDK |
 
-A `CheatEngine.SDK` below 2.0.2 never reaches these checks: the restore fails with `NU1605`. The SDK's own build and
+A `CheatEngine.SDK` below 3.0.0 never reaches these checks: the restore fails with `NU1605`. The SDK's own build and
 analyzer diagnostics (`CESDK...`) are documented in the
 [CheatEngine.SDK repository](https://github.com/CheatEngineNet/CheatEngine.SDK/tree/main/analyzers/docs), and those of
 the Lua module generator this package carries (`CECLUA...`) in its

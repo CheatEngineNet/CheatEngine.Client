@@ -233,7 +233,7 @@ internal static partial class LiveSandboxSession
 			feed.SdkVersion, sdkCommit, sdkContentHash, bundle.BridgeSha256, profile.Profile, profile.HostFileVersion,
 			profile.HostSha256, [new TargetIdentity(CheatEngineProfile.Target64, targetSha256)],
 			ConfiguredRuntime(layout.CheatEngineDirectory),
-			Environment.OSVersion.Version.ToString());
+			Environment.OSVersion.Version.ToString(), SdkReviewCandidate: !feed.UsesPinnedSdk);
 	}
 
 	/// <summary>The framework the sandboxed host's <c>ce.runtimeconfig.json</c> requests.</summary>

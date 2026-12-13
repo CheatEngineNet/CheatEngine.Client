@@ -29,7 +29,7 @@
     <EnablePackageValidation>true</EnablePackageValidation>
     <EnableStrictModeForBaselineValidation>false</EnableStrictModeForBaselineValidation>
     <!--
-      Baseline hook: compare against the published 1.0.0 packages. Strict mode is disabled so additive 1.x APIs remain
+      Baseline hook: compare against the published 1.2.0 packages. Strict mode is disabled so additive APIs remain
       valid while package validation continues to report breaking changes (RELEASING.md).
       https://learn.microsoft.com/dotnet/core/project-sdk/msbuild-props#packagevalidationbaselineversion
     -->

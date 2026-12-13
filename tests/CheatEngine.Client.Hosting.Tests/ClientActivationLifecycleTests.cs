@@ -6,6 +6,7 @@ using CheatEngine.Client.Lua;
 using CheatEngine.Client.Memory;
 using CheatEngine.Client.Modules;
 using CheatEngine.Client.Processes;
+using CheatEngine.Client.Results;
 using CheatEngine.Client.Runtime;
 using CheatEngine.Client.Scanning;
 using CheatEngine.Client.Tables;
@@ -14,6 +15,24 @@ namespace CheatEngine.Client.Hosting.Tests;
 
 public sealed class ClientActivationLifecycleTests
 {
+	[Theory]
+	[InlineData(false)]
+	[InlineData(true)]
+	public void RollbackFromAModuleStopsBeforeTheNextModuleOrPluginHook(bool hasNextModule)
+	{
+		using CancellationTokenSource shutdown = new();
+		List<string> events = [];
+		RecordingModule first = new("first", events, onEnable: shutdown.Cancel);
+		RecordingModule second = new("second", events);
+		ClientActivationLifecycle lifecycle = CreateLifecycle(events, out _, hasNextModule ? [first, second] : [first]);
+
+		Assert.Throws<CheatEngineInvalidStateException>(() =>
+			lifecycle.Enable(_ => events.Add("application.enabled"), shutdown.Token));
+
+		Assert.Empty(lifecycle.Cleanup(_ => events.Add("application.disabling")));
+		Assert.Equal(["first.enabled", "first.disabling"], events);
+	}
+
 	[Fact]
 	public void EnableThenCleanupRunsTheApplicationHookAndModulesInTheirSpecifiedOrder()
 	{
@@ -22,7 +41,7 @@ public sealed class ClientActivationLifecycleTests
 		RecordingModule second = new("second", events);
 		ClientActivationLifecycle lifecycle = CreateLifecycle(events, out ICheatEngineClient client, first, second);
 
-		lifecycle.Enable(_ => events.Add("application.enabled"));
+		lifecycle.Enable(_ => events.Add("application.enabled"), TestContext.Current.CancellationToken);
 		List<Exception> failures = lifecycle.Cleanup(_ => events.Add("application.disabling"));
 
 		Assert.Empty(failures);
@@ -46,7 +65,7 @@ public sealed class ClientActivationLifecycleTests
 			new RecordingModule("second", events, new InvalidOperationException("module enable")));
 
 		InvalidOperationException exception =
-			Assert.Throws<InvalidOperationException>(() => lifecycle.Enable(_ => events.Add("application.enabled")));
+			Assert.Throws<InvalidOperationException>(() => lifecycle.Enable(_ => events.Add("application.enabled"), TestContext.Current.CancellationToken));
 		List<Exception> failures = lifecycle.Cleanup(_ => events.Add("application.disabling"));
 
 		Assert.Equal("module enable", exception.Message);
@@ -64,7 +83,7 @@ public sealed class ClientActivationLifecycleTests
 		{
 			events.Add("application.enabled");
 			throw new InvalidOperationException("application enable");
-		}));
+		}, TestContext.Current.CancellationToken));
 		List<Exception> failures = lifecycle.Cleanup(_ => events.Add("application.disabling"));
 
 		Assert.Equal("application enable", exception.Message);
@@ -80,7 +99,7 @@ public sealed class ClientActivationLifecycleTests
 		ClientActivationLifecycle lifecycle = CreateLifecycle(events, out _,
 			new RecordingModule("first", events, disableFailure: new InvalidOperationException("first disable")),
 			new RecordingModule("second", events, disableFailure: new InvalidOperationException("second disable")));
-		lifecycle.Enable(_ => events.Add("application.enabled"));
+		lifecycle.Enable(_ => events.Add("application.enabled"), TestContext.Current.CancellationToken);
 
 		List<Exception> failures = lifecycle.Cleanup(_ =>
 		{
@@ -110,7 +129,7 @@ public sealed class ClientActivationLifecycleTests
 		ClientActivationLifecycle lifecycle = CreateLifecycle(events, out _,
 			new RecordingResourceModule("first", events),
 			new RecordingResourceModule("second", events, new InvalidOperationException("second resources")));
-		lifecycle.Enable(_ => events.Add("application.enabled"));
+		lifecycle.Enable(_ => events.Add("application.enabled"), TestContext.Current.CancellationToken);
 
 		Assert.Empty(lifecycle.Cleanup(_ => events.Add("application.disabling")));
 		List<Exception> failures = lifecycle.ReleaseOwnedResources();
@@ -133,7 +152,7 @@ public sealed class ClientActivationLifecycleTests
 		ClientActivationLifecycle lifecycle = CreateLifecycle(events, out _,
 			new RecordingNotificationModule("first", events),
 			new RecordingNotificationModule("second", events, new InvalidOperationException("second notification")));
-		lifecycle.Enable(_ => events.Add("application.enabled"));
+		lifecycle.Enable(_ => events.Add("application.enabled"), TestContext.Current.CancellationToken);
 
 		Assert.Empty(lifecycle.Cleanup(_ => events.Add("application.disabling")));
 		List<Exception> failures = lifecycle.NotifyDeactivated();
@@ -157,7 +176,7 @@ public sealed class ClientActivationLifecycleTests
 			new RecordingResourceModule("resources", events),
 			new RecordingModule("ordinary", events),
 			new RecordingNotificationModule("notification", events));
-		lifecycle.Enable(_ => { });
+		lifecycle.Enable(_ => { }, TestContext.Current.CancellationToken);
 
 		Assert.Empty(lifecycle.NotifyDeactivated());
 		Assert.Empty(lifecycle.ReleaseOwnedResources());
@@ -176,7 +195,7 @@ public sealed class ClientActivationLifecycleTests
 			new RecordingResourceModule("never-resources", events),
 			new RecordingNotificationModule("never-notification", events));
 
-		Assert.Throws<InvalidOperationException>(() => lifecycle.Enable(_ => events.Add("application.enabled")));
+		Assert.Throws<InvalidOperationException>(() => lifecycle.Enable(_ => events.Add("application.enabled"), TestContext.Current.CancellationToken));
 		List<Exception> disabling = lifecycle.Cleanup(_ => events.Add("application.disabling"));
 		List<Exception> notifications = lifecycle.NotifyDeactivated();
 		List<Exception> resources = lifecycle.ReleaseOwnedResources();
@@ -200,7 +219,7 @@ public sealed class ClientActivationLifecycleTests
 		List<string> events = [];
 		ClientActivationLifecycle lifecycle = CreateLifecycle(events, out _, new RecordingModule("first", events), null!);
 
-		Assert.Throws<NullReferenceException>(() => lifecycle.Enable(_ => { }));
+		Assert.Throws<NullReferenceException>(() => lifecycle.Enable(_ => { }, TestContext.Current.CancellationToken));
 		List<Exception> failures = lifecycle.Cleanup(_ => { });
 
 		Assert.Collection(failures, failure => Assert.IsType<NullReferenceException>(failure));
@@ -247,7 +266,8 @@ public sealed class ClientActivationLifecycleTests
 		string name,
 		List<string> events,
 		Exception? enableFailure = null,
-		Exception? disableFailure = null) : ICheatEngineClientModule
+		Exception? disableFailure = null,
+		Action? onEnable = null) : ICheatEngineClientModule
 	{
 		internal ICheatEngineClient? LastClient
 		{
@@ -259,6 +279,7 @@ public sealed class ClientActivationLifecycleTests
 		{
 			LastClient = client;
 			events.Add($"{name}.enabled");
+			onEnable?.Invoke();
 			if (enableFailure is not null)
 			{
 				throw enableFailure;

@@ -32,7 +32,7 @@ publication is never Cheat Engine host qualification.
 ## API and compatibility
 
 - Public API: <!-- the PublicAPI.Unshipped.txt entries, or "none" -->
-- 1.x compatibility: <!-- confirm that no stable public API is removed or changed; list the members added to call-only
+- 2.x compatibility: <!-- confirm that no stable public API is removed or changed; list the members added to call-only
   interfaces and the new enum values, or "none" -->
 - Experimental APIs: <!-- the CECLIENT500x APIs added, changed or lifted, with the committed host evidence that lifts
   them, or "none" -->

@@ -87,12 +87,12 @@ A plugin project that consumes the packages needs:
 | Plugin project requirement | Value |
 |---|---|
 | Target framework | `net11.0` by default, or `net10.0` |
-| Language | C# 14 (`<LangVersion>14.0</LangVersion>`) |
+| Language | C# 14 on both targets or C# 15 on `net11.0` |
 | .NET SDK | 10.0.402 or later for net10.0, or .NET SDK 11 for net11.0: the Lua generator packed in Hosting is compiled against Roslyn 5.9.0; an older compiler does not run it and reports only warning CS9057 |
 | Platform | Windows x64; `PlatformTarget` is `x64` or `AnyCPU` |
 | Cheat Engine host | 7.7 x64 (`cheatengine-x86_64.exe`), loading the plugin through its managed .NET host |
 | Plugin form | Framework-dependent managed plugin output folder, never a Native AOT DLL |
-| `CheatEngine.SDK` | A direct `PackageReference` in `[2.0.2, 3.0.0)`: a 3.x SDK fails the build with `CECLIENT017`, a version below 2.0.2 fails the restore with `NU1605` |
+| `CheatEngine.SDK` | A direct `PackageReference` in `[3.0.0, 4.0.0)`: a 4.x SDK fails the build with `CECLIENT017`, a version below 3.0.0 fails the restore with `NU1605` |
 
 The live harness pins 7.7.0.10621 as the minimum profile and 7.7.3.10978 as the newest profile.
 See [live qualification](tests/CheatEngine.Client.Tests/README.md#live-qualification) for the exact host and target checks.
@@ -103,7 +103,7 @@ Building this repository needs:
 |---|---|
 | Operating system | Windows x64 |
 | .NET SDK | 11.0.101 for the default build and 10.0.405 for compatibility tests |
-| `CheatEngine.SDK` | The Git commit pinned by `externals/CheatEngine.SDK`; production packages use the reviewed SDK 2.0.2 from NuGet |
+| `CheatEngine.SDK` | The Git commit pinned by `externals/CheatEngine.SDK`; verify locally with the SDK 3.0.0 candidate until publication |
 | Tools | PowerShell 7.4 or later and Git, to run the CI checks locally ([CONTRIBUTING](CONTRIBUTING.md#prerequisites)) |
 | Cheat Engine | Only for the opt-in live qualification tests, never for an ordinary build or test run |
 
@@ -113,8 +113,8 @@ standalone executable; it runs only in process inside an enabled Cheat Engine pl
 
 ## Quick start
 
-The template built from `main` defaults to .NET 11. The published 1.2.0 template creates a .NET 10 plugin.
-For the .NET 11 version, follow the [local package instructions](https://cheatenginenet.github.io/docs/client/getting-started/#build-the-net-11-template).
+The template built from this checkout defaults to .NET 11. The published 1.2.0 template creates a .NET 10 plugin.
+For the .NET 11 version, follow the [local package instructions](MIGRATION.md#build-from-source).
 Use `dotnet new ceplugin --framework net10.0` with the dual-target template for a .NET 10 host.
 Match the TFM and all three framework versions in Cheat Engine's `ce.runtimeconfig.json` to the plugin's major version.
 Existing .NET 10 projects can keep their target. NuGet selects the matching Client assemblies automatically.
@@ -128,7 +128,7 @@ Set-Location MyPlugin
 dotnet build --configuration Release
 ```
 
-The template on `main` generates the following .NET 11 project settings. Keep both direct package references.
+The Client 2 template generates the following .NET 11 project settings. Keep both direct package references.
 
 ```xml
 <PropertyGroup>
@@ -143,15 +143,15 @@ The template on `main` generates the following .NET 11 project settings. Keep bo
 
 <ItemGroup>
   <PackageReference Include="CheatEngine.Client" Version="X.Y.Z" />
-  <PackageReference Include="CheatEngine.SDK" Version="2.0.2" />
+  <PackageReference Include="CheatEngine.SDK" Version="3.0.0" />
   <PackageReference Include="Microsoft.Extensions.Configuration.Json" Version="10.0.16" />
 </ItemGroup>
 ```
 
 Replace `X.Y.Z` with the CheatEngine.Client version you install; the `ceplugin` template writes it for you. Keep
-`CheatEngine.SDK` on 2.x: this Client release is built and tested against CheatEngine.SDK 2.0.2 and declares
-`[2.0.2, 3.0.0)`. A 3.x SDK fails the build with `CECLIENT017`, and a version below 2.0.2 fails the restore with
-`NU1605`. Do not upgrade to 3.x until a Client release says so.
+`CheatEngine.SDK` on 3.x. Client 2 targets CheatEngine.SDK 3.0.0 and declares
+`[3.0.0, 4.0.0)`. A 4.x SDK fails the build with `CECLIENT017`, and a version below 3.0.0 fails the restore with
+`NU1605`. Do not upgrade to 4.x until a Client release says so.
 
 `CheatEngine.SDK` must be referenced **directly by the plugin project**. Its build assets generate the Cheat Engine
 entry point and provide the native Lua bridge; NuGet transitivity is not sufficient at that host boundary. Setting
@@ -241,7 +241,7 @@ public contracts ─────────────────────
 |-------------------------------------------------------------------------------------------------------------------------|-------------------------------------------------------------------|--------------------------------------------------------|
 | [`CheatEngine.Client`](src/CheatEngine.Client/README.md)                                                                | Umbrella package for the high-level fluent and hosting experience | Building a normal plugin                               |
 | [`CheatEngine.Client.Hosting`](src/CheatEngine.Client.Hosting/README.md)                                               | `CheatEngineClientPlugin` and one-provider-per-activation host    | Hosting a plugin (the supported composition root)      |
-| [`CheatEngine.Client.Extensions.DependencyInjection`](src/CheatEngine.Client.Extensions.DependencyInjection/README.md) | Hosting's composition layer: DI registrations and options         | Only through Hosting in 1.0 (standalone unsupported)   |
+| [`CheatEngine.Client.Extensions.DependencyInjection`](src/CheatEngine.Client.Extensions.DependencyInjection/README.md) | Hosting's composition layer: DI registrations and options         | Through Hosting only   |
 | [`CheatEngine.Client.Fluent`](src/CheatEngine.Client.Fluent/README.md)                                                 | Immutable fluent memory and AOB builders                          | Depending only on fluent request construction          |
 | [`CheatEngine.Client.Abstractions`](src/CheatEngine.Client.Abstractions/README.md)                                     | Contracts, requests, failures, and value vocabulary               | Referencing contracts without an implementation        |
 | [`CheatEngine.Client.Core`](src/CheatEngine.Client.Core/README.md)                                                     | SDK-facing implementation                                         | Normally composed through DI, not called directly      |
@@ -253,14 +253,14 @@ Package and assembly names describe delivery, not user code. Consumer-facing API
 ## Capability status
 
 The Client reports runtime capability rather than assuming a particular Cheat Engine global or ownership contract. The
-following table is a delivery statement, not a substitute for a live host check. **Available** means a stable 1.x API
+following table is a delivery statement, not a substitute for a live host check. **Available** means a stable 2.x API
 with an operational implementation; **Experimental** APIs are operational too, but carry an
 `[Experimental("CECLIENT500x")]` diagnostic and can change in a minor release until their live scenarios pass. At run
 time no capability reports the state `Available` before Client qualification receipts exist for the scenarios of its
 row.
 
 <!-- capability-table:start -->
-| Capability id | Implementation | 1.0 status | Boundary | Qualification |
+| Capability id | Implementation | API status | Boundary | Qualification |
 |---|---|---|---|---|
 | `Client.ProcessSelection` | Operational adapter | Available | Snapshot and attachment state are re-read through the active host | Unknown until Client receipts for Q30.a, Q31 and Q32 exist |
 | `Client.TypedMemory` | Operational adapter | Available | Built-in primitives (8- to 64-bit integers, float, double, Address) plus codecs passed with each request; strings and byte ranges are bounded | Unknown until Client receipts for Q20, Q21 and Q33 exist |
@@ -276,21 +276,21 @@ row.
 <!-- capability-table:end -->
 
 The activation lifecycle, main-thread dispatch, runtime facts, dependency injection, options and modules are always
-available. IPC, remote clients, UI/forms, structures, Mono/IL2CPP, and advanced ABI hooks remain outside 1.0 and have no
+available. IPC, remote clients, UI/forms, structures, Mono/IL2CPP, and advanced ABI hooks remain outside Client and have no
 placeholder public API. The capability table above is the current public-surface contract; the
 [Abstractions README](src/CheatEngine.Client.Abstractions/README.md#capability-boundary) states the runtime evidence of
 each capability.
 
-### Not offered in 1.0
+<a id="not-offered-in-10"></a>
 
-These Cheat Engine features have no public Client contract, not even a gated placeholder: timers and hotkeys; the
-debugger and breakpoints; the speed hack; target-memory and file hashing; DBVM; remote execution and DLL injection;
-pausing, resuming or creating a process, and attaching to the foreground process; assembly comments; and detaching from
-a process. No CheatEngine.SDK primitive backs these yet; they may arrive in a 1.x minor release once the SDK provides
-an owner.
+### Outside the Client API
 
-CheatEngine.SDK 2.0.2 also resolves addresses in Cheat Engine's own process (`EngineInspection.ResolveHostAddress`)
-and registers symbol lists (`SymbolLists`). Neither is a 1.0 goal of the Client: `IInspectionClient` resolves in the
+Client does not expose timers, hotkeys, debugger controls, breakpoints, the speed hack, hashing, DBVM,
+remote execution, DLL injection or assembly comments. Process creation, suspension, resumption, foreground
+attachment and detachment also have no public Client contract.
+
+CheatEngine.SDK 3.0.0 also resolves addresses in Cheat Engine's own process (`EngineInspection.ResolveHostAddress`)
+and registers symbol lists (`SymbolLists`). Use the SDK directly for those operations. `IInspectionClient` resolves in the
 target process only and registers one symbol per lease.
 
 ## Versioning and compatibility
@@ -310,8 +310,8 @@ The .NET 11 update retains the .NET 10 target and adds no deprecation warnings. 
 documentation for IntelliSense. Keep existing plugins on `net10.0` while their host uses .NET 10. When moving
 to .NET 11, update the host and the project target together and restore all Client packages at the same version.
 
-- **Patch releases (1.0.x)** fix behavior and documentation without changing the public API.
-- **Minor releases (1.x)** add API without breaking code compiled against an earlier 1.x:
+- **Patch releases (2.0.x)** fix behavior and documentation without changing the public API.
+- **Minor releases (2.x)** add API without breaking code compiled against an earlier 2.x:
   - new types, members, overloads and namespaces;
   - new members on a **call-only** interface. The documentation of every public interface says whether it is
     *Call-only* (the Client implements it and applications call it, for example `ICheatEngineClient`, `IMemoryClient`
@@ -320,7 +320,7 @@ to .NET 11, update the host and the project target together and restore all Clie
   - new enum values. Public enums are `int` enums whose explicit values never change meaning. An outcome enum (a name
     ending in `Kind`, `Status`, `State`, `Effect` or `Scope`) has `Unknown = 0`: handle a value you do not recognize
     like `Unknown`. An option enum has a valid default at 0 and never an outcome suffix.
-- **Frozen for all of 1.x:** the *Implementable* interfaces (`ILuaModule`, `ILuaOperation<TResult>`,
+- **Frozen for all of 2.x:** the *Implementable* interfaces (`ILuaModule`, `ILuaOperation<TResult>`,
   `ILuaResultMapper<TSource, TResult>`, `IMemoryCodec<T>`, `ICheatEngineClientModule`,
   `ICheatEngineClientModuleDeactivationNotification` and `ICheatEngineClientResourceCleanup`) never gain, lose or change a
   member.
@@ -328,10 +328,10 @@ to .NET 11, update the host and the project target together and restore all Clie
   their live qualification passes; using one is an explicit opt-in to that diagnostic.
 - **Charter:** the public API charter of the `CheatEngine.Client.Abstractions` README fixes the Try and throwing forms,
   the names, the exception policy (no Client exception has a public constructor; `CheatEngineFailure.Throw` and
-  `ToException` create them) and the CheatEngine.SDK value types a public signature may use; 1.x only adds to it.
+  `ToException` create them) and the CheatEngine.SDK value types a public signature may use; 2.x only adds to it.
 - **Not contractual:** the text of `CheatEngineFailure.Message`, of `CheatEngineFailure.Operation` and of exception
   messages. Classify a failure by `CheatEngineFailure.Kind` and `HostEffect`, never by text.
-- **CheatEngine.SDK:** Client 1.2.x depends on CheatEngine.SDK `[2.0.2, 3.0.0)`. Earlier Client releases use the
+- **CheatEngine.SDK:** Client 2.0.x depends on CheatEngine.SDK `[3.0.0, 4.0.0)`. Earlier Client releases use the
   SDK range declared in their published packages. The SDK's descriptive value types (`Address`,
   `PointerSize`, `ModuleInfo` and the others the charter lists) are part of the Client's public signatures, so a new
   CheatEngine.SDK major version means a new Client major version, never a Client minor release.

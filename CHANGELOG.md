@@ -25,11 +25,22 @@ ship.
 
 ### Added
 
+- The plugin build profile accepts the .NET 11 default, C# 15, when targeting `net11.0`. Use C# 14 to build the same source on both frameworks.
 - The runtime packages and plugin build profile support both `net11.0` and `net10.0`. Keep all
   `CheatEngine.Client*` packages on the same version. Existing .NET 10 projects can keep their target.
 
 ### Changed
 
+- **Client 2 breaks binary compatibility with Client 1.** Upgrade all Client packages together, add a direct
+  reference to CheatEngine.SDK 3.0.0 and rebuild your plugin. See the [migration guide](MIGRATION.md) for
+  project files, callback changes and a complete Lua example.
+- Hosting receives the SDK context in both sealed lifecycle overrides. Keep using `Configure`, `OnClientEnabled`
+  and `OnClientDisabling` in Client plugins. Plugins derived directly from `CheatEnginePlugin` must add
+  `PluginContext context` to both overrides.
+- Each enable owns a fresh service provider and scope. Client services retain that enable's context.
+  A rollback request during startup prevents the next module or plugin hook from starting,
+  even when the callback that requested rollback returns normally.
+  Discard services after disable and make cleanup safe for partially started modules.
 - The source-built `ceplugin` template defaults to .NET 11. For a .NET 10 host, run
   `dotnet new ceplugin --name MyPlugin --framework net10.0`. The published 1.2.0 template targets .NET 10.
   Follow the [quick start](https://github.com/CheatEngineNet/CheatEngine.Client/blob/main/README.md#quick-start)

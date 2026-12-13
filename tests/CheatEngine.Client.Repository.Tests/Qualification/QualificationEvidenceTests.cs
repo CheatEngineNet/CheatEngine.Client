@@ -1,7 +1,9 @@
 using System.Text.Json;
+using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
 
 using CheatEngine.Client.Repository.Tests.Infrastructure;
+using CheatEngine.Client.Repository.Tests.Packaging;
 using CheatEngine.Client.Tests.LiveQualification;
 
 namespace CheatEngine.Client.Repository.Tests.Qualification;
@@ -42,9 +44,55 @@ public sealed partial class QualificationEvidenceTests
 		}
 
 		Assert.True(claims.Count == 0,
-			$"{EvidenceDirectory} holds no committed run summary ({SummarySchema}), yet these lines claim a host qualification. " +
+			$"{EvidenceDirectory} holds no {SummarySchema} run for the reviewed, signed SDK, yet these lines claim a host qualification. " +
 			"Record the evidence of a live run first, or say what is targeted instead:" + Environment.NewLine +
 			string.Join(Environment.NewLine, claims));
+	}
+
+	[Fact]
+	public void OnlyAnExplicitReleaseRunWithTheReviewedSdkCanSupportClaims()
+	{
+		SdkPinTests.ReviewedSdkIdentity reviewed = new("current", "content", Convert.ToBase64String(new byte[64]), "bridge");
+		JsonObject sdk = new()
+		{
+			["version"] = reviewed.Version,
+			["contentHash"] = reviewed.ContentHash,
+			["bridgeSha256"] = reviewed.BridgeHash,
+			["reviewCandidate"] = false
+		};
+		JsonObject summary = new()
+		{
+			["schema"] = SummarySchema,
+			["tuple"] = new JsonObject { ["sdk"] = sdk }
+		};
+
+		Assert.True(HasReleaseIdentity(summary, reviewed));
+		Assert.False(HasReleaseIdentity(summary, reviewed with
+		{
+			SignedFileHash = string.Empty
+		}));
+		Assert.False(HasReleaseIdentity(summary, reviewed with
+		{
+			SignedFileHash = "pending"
+		}));
+		Assert.False(HasReleaseIdentity(summary, reviewed with
+		{
+			Version = "old"
+		}));
+		Assert.False(HasReleaseIdentity(summary, reviewed with
+		{
+			ContentHash = "other"
+		}));
+		Assert.False(HasReleaseIdentity(summary, reviewed with
+		{
+			BridgeHash = "other"
+		}));
+		sdk["reviewCandidate"] = true;
+		Assert.False(HasReleaseIdentity(summary, reviewed));
+		sdk["reviewCandidate"] = "false";
+		Assert.False(HasReleaseIdentity(summary, reviewed));
+		sdk.Remove("reviewCandidate");
+		Assert.False(HasReleaseIdentity(summary, reviewed));
 	}
 
 	[Fact]
@@ -115,7 +163,7 @@ public sealed partial class QualificationEvidenceTests
 		Assert.Equal(QualifiedSourceDigest.Compute(RepositoryRoot.Path), QualifiedSourceDigest.Compute(RepositoryRoot.Path));
 	}
 
-	/// <summary>Whether the evidence folder holds a run summary of the qualification schema.</summary>
+	/// <summary>Only a run against the reviewed NuGet package supports a release claim.</summary>
 	private static bool HasCommittedEvidence()
 	{
 		string summary = Path.Combine(RepositoryRoot.Path, EvidenceDirectory, "summary.json");
@@ -124,9 +172,25 @@ public sealed partial class QualificationEvidenceTests
 			return false;
 		}
 
-		using JsonDocument document = JsonDocument.Parse(File.ReadAllText(summary));
-		return document.RootElement.TryGetProperty("schema", out JsonElement schema) &&
-			   string.Equals(schema.GetString(), SummarySchema, StringComparison.Ordinal);
+		return HasReleaseIdentity(JsonNode.Parse(File.ReadAllText(summary)), SdkPinTests.ReadReviewedIdentity());
+	}
+
+	private static bool HasReleaseIdentity(JsonNode? summary, SdkPinTests.ReviewedSdkIdentity reviewed)
+	{
+		// The package suite verifies the signed file itself. The summary records NuGet's separate content hash.
+		return Convert.TryFromBase64String(reviewed.SignedFileHash, stackalloc byte[64], out int bytes) && bytes == 64 &&
+			   reviewed.SignedFileHash != reviewed.ContentHash &&
+			   summary is JsonObject root && Matches(root["schema"], SummarySchema) &&
+			   root["tuple"] is JsonObject tuple && tuple["sdk"] is JsonObject sdk &&
+			   sdk["reviewCandidate"]?.GetValueKind() == JsonValueKind.False &&
+			   Matches(sdk["version"], reviewed.Version) && Matches(sdk["contentHash"], reviewed.ContentHash) &&
+			   Matches(sdk["bridgeSha256"], reviewed.BridgeHash);
+
+		static bool Matches(JsonNode? node, string expected)
+		{
+			return !string.IsNullOrWhiteSpace(expected) && node is JsonValue value &&
+				   value.TryGetValue(out string? actual) && string.Equals(actual, expected, StringComparison.Ordinal);
+		}
 	}
 
 	/// <summary>Every README, the CHANGELOG, RELEASING and every Markdown file that carries a capability table.</summary>

@@ -410,6 +410,15 @@ public sealed partial class PackageConsumptionSmokeTests(PackagedClientFeedFixtu
 			Assert.Equal("https://api.nuget.org/v3/index.json", sdkMetadata.RootElement.GetProperty("source").GetString());
 			Assert.Equal(fixture.ConsumedSdk.GetProperty("contentHashSha512").GetString(), contentHash);
 		}
+		else
+		{
+			string candidate = Assert.IsType<string>(fixture.CandidateDirectory);
+			Assert.Equal(Path.TrimEndingDirectorySeparator(candidate),
+				Path.TrimEndingDirectorySeparator(sdkMetadata.RootElement.GetProperty("source").GetString()!),
+				ignoreCase: true);
+			using FileStream package = File.OpenRead(Assert.Single(Directory.GetFiles(candidate, "*.nupkg")));
+			Assert.Equal(Convert.ToBase64String(SHA512.HashData(package)), contentHash);
+		}
 
 		PackagedClientFeedFixture.Evidence(nameof(IsolatedConsumerResolvesClientPackagesOnlyFromTheLocalFeed),
 			$"sdk={fixture.SdkVersion} sdkSource={sdkMetadata.RootElement.GetProperty("source").GetString()} sdkContentHashSha512={contentHash}");
@@ -557,7 +566,6 @@ public sealed partial class PackageConsumptionSmokeTests(PackagedClientFeedFixtu
 	public async Task PluginReferencingTheNextSdkMajorReportsCECLIENT017Async()
 	{
 		fixture.RequireConsumer();
-		Assert.True(fixture.UsesPinnedSdk, $"This fact re-versions the pinned SDK; unset {PackagedClientFeedFixture.SdkPackageSourceVariable}.");
 		string feed = fixture.CreateDirectory("next-major-sdk-feed");
 		string nextMajor = $"{SdkPin.UpperMajor}.0.0";
 
@@ -598,10 +606,9 @@ public sealed partial class PackageConsumptionSmokeTests(PackagedClientFeedFixtu
 	public async Task PluginReferencingAnSdkBelowTheDeclaredRangeFailsRestoreAsync()
 	{
 		fixture.RequireConsumer();
-		Assert.True(fixture.UsesPinnedSdk, $"This fact re-versions the pinned SDK; unset {PackagedClientFeedFixture.SdkPackageSourceVariable}.");
 		string feed = fixture.CreateDirectory("below-range-sdk-feed");
 		string range = $"[{SdkPin.Version}, {SdkPin.UpperBound})";
-		// A late release of the previous major (0.99.0 while the pin is 1.x): below the lower bound of the declared range.
+		// A late release of the previous major: below the lower bound of the declared range.
 		string version = $"{Math.Max(SdkPin.Major - 1, 0)}.99.0";
 		fixture.CreateReversionedSdkPackage(feed, version);
 		string consumer = fixture.CreateDirectory("below-range-sdk-consumer");

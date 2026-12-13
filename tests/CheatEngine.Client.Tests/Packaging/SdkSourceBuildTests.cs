@@ -178,6 +178,38 @@ public sealed class SdkSourceBuildTests
 	[Theory]
 	[InlineData(false)]
 	[InlineData(true)]
+	public async Task SdkCandidateLockAndConsumedIdentityStayOutOfProductionAsync(bool production)
+	{
+		using TemporaryDirectory directory = new("sdk-candidate-lock");
+		JsonObject evaluation = await EvaluateProjectAsync("src/CheatEngine.Client.Core/CheatEngine.Client.Core.csproj",
+			"-p:CheatEngineSdkSourceMode=false", $"-p:PRODUCTION_PACKAGES={production}",
+			$"-p:CheatEngineClientCandidateLockDirectory={directory.Path}");
+		string identityLock = Property(evaluation, "_CheatEngineClientSdkLockFile");
+		string restoreLock = Property(evaluation, "NuGetLockFilePath");
+		bool sdk11 = Property(evaluation, "NETCoreSdkVersion") == "11.0.101";
+		if (!production && sdk11)
+		{
+			string expected = Path.Combine(directory.Path, "CheatEngine.Client.Core.lock.json");
+			Assert.Equal(expected, Path.GetFullPath(identityLock));
+			Assert.Equal(expected, Path.GetFullPath(restoreLock));
+			return;
+		}
+
+		Assert.Equal(RepositoryLayout.Combine("src/CheatEngine.Client.Core/packages.lock.json"), Path.GetFullPath(identityLock));
+		if (sdk11)
+		{
+			Assert.Equal(RepositoryLayout.Combine("eng/locks/net11/packages/CheatEngine.Client.Core.lock.json"),
+				Path.GetFullPath(restoreLock));
+		}
+		else
+		{
+			Assert.Empty(restoreLock);
+		}
+	}
+
+	[Theory]
+	[InlineData(false)]
+	[InlineData(true)]
 	public async Task CoexistenceCandidateKeepsItsLockSeparateFromThePinnedPackageAsync(bool candidate)
 	{
 		const string name = "CheatEngine.Client.LivePlugin.Coexistence.PluginA";
@@ -249,7 +281,7 @@ public sealed class SdkSourceBuildTests
 		List<string> arguments =
 		[
 			"msbuild", RepositoryLayout.Combine(project),
-			"-getProperty:NETCoreSdkVersion,CheatEngineSdkSourceMode,CheatEngineSdkSourceRoot,NuGetLockFilePath,MSBuildProjectExtensionsPath",
+			"-getProperty:NETCoreSdkVersion,CheatEngineSdkSourceMode,CheatEngineSdkSourceRoot,NuGetLockFilePath,MSBuildProjectExtensionsPath,_CheatEngineClientSdkLockFile",
 			"-getItem:ProjectReference,PackageReference", "-nologo", "-nodeReuse:false", "-verbosity:quiet"
 		];
 		arguments.AddRange(properties);

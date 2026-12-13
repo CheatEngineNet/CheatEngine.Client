@@ -8,7 +8,7 @@ namespace CheatEngine.Client.Lua;
 /// <typeparam name="TResult">The copied managed result type.</typeparam>
 /// <remarks>
 ///     <b>Implementable.</b> Applications implement this interface and the Client calls it. Its members are frozen for
-///     the 1.x line.
+///     the 2.x line.
 /// </remarks>
 public interface ILuaOperation<TResult>
 {

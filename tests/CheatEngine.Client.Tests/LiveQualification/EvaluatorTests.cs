@@ -408,15 +408,47 @@ public sealed class EvaluatorTests
 	}
 
 	[Fact]
+	public void TheTemplateMustRestoreTheSelectedPackage()
+	{
+		QualificationCheck check = Check("Q40", "S6", "template-sdk-content-hash");
+		Dictionary<string, string> facts = new(StringComparer.Ordinal)
+		{
+			[SessionFacts.TemplateSdkContentHash] = "candidate"
+		};
+
+		Assert.Equal(ReceiptStatus.NotExecuted, check.Evaluate(Evidence(facts)).Status);
+		facts[SessionFacts.ExpectedSdkContentHash] = "different";
+		Assert.Equal(ReceiptStatus.Failed, check.Evaluate(Evidence(facts)).Status);
+		facts[SessionFacts.ExpectedSdkContentHash] = "candidate";
+		Assert.Equal(ReceiptStatus.Passed, check.Evaluate(Evidence(facts)).Status);
+	}
+
+	[Fact]
 	public void TheNeighbourIdentityMustHoldEveryBoolean()
 	{
 		QualificationCheck check = Check("Q10", "S5a", "neighbour-identity");
 		const string Answer = "Sdk1Neighbour=Answering; SdkHostingMajorIs1=True; BridgeMatchesPackage=True; " +
-							  "OwnLoadContextIsNotDefault=True; SdkHostingMajor2LoadedElsewhere=True";
+							  "OwnLoadContextIsNotDefault=True; SdkHostingMajor3LoadedElsewhere=True";
 
 		Assert.Equal(ReceiptStatus.Passed, check.Evaluate(Evidence(("neighbour-identity", Answer))).Status);
 		Assert.Equal(ReceiptStatus.Failed, check.Evaluate(Evidence(("neighbour-identity",
 			Answer.Replace("BridgeMatchesPackage=True", "BridgeMatchesPackage=False", StringComparison.Ordinal)))).Status);
+		Assert.Equal(ReceiptStatus.Failed, check.Evaluate(Evidence(("neighbour-identity",
+			Answer.Replace("SdkHostingMajor3", "SdkHostingMajor2", StringComparison.Ordinal)))).Status);
+	}
+
+	[Theory]
+	[InlineData("S5a")]
+	[InlineData("S5b")]
+	public void BothClientPluginsMustLoadHostingThree(string session)
+	{
+		QualificationCheck check = Check("Q10", session, "client-sdk-hosting-3");
+		const string Current = "CheatEngine.SDK.Hosting, Version=3.0.0.0";
+		const string Old = "CheatEngine.SDK.Hosting, Version=2.0.0.0";
+
+		Assert.Equal(ReceiptStatus.Passed, check.Evaluate(Evidence(("a-identity", Current), ("b-identity", Current))).Status);
+		Assert.Equal(ReceiptStatus.Failed, check.Evaluate(Evidence(("a-identity", Current), ("b-identity", Old))).Status);
+		Assert.Equal(ReceiptStatus.Failed, check.Evaluate(Evidence(("a-identity", Old), ("b-identity", Current))).Status);
 	}
 
 	[Fact]

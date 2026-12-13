@@ -24,7 +24,7 @@ public sealed class LockFileTests
 	// The reviewed NuGet content hash of the pinned CheatEngine.SDK package (SHA-512 of the unsigned package, base64),
 	// as every lock file records it. The version it belongs to is the pin itself (SdkPin.Version).
 	private const string ConsumedSdkContentHash =
-		"1g5KK0aG4wONIk0mkbaEV7QdA/r3KlgK7KHJUgNNi13h8nCX1xGpTL2EKmaFCmpF25N64c4UXFbQ/JrSGAU0nA==";
+		"KKTSL8DHdPkCamw51nBtL5OXCd0in+fCqmj9GlNEQlwr6wicxKpzyVnDD4DR0pfotHWeTRGH+5f1NJkGNxksig==";
 
 	[Fact]
 	public void EveryProjectHasACommittedLockFileExceptTheTemplateContent()
@@ -155,7 +155,7 @@ public sealed class LockFileTests
 					$"the Client consumes the pin {pin} ({SdkPin.PropsPath}).");
 				Assert.True((string?) entry["contentHash"] == ConsumedSdkContentHash,
 					$"{lockFile} [{section}] records CheatEngine.SDK contentHash {(string?) entry["contentHash"]}, " +
-					$"not the reviewed hash of the published {pin} package.");
+					$"not the reviewed hash of the pinned {pin} package.");
 			}
 		}
 

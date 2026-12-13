@@ -1999,7 +1999,7 @@ public sealed class TryContractTests
 		internal RuntimeClient Runtime
 		{
 			get;
-		} = new(dispatcher, lifetime, CoreClientPolicy.SafeDefaults);
+		} = new(dispatcher, lifetime, CoreClientPolicy.SafeDefaults, ports);
 
 		internal ProcessClient Processes
 		{

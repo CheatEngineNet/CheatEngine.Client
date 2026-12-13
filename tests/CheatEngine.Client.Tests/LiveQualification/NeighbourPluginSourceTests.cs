@@ -23,6 +23,7 @@ public sealed partial class NeighbourPluginSourceTests
 		Assert.Contains("NeighbourCommands.UnregisterLuaFunctions(LuaRuntime.AcquireState())", source, StringComparison.Ordinal);
 		Assert.Equal([NeighbourPluginSource.IdentityGlobal], LuaFunction().Matches(source).Select(static match => match.Groups["name"].Value));
 		Assert.Contains($"PackagedBridgeSha256 = \"{BridgeSha256}\"", source, StringComparison.Ordinal);
+		Assert.Contains("Version.Major: 3", source, StringComparison.Ordinal);
 	}
 
 	[Fact]
@@ -47,10 +48,10 @@ public sealed partial class NeighbourPluginSourceTests
 	{
 		string source = NeighbourPluginSource.Source(BridgeSha256);
 		const string Answer = "Sdk1Neighbour=Answering; SdkHostingMajorIs1=True; BridgeMatchesPackage=False; " +
-							  "OwnLoadContextIsNotDefault=True; SdkHostingMajor2LoadedElsewhere=True";
+							  "OwnLoadContextIsNotDefault=True; SdkHostingMajor3LoadedElsewhere=True";
 
 		string[] fields = [.. AnswerField().Matches(source).Select(static match => match.Groups["name"].Value)];
-		Assert.Equal(["SdkHostingMajorIs1", "BridgeMatchesPackage", "OwnLoadContextIsNotDefault", "SdkHostingMajor2LoadedElsewhere"],
+		Assert.Equal(["SdkHostingMajorIs1", "BridgeMatchesPackage", "OwnLoadContextIsNotDefault", "SdkHostingMajor3LoadedElsewhere"],
 			fields);
 		IReadOnlyDictionary<string, bool> parsed = NeighbourPluginSource.ParseIdentity(Answer);
 		Assert.Equal(fields.Order(StringComparer.Ordinal), parsed.Keys.Order(StringComparer.Ordinal));

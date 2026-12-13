@@ -10,11 +10,10 @@ Explicit, AOT-aware dependency-injection composition for the high-level Cheat En
 implementations. It registers the public domain services—`ICheatEngineClient`, memory, process, scanning, inspection,
 table, Lua, runtime, and dispatch services—without making consumers reference implementation namespaces.
 
-It is the composition layer of `CheatEngine.Client.Hosting`: `CheatEnginePluginBuilder` calls `AddCheatEngineClient`
-for each activation provider, which Hosting builds, validates, and disposes around one Cheat Engine enable epoch, and
-hands the returned builder to the plugin as `builder.Client`. Composing the Client in a provider that Hosting does not
-own is not supported in 1.0: the Client services capture the SDK plugin context of one enable and must not outlive or
-precede it.
+`CheatEngine.Client.Hosting` calls `AddCheatEngineClient` once per enable and exposes the result as
+`builder.Client` in `Configure`. Hosting supplies the SDK context, validates the service provider and disposes
+the activation scope on disable or failed startup. Keep services inside that scope. A standalone provider
+cannot supply the active plugin context.
 
 It builds on Microsoft.Extensions dependency injection, options, configuration and logging (the packages are listed
 under "Dependencies" below). The package enables the .NET configuration-binding generator and uses generated options
@@ -26,9 +25,9 @@ A plugin references [`CheatEngine.Client`](https://www.nuget.org/packages/CheatE
 package at exactly its own version through Hosting, and uses it as `builder.Client` in
 `CheatEngineClientPlugin.Configure`. The
 [CheatEngine.Client README](https://github.com/CheatEngineNet/CheatEngine.Client/blob/main/src/CheatEngine.Client/README.md)
-gives the plugin project, the requirements (`net11.0` by default or `net10.0`, C# 14, Cheat Engine 7.7 or later
-on Windows x64, a direct `CheatEngine.SDK` reference in `[2.0.2, 3.0.0)`) and a minimal plugin. Do not reference this package on
-its own: composing the Client outside Hosting is not supported in 1.0, and every Client package takes the same version
+gives the plugin project, the requirements (`net11.0` by default or `net10.0`, C# 14 or C# 15 on .NET 11, Cheat Engine 7.7 or later
+on Windows x64, a direct `CheatEngine.SDK` reference in `[3.0.0, 4.0.0)`) and a minimal plugin. Do not reference this package on
+its own: composing the Client outside Hosting is unsupported, and every Client package takes the same version
 (the seven packages ship in lockstep).
 
 ## Why this project exists

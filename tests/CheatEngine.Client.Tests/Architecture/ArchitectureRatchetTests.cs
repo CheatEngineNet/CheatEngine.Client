@@ -372,7 +372,7 @@ public sealed class ArchitectureRatchetTests
 	}
 
 	[Fact]
-	public void ClientNeverReinvokesPluginEnable()
+	public void ClientNeverDrivesTheSdkLifecycleOrFetchesAmbientContext()
 	{
 		List<string> violations = [];
 		foreach (string assembly in ClientAssemblyCatalog.Names)
@@ -383,14 +383,14 @@ public sealed class ArchitectureRatchetTests
 				{
 					string member = MetadataSurface.DescribeMember(reader, handle,
 						out MetadataSurface.TypeIdentity declaringType);
-					bool pluginHostMember = declaringType.FullName == "CheatEngine.SDK.Hosting.Bootstrap.PluginHost" &&
-											!member.Contains("::get_Context()", StringComparison.Ordinal);
+					bool pluginHostMember = declaringType.FullName == "CheatEngine.SDK.Hosting.Bootstrap.PluginHost";
 					bool pluginLifecycleCall = declaringType.FullName == "CheatEngine.SDK.Hosting.Plugin.CheatEnginePlugin" &&
-											   (member.Contains("::OnEnable(", StringComparison.Ordinal) ||
+											   (member.Contains("::get_Context()", StringComparison.Ordinal) ||
+												member.Contains("::OnEnable(", StringComparison.Ordinal) ||
 												member.Contains("::OnDisable(", StringComparison.Ordinal));
 					if (pluginHostMember || pluginLifecycleCall)
 					{
-						violations.Add($"{assembly} references {member}; the Client never re-invokes or drives the SDK " +
+						violations.Add($"{assembly} references {member}; Client must use the supplied context and respect the SDK " +
 									   "plugin lifecycle.");
 					}
 				}

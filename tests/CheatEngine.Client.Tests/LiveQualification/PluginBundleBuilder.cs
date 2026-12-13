@@ -2,6 +2,7 @@ using System.Runtime.Versioning;
 using System.Text;
 using System.Text.Json;
 using System.Text.RegularExpressions;
+using System.Xml.Linq;
 
 using CheatEngine.Client.Tests.Infrastructure;
 using CheatEngine.Client.Tests.Packaging;
@@ -28,7 +29,7 @@ internal sealed record TemplateBundle(PluginBundle Bundle, string StatusGlobal, 
 /// <summary>
 ///     Builds plugin bundles the way a plugin author does (Q40): the sources are copied into an isolated consumer outside
 ///     any repository, which references the packed <c>CheatEngine.Client</c> from the tested package directory and
-///     CheatEngine.SDK from nuget.org (<see cref="PackagedClientFeedFixture" />), and the Hosting deployment target writes
+///     CheatEngine.SDK from the selected feed (<see cref="PackagedClientFeedFixture" />). The Hosting deployment target writes
 ///     the complete closure to <c>&lt;run&gt;/plugins/&lt;name&gt;</c>. The workspace build is never loaded. The SDK 1.x
 ///     neighbour of S5 references nothing of the Client, and the template of S6 is instantiated from the packed Templates
 ///     package.
@@ -36,6 +37,9 @@ internal sealed record TemplateBundle(PluginBundle Bundle, string StatusGlobal, 
 [SupportedOSPlatform("windows")]
 internal sealed partial class PluginBundleBuilder
 {
+	/// <summary>Exercise the default Client framework in the host, including the unmodified template.</summary>
+	internal const string TargetFramework = "net11.0";
+
 	/// <summary>The bundle name of the qualification harness.</summary>
 	internal const string HarnessName = "harness";
 
@@ -120,23 +124,30 @@ internal sealed partial class PluginBundleBuilder
 	internal async Task<PluginBundle> BuildNeighbourAsync()
 	{
 		_feed.RequirePackages();
-		Assert.True(_feed.UsesPinnedSdk,
-			$"The SDK 1.x neighbour restores CheatEngine.SDK {NeighbourPluginSource.SdkVersion} from nuget.org; unset " +
-			$"{PackagedClientFeedFixture.SdkPackageSourceVariable}.");
 		const string Name = "sdk1-neighbour";
 		string consumer = CreateBundleWorkspace(Name);
+
+		// The SDK 1.x neighbour always restores from nuget.org. Its cache and source mapping must never
+		// consume, or supply, the SDK candidate used by the two Client plugins.
+		string cache = _feed.CreateDirectory($"sdk1-{Path.GetRandomFileName()}");
+		string configuration = PackagedClientFeedFixture.WriteNuGetConfiguration(Path.Combine(consumer, "NuGet.Config"),
+			cache, _feed.PackageSource, sdkSource: null);
+		Dictionary<string, string> isolated = new(StringComparer.Ordinal)
+		{
+			["NUGET_PACKAGES"] = cache
+		};
 		string project = Path.Combine(consumer, NeighbourPluginSource.AssemblyName + ".csproj");
 		await File.WriteAllTextAsync(project, NeighbourPluginSource.Project(), new UTF8Encoding(false));
-		await RunAsync(consumer, "restore", project, "--configfile", _feed.NuGetConfiguration, "--packages", _feed.PackageCache);
+		await RunAsync(consumer, isolated, "restore", project, "--configfile", configuration, "--packages", cache);
 
-		string package = Path.Combine(_feed.PackageCache, "cheatengine.sdk", NeighbourPluginSource.SdkVersion);
+		string package = Path.Combine(cache, "cheatengine.sdk", NeighbourPluginSource.SdkVersion);
 		string packagedBridge = Assert.Single(Directory.EnumerateFiles(package, PackagedClientFeedFixture.BridgeFileName,
 			SearchOption.AllDirectories));
 		await File.WriteAllTextAsync(Path.Combine(consumer, "NeighbourPlugin.cs"),
 			NeighbourPluginSource.Source(CheatEngineInstallation.Sha256(packagedBridge).ToLowerInvariant()), new UTF8Encoding(false));
 
 		string output = Path.Combine(_pluginsDirectory, Name);
-		await RunAsync(consumer, "build", project, "--configuration", "Release", "--no-restore", "-p:UseSharedCompilation=false",
+		await RunAsync(consumer, isolated, "build", project, "--configuration", "Release", "--no-restore", "-p:UseSharedCompilation=false",
 			"--output", output);
 		return Bundle(Name, output, NeighbourPluginSource.AssemblyName);
 	}
@@ -159,7 +170,8 @@ internal sealed partial class PluginBundleBuilder
 		string project = Path.Combine(consumer, TemplateProjectName + ".csproj");
 		string output = Path.Combine(_pluginsDirectory, Name);
 		await RunAsync(home, isolatedHome, "new", "install", _feed.Package(PackagedClientFeedFixture.TemplatePackageId).Path);
-		await RunAsync(home, isolatedHome, "new", "ceplugin", "--framework", "net10.0", "--name", TemplateProjectName, "--output", consumer);
+		await RunAsync(home, isolatedHome, "new", "ceplugin", "--name", TemplateProjectName, "--output", consumer);
+		Assert.Equal(TargetFramework, Assert.Single(XDocument.Load(project).Descendants("TargetFramework")).Value);
 		await RunAsync(consumer, isolatedHome, "restore", project, "--configfile", _feed.NuGetConfiguration, "--packages",
 			_feed.PackageCache);
 		await RunAsync(consumer, isolatedHome, "build", project, "--configuration", "Release", "--no-restore",
@@ -268,7 +280,7 @@ internal sealed partial class PluginBundleBuilder
 		                         <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
 		                     """;
 		await File.WriteAllTextAsync(project,
-			PackagedClientFeedFixture.CreateConsumerProject(_feed.ClientVersion, _feed.SdkVersion, properties),
+			PackagedClientFeedFixture.CreateConsumerProject(_feed.ClientVersion, _feed.SdkVersion, properties, TargetFramework),
 			new UTF8Encoding(false));
 
 		string output = Path.Combine(_pluginsDirectory, name);

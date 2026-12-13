@@ -3,11 +3,10 @@ using System.Runtime.ExceptionServices;
 
 using CheatEngine.Client.Core.Infrastructure;
 using CheatEngine.Client.Extensions.DependencyInjection;
-using CheatEngine.Client.Modules;
 using CheatEngine.Client.Results;
+using CheatEngine.SDK.Hosting.Context;
 using CheatEngine.SDK.Hosting.Plugin;
 
-using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 
@@ -36,7 +35,7 @@ namespace CheatEngine.Client.Hosting;
 /// </remarks>
 public abstract class CheatEngineClientPlugin : CheatEnginePlugin
 {
-	private Activation? _activation;
+	private ClientActivation? _activation;
 
 	/// <summary>Initializes the SDK-loadable plugin base for construction by a concrete plugin.</summary>
 	/// <remarks>
@@ -52,7 +51,8 @@ public abstract class CheatEngineClientPlugin : CheatEnginePlugin
 	/// <exception cref="CheatEngineInvalidStateException">The plugin is not currently enabled.</exception>
 	protected ICheatEngineClient GetRequiredClient()
 	{
-		return GetActiveClient();
+		return Volatile.Read(ref _activation)?.Client ?? throw ClientExceptions.InvalidState("Client.GetRequiredClient",
+			"The Cheat Engine client is available only while the plugin is enabled.");
 	}
 
 	/// <summary>Adds application services, explicit Client modules, logging, and configuration sources for one activation.</summary>
@@ -92,13 +92,15 @@ public abstract class CheatEngineClientPlugin : CheatEnginePlugin
 	///     the activation provider and scope, enables the Client modules in registration order, then calls
 	///     <see cref="OnClientEnabled" />.
 	/// </summary>
+	/// <param name="context">The SDK context that each Client service belongs to for this enable.</param>
 	/// <remarks>
 	///     A failure at any step rolls the partial activation back before the failure is rethrown, so no activation is
 	///     published.
 	/// </remarks>
+	/// <exception cref="ArgumentNullException"><paramref name="context" /> is <see langword="null" />.</exception>
 	/// <exception cref="CheatEngineInvalidStateException">
-	///     A Client activation of this plugin instance is already active, or Cheat Engine has not enabled a current
-	///     plugin context for it.
+	///     The plugin already has a Client activation, its context is stale, or a callback requested rollback
+	///     during activation.
 	/// </exception>
 	/// <exception cref="OptionsValidationException">
 	///     The <see cref="CheatEngineClientOptions" /> that <see cref="Configure" /> bound or configured are invalid,
@@ -110,51 +112,65 @@ public abstract class CheatEngineClientPlugin : CheatEnginePlugin
 	///     The activation failed and its rollback failed too: the activation failure comes first, then every rollback
 	///     failure. A failure whose rollback succeeded is rethrown unchanged.
 	/// </exception>
-	protected sealed override void OnEnable() => EnableActivation(signalSdkRollback: true);
+	protected sealed override void OnEnable(PluginContext context)
+	{
+		ArgumentNullException.ThrowIfNull(context);
+		if (!context.IsCurrent || context.ShutdownToken.IsCancellationRequested)
+		{
+			throw ClientExceptions.InvalidState("Client.Activate", "The plugin context is no longer active.");
+		}
+
+		EnableActivation(context, context.ShutdownToken);
+	}
 
 	/// <summary>Runs activation for Hosting tests that do not initialize the SDK plugin host.</summary>
-	internal void EnableForHostingTest() => EnableActivation(signalSdkRollback: false);
+	internal void EnableForHostingTest(CancellationToken shutdownToken = default) =>
+		EnableActivation(null, shutdownToken);
 
-	private void EnableActivation(bool signalSdkRollback)
+	private void EnableActivation(PluginContext? context, CancellationToken shutdownToken)
 	{
 		if (Volatile.Read(ref _activation) is not null)
 		{
-			throw new CheatEngineFailure(CheatEngineFailureKind.InvalidState, "Client.Activate",
-				"The Cheat Engine client is already active for this plugin instance.", null,
-				CheatEngineHostEffect.NotStarted).ToException();
+			throw ClientExceptions.InvalidState("Client.Activate",
+				"The Cheat Engine client is already active for this plugin instance.");
 		}
 
-		CheatEnginePluginBuilder builder = new(GetType().Assembly);
-		ActivationConstruction construction = new(builder);
-		Activation? activation = null;
+		CheatEnginePluginBuilder builder = new(GetType().Assembly, context);
+		ClientActivation.Startup startup = new(builder);
+		ClientActivation? activation = null;
 
 		try
 		{
 			Configure(builder);
-			activation = CreateActivation(construction);
+			ClientActivationLifecycle.ThrowIfRollbackRequested(shutdownToken);
+			activation = startup.Build();
+			ClientActivationLifecycle.ThrowIfRollbackRequested(shutdownToken);
 			Volatile.Write(ref _activation, activation);
 
+			// A logger or module can request SDK rollback and return normally. Stop before entering
+			// another callback. Only callbacks that actually ran should receive a matching disable.
 			LogIdentification(activation, GetType());
-			activation.Lifecycle.Enable(OnClientEnabled);
+			activation.Lifecycle.Enable(OnClientEnabled, shutdownToken);
+			ClientActivationLifecycle.ThrowIfRollbackRequested(shutdownToken);
 			SafeLog(activation, static (logger, epoch) => ClientHostingLog.ActivationEnabled(logger, epoch));
+			ClientActivationLifecycle.ThrowIfRollbackRequested(shutdownToken);
 		}
 		catch (Exception enableFailure)
 		{
-			if (signalSdkRollback)
+			if (context is not null && !shutdownToken.IsCancellationRequested)
 			{
 				BeginFailedEnableRollback();
 			}
 
 			if (activation is null)
 			{
-				RethrowAfterCleanup(enableFailure, CleanupUnpublishedActivation(construction));
+				RethrowAfterCleanup(enableFailure, startup.Rollback());
 			}
 			else
 			{
 				Interlocked.CompareExchange(ref _activation, null, activation);
 				SafeLog(activation, static (logger, epoch) => ClientHostingLog.ActivationRollingBack(logger, epoch));
-				RethrowAfterCleanup(enableFailure,
-					CleanupActivation(activation));
+				RethrowAfterCleanup(enableFailure, CleanupActivation(activation));
 			}
 		}
 	}
@@ -164,6 +180,7 @@ public abstract class CheatEngineClientPlugin : CheatEnginePlugin
 	///     the enabled modules in reverse order and releases the Client-owned Cheat Engine resources while Lua is
 	///     attached, then disposes the activation scope, the provider and the configuration.
 	/// </summary>
+	/// <param name="context">The SDK context for the enable cycle that is ending.</param>
 	/// <remarks>
 	///     Every stage is attempted even after an earlier one failed. A lease that the application did not release
 	///     completely is reported here, never to the code that released it.
@@ -176,10 +193,32 @@ public abstract class CheatEngineClientPlugin : CheatEnginePlugin
 	///     Several cleanup failures, one per failed stage or incomplete release; a single failure of another stage (a
 	///     module callback, for example) is rethrown unchanged.
 	/// </exception>
-	protected sealed override void OnDisable()
+	/// <exception cref="ArgumentNullException"><paramref name="context" /> is <see langword="null" />.</exception>
+	/// <exception cref="CheatEngineInvalidStateException">The context does not belong to this enable.</exception>
+	protected sealed override void OnDisable(PluginContext context)
 	{
-		Activation? activation = Interlocked.Exchange(ref _activation, null);
+		ArgumentNullException.ThrowIfNull(context);
+		DisableActivation(context);
+	}
+
+	/// <summary>Closes an activation created by <see cref="EnableForHostingTest" />.</summary>
+	internal void DisableForHostingTest() => DisableActivation(null);
+
+	private void DisableActivation(PluginContext? context)
+	{
+		ClientActivation? activation = Volatile.Read(ref _activation);
 		if (activation is null)
+		{
+			return;
+		}
+
+		if (!ReferenceEquals(activation.Builder.ActivationContext?.Context, context))
+		{
+			throw ClientExceptions.InvalidState("Client.Disable", "The plugin context belongs to a different enable.");
+		}
+
+		// Never clear a newer activation if a second callback raced this one.
+		if (!ReferenceEquals(Interlocked.CompareExchange(ref _activation, null, activation), activation))
 		{
 			return;
 		}
@@ -200,42 +239,6 @@ public abstract class CheatEngineClientPlugin : CheatEnginePlugin
 		ThrowCleanupFailures(failures);
 	}
 
-	/// <summary>Builds and resolves the complete activation graph before publishing it to the plugin instance.</summary>
-	/// <remarks>
-	///     The activation is not returned until options validation, the Client facade, modules, logging, and cleanup support
-	///     have all resolved from one scope. The outer activation transaction records each acquired component before the
-	///     next step, so its failure-independent rollback can release a partial graph without invoking lifecycle callbacks.
-	/// </remarks>
-	private static Activation CreateActivation(ActivationConstruction construction)
-	{
-		ServiceProvider provider = construction.Builder.BuildServiceProvider();
-		construction.Provider = provider;
-		IServiceScope scope = provider.CreateScope();
-		construction.Scope = scope;
-
-		// IOptions<T>.Value invokes the generated validator in plugin hosts that do not run Generic Host startup.
-		_ = scope.ServiceProvider.GetRequiredService<IOptions<CheatEngineClientOptions>>().Value;
-		ICheatEngineClient client = scope.ServiceProvider.GetRequiredService<ICheatEngineClient>();
-		ICheatEngineClientModule[] modules = GetModules(scope.ServiceProvider);
-		ILogger<CheatEngineClientPlugin> logger =
-			scope.ServiceProvider.GetRequiredService<ILogger<CheatEngineClientPlugin>>();
-		ICheatEngineClientActivationCleanup cleanup =
-			scope.ServiceProvider.GetRequiredService<ICheatEngineClientActivationCleanup>();
-
-		return new Activation(construction.Builder, provider, scope, client, modules, logger, cleanup);
-	}
-
-	private static ICheatEngineClientModule[] GetModules(IServiceProvider services)
-	{
-		List<ICheatEngineClientModule> result = [];
-		foreach (ICheatEngineClientModule module in services.GetServices<ICheatEngineClientModule>())
-		{
-			result.Add(module);
-		}
-
-		return result.ToArray();
-	}
-
 	private static void RethrowAfterCleanup(Exception enableFailure, List<Exception> cleanupFailures)
 	{
 		if (cleanupFailures.Count == 0)
@@ -248,29 +251,6 @@ public abstract class CheatEngineClientPlugin : CheatEnginePlugin
 			cleanupFailures);
 	}
 
-	/// <summary>Releases a partial activation without invoking callbacks that were never admitted.</summary>
-	/// <remarks>
-	///     Provider construction happens before scope construction, and configuration outlives both. Each completed
-	///     construction stage is therefore released once in reverse order. Cleanup failures are recorded instead of
-	///     interrupting the remaining stages, so the original construction failure remains the first reported failure.
-	/// </remarks>
-	private static List<Exception> CleanupUnpublishedActivation(ActivationConstruction construction)
-	{
-		List<Exception> failures = [];
-		if (construction.Scope is not null)
-		{
-			TryCleanup(failures, construction.Scope.Dispose);
-		}
-
-		if (construction.Provider is not null)
-		{
-			TryCleanup(failures, construction.Provider.Dispose);
-		}
-
-		TryCleanup(failures, construction.Builder.ReleaseConfiguration);
-		return failures;
-	}
-
 	/// <summary>Closes an activation in the only safe disposal order and collects every cleanup failure.</summary>
 	/// <remarks>
 	///     Module callbacks, persistent-state notifications, module-owned resources and Client-owned Cheat Engine resources run while the SDK context is valid. The activation scope,
@@ -280,7 +260,7 @@ public abstract class CheatEngineClientPlugin : CheatEnginePlugin
 	///     Q46); a throwing logging provider cannot abort the remaining stages. Between the Client-owned resources and the
 	///     scope, the external Lua state reset warning is logged when CheatEngine.SDK reports one.
 	/// </remarks>
-	private List<Exception> CleanupActivation(Activation activation)
+	private List<Exception> CleanupActivation(ClientActivation activation)
 	{
 		CleanupReport report = new(activation.Logger, activation.Client.Epoch);
 		try
@@ -312,7 +292,7 @@ public abstract class CheatEngineClientPlugin : CheatEnginePlugin
 	///     CheatEngine.SDK identity, how the loaded one relates to the consumed one, and the supported host profile.
 	///     Assembly metadata only, never a path or a Lua call.
 	/// </summary>
-	private static void LogIdentification(Activation activation, Type pluginType)
+	private static void LogIdentification(ClientActivation activation, Type pluginType)
 	{
 		SafeLog(activation.Logger, (Epoch: activation.Client.Epoch, PluginType: pluginType), static (logger, state) =>
 		{
@@ -344,7 +324,7 @@ public abstract class CheatEngineClientPlugin : CheatEnginePlugin
 	///         throws changes no cleanup outcome.
 	///     </para>
 	/// </remarks>
-	private static void LogExternalLuaStateReset(Activation activation)
+	private static void LogExternalLuaStateReset(ClientActivation activation)
 	{
 		try
 		{
@@ -360,7 +340,7 @@ public abstract class CheatEngineClientPlugin : CheatEnginePlugin
 	}
 
 	/// <summary>Writes a lifecycle event without letting a logging provider fault escape the plugin callback.</summary>
-	private static void SafeLog(Activation activation, Action<ILogger, long> log)
+	private static void SafeLog(ClientActivation activation, Action<ILogger, long> log)
 	{
 		SafeLog(activation.Logger, activation.Client.Epoch, log);
 	}
@@ -395,31 +375,6 @@ public abstract class CheatEngineClientPlugin : CheatEnginePlugin
 		}
 
 		throw new AggregateException("Client deactivation encountered one or more cleanup failures.", failures);
-	}
-
-	private static void TryCleanup(List<Exception> failures, Action cleanup)
-	{
-		try
-		{
-			cleanup();
-		}
-		catch (Exception exception)
-		{
-			failures.Add(exception);
-		}
-	}
-
-	private ICheatEngineClient GetActiveClient()
-	{
-		Activation? activation = Volatile.Read(ref _activation);
-		if (activation is not null)
-		{
-			return activation.Client;
-		}
-
-		throw new CheatEngineFailure(CheatEngineFailureKind.InvalidState, "Client.GetRequiredClient",
-			"The Cheat Engine client is available only while the plugin is enabled.", null,
-			CheatEngineHostEffect.NotStarted).ToException();
 	}
 
 	/// <summary>The stable, data-free names of the activation cleanup stages, in execution order.</summary>
@@ -520,82 +475,6 @@ public abstract class CheatEngineClientPlugin : CheatEnginePlugin
 				CleanupStage.Configuration => "Configuration",
 				_ => "Unknown"
 			};
-		}
-	}
-
-	private sealed class ActivationConstruction(CheatEnginePluginBuilder builder)
-	{
-		internal CheatEnginePluginBuilder Builder
-		{
-			get;
-		} = builder;
-
-		internal ServiceProvider? Provider
-		{
-			get;
-			set;
-		}
-
-		internal IServiceScope? Scope
-		{
-			get;
-			set;
-		}
-	}
-
-	private sealed class Activation
-	{
-		internal Activation(
-			CheatEnginePluginBuilder builder,
-			ServiceProvider provider,
-			IServiceScope scope,
-			ICheatEngineClient client,
-			ICheatEngineClientModule[] modules,
-			ILogger logger,
-			ICheatEngineClientActivationCleanup cleanup)
-		{
-			Builder = builder;
-			Provider = provider;
-			Scope = scope;
-			Client = client;
-			Lifecycle = new ClientActivationLifecycle(client, modules);
-			Logger = logger;
-			Cleanup = cleanup;
-		}
-
-		internal CheatEnginePluginBuilder Builder
-		{
-			get;
-		}
-
-		internal ServiceProvider Provider
-		{
-			get;
-		}
-
-		internal IServiceScope Scope
-		{
-			get;
-		}
-
-		internal ICheatEngineClient Client
-		{
-			get;
-		}
-
-		internal ClientActivationLifecycle Lifecycle
-		{
-			get;
-		}
-
-		internal ILogger Logger
-		{
-			get;
-		}
-
-		internal ICheatEngineClientActivationCleanup Cleanup
-		{
-			get;
 		}
 	}
 }

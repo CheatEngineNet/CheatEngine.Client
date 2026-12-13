@@ -1,3 +1,4 @@
+using CheatEngine.Client.Core.Infrastructure;
 using CheatEngine.Client.Modules;
 
 namespace CheatEngine.Client.Hosting;
@@ -23,21 +24,32 @@ internal sealed class ClientActivationLifecycle
 		_modules = modules ?? throw new ArgumentNullException(nameof(modules));
 	}
 
+	/// <summary>Stops before the next startup callback if the SDK has begun rolling back this enable.</summary>
+	internal static void ThrowIfRollbackRequested(CancellationToken shutdownToken)
+	{
+		if (shutdownToken.IsCancellationRequested)
+		{
+			throw ClientExceptions.InvalidState("Client.Activate", "Rollback was requested during activation.");
+		}
+	}
+
 	/// <summary>Enables modules in registration order, then invokes the application enable hook.</summary>
 	/// <remarks>
 	///     Each callback is marked as entered before execution. Consequently a callback that partially initializes and then
 	///     throws still receives its compensating disable callback during rollback.
 	/// </remarks>
-	internal void Enable(Action<ICheatEngineClient> onClientEnabled)
+	internal void Enable(Action<ICheatEngineClient> onClientEnabled, CancellationToken shutdownToken)
 	{
 		ArgumentNullException.ThrowIfNull(onClientEnabled);
 
 		for (int index = 0; index < _modules.Length; index++)
 		{
+			ThrowIfRollbackRequested(shutdownToken);
 			_enabledModuleCount = index + 1;
 			_modules[index].OnEnabled(_client);
 		}
 
+		ThrowIfRollbackRequested(shutdownToken);
 		_clientEnableHookEntered = true;
 		onClientEnabled(_client);
 	}

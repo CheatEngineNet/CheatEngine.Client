@@ -19,11 +19,11 @@ The Client runs in process inside an enabled Cheat Engine plugin. It is not a st
 | Plugin project requirement | Value |
 |---|---|
 | Target framework | `net10.0` or `net11.0` (`CECLIENT005`) |
-| Language | C# 14, `<LangVersion>14.0</LangVersion>` (`CECLIENT006`) |
+| Language | C# 14 on both targets or C# 15 on `net11.0` (`CECLIENT006`) |
 | .NET SDK | 11.0.101 for `net11.0`, or 10.0.402 or later for `net10.0`: the Lua generator packed in Hosting is compiled against Roslyn 5.9.0 |
 | Platform | Windows x64; `PlatformTarget` is `x64` or `AnyCPU` (`CECLIENT007`) |
 | Cheat Engine | 7.7 or later, Windows x64, loading the plugin through a compatible managed .NET host |
-| `CheatEngine.SDK` | A direct `PackageReference` in `[2.0.2, 3.0.0)` (`CECLIENT001`, `CECLIENT017`, `NU1605`) |
+| `CheatEngine.SDK` | A direct `PackageReference` in `[3.0.0, 4.0.0)` (`CECLIENT001`, `CECLIENT017`, `NU1605`) |
 | Other Client packages | None: `CheatEngine.Client` brings them, each at exactly its own version |
 
 The codes in parentheses are the build or restore errors that enforce a row; the
@@ -33,7 +33,7 @@ Lua generator and reports only warning CS9057, and only `dotnet new ceplugin` re
 
 ## Installation
 
-The template built from `main` defaults to .NET 11. The published 1.2.0 template creates a .NET 10 plugin.
+The template built from this checkout defaults to .NET 11. The published 1.2.0 template creates a .NET 10 plugin.
 For the .NET 11 version, follow the [local package instructions](https://cheatenginenet.github.io/docs/client/getting-started/#build-the-net-11-template).
 Use `dotnet new ceplugin --framework net10.0` with the dual-target template for a .NET 10 host.
 
@@ -60,7 +60,7 @@ To add the Client to an existing plugin project, keep these properties and direc
 
 <ItemGroup>
   <PackageReference Include="CheatEngine.Client" Version="X.Y.Z" />
-  <PackageReference Include="CheatEngine.SDK" Version="2.0.2" />
+  <PackageReference Include="CheatEngine.SDK" Version="3.0.0" />
   <PackageReference Include="Microsoft.Extensions.Configuration.Json" Version="10.0.16" />
 </ItemGroup>
 ```
@@ -71,9 +71,9 @@ Replace `X.Y.Z` with the CheatEngine.Client version you install; the template wr
 `CheatEngine.SDK` must be referenced **directly** by the plugin project: its build assets generate the Cheat Engine
 entry point and copy the native Lua bridge, and they do not flow through a transitive NuGet dependency.
 `CheatEngineClientPluginProject` turns on the Hosting build checks of the plugin profile, which fail the build when that
-reference is missing (`CECLIENT001`). Keep `CheatEngine.SDK` on 2.x: this Client release is built and tested against
-CheatEngine.SDK 2.0.2 and declares `[2.0.2, 3.0.0)`. A 3.x SDK fails the build with `CECLIENT017`, and a version below
-2.0.2 fails the restore with `NU1605`. Do not upgrade to 3.x until a Client release says so.
+reference is missing (`CECLIENT001`). Keep `CheatEngine.SDK` on 3.x: this Client release is built and tested against
+CheatEngine.SDK 3.0.0 and declares `[3.0.0, 4.0.0)`. A 4.x SDK fails the build with `CECLIENT017`, and a version below
+3.0.0 fails the restore with `NU1605`. Do not upgrade to 4.x until a Client release says so.
 
 Deploy the complete framework-dependent build output as one folder: the plugin assembly, its `.deps.json` and
 `.runtimeconfig.json`, the Client and SDK assemblies and the SDK's `cheatengine-sdk-lua-bridge.dll`. A Native AOT
@@ -144,16 +144,18 @@ path. Never keep the client, a lease or a target-bound value after `OnDisabling`
 The [repository README](https://github.com/CheatEngineNet/CheatEngine.Client/blob/main/README.md#the-plugin-lifecycle)
 describes the lifecycle.
 
-## What 1.0 offers
+<a id="what-10-offers"></a>
 
-**Available** means a stable 1.x API with an operational implementation. **Experimental** APIs are operational too, but
+## Client capabilities
+
+**Available** means a stable 2.x API with an operational implementation. **Experimental** APIs are operational too, but
 they carry an `[Experimental("CECLIENT500x")]` diagnostic and can change in a minor release until their live scenarios
 pass; suppressing the diagnostic is the opt-in. At run time, `ICheatEngineRuntime.TryGetClientCapability` reports each
 capability with its evidence, and none reports the runtime state `Available` before Client qualification receipts
 exist for the scenarios named below.
 
 <!-- capability-table:start -->
-| Capability id | Implementation | 1.0 status | What you get | Qualification |
+| Capability id | Implementation | API status | What you get | Qualification |
 |---|---|---|---|---|
 | `Client.ProcessSelection` | Operational adapter | Available | `client.Processes`: the selected target, attach, the local process catalog | Unknown until Client receipts for Q30.a, Q31 and Q32 exist |
 | `Client.TypedMemory` | Operational adapter | Available | `client.Memory`: primitives, codecs, bytes, strings, pointer chains, batches | Unknown until Client receipts for Q20, Q21 and Q33 exist |
@@ -174,17 +176,16 @@ injection, options and modules are always available. The
 is the reference for every contract, its failures and its limits, and describes each experimental API under its
 diagnostic id.
 
-**Not offered in 1.0**, not even as a gated placeholder: timers and hotkeys; the debugger and breakpoints; the speed
-hack; target-memory and file hashing; DBVM; remote execution and DLL injection; pausing, resuming or creating a process,
-and attaching to the foreground process; assembly comments; and detaching from a process. No CheatEngine.SDK primitive
-backs these yet; they may arrive in a 1.x minor release once the SDK provides an owner. IPC and remote clients, UI and
-forms, structures, Mono and IL2CPP, and advanced ABI hooks are outside the scope of 1.0 and have no public API either.
+Client does not expose timers, hotkeys, debugger controls, breakpoints, the speed hack, hashing, DBVM,
+remote execution, DLL injection or assembly comments. Process creation, suspension, resumption, foreground
+attachment and detachment also have no public Client contract.
+IPC, remote clients, forms, structures, Mono, IL2CPP and advanced ABI hooks are outside the scope of Client.
 
 ## Supported host profile
 
-This Client release consumes CheatEngine.SDK 2.0.2. The table records the minimum reference profile for qualification.
-Features depend on the running host's capabilities, and each qualification receipt covers the exact tested host and
-the scenarios the receipt records.
+Client 2 uses CheatEngine.SDK 3.0.0. The table identifies the minimum host profile and its historical .NET 10
+configuration. New projects default to .NET 11 and require a matching host runtime. A test on another host or
+runtime does not qualify this profile.
 
 | Item | Value |
 |---|---|
@@ -192,8 +193,8 @@ the scenarios the receipt records.
 | Host executable | `cheatengine-x86_64.exe` 7.7.0.10621, machine AMD64, SHA-256 `9727076da50924e4a097b49a02155e4b34759269c3017ff31375364b8826eb4d`; not the `Cheat Engine.exe` launcher and not the `cheatengine-x86_64-SSE4-AVX2.exe` variant |
 | Load profile | `managed-hostfxr`: the plugin is a framework-dependent .NET component started by Cheat Engine's nethost/hostfxr route |
 | Runtime configuration | The qualification host's `ce.runtimeconfig.json` (`net10.0`), SHA-256 `68f5d81c0a17cc5bdac40bb3d5d88a624f4d31b414f7195ad847d57b0126ac2b`, is a local modification, not an installer baseline |
-| Consumed SDK package | `CheatEngine.SDK` 2.0.2, source commit `0aac856c6ef09473613e530061f00addd42846bb`, NuGet content hash (SHA-512, base64) `1g5KK0aG4wONIk0mkbaEV7QdA/r3KlgK7KHJUgNNi13h8nCX1xGpTL2EKmaFCmpF25N64c4UXFbQ/JrSGAU0nA==` |
-| SDK native bridge | `build/native/cheatengine-sdk-lua-bridge.dll`, SHA-256 `aba0a8d106e5517b77a17801452f7940698f8270d2ada78cf45057a85d43ccc9` |
+| Consumed SDK package | `CheatEngine.SDK` 3.0.0, local candidate from the SDK submodule, NuGet content hash (SHA-512, base64) `KKTSL8DHdPkCamw51nBtL5OXCd0in+fCqmj9GlNEQlwr6wicxKpzyVnDD4DR0pfotHWeTRGH+5f1NJkGNxksig==` |
+| SDK native bridge | `build/native/cheatengine-sdk-lua-bridge.dll`, SHA-256 `889dc4c231d182f9b7baa9e29880555aad949f42023dde232fe327542c3c5387` |
 | Client qualification | `NotExecuted` for this Client tuple until Client qualification receipts exist for it (there is no separate qualification documentation tree; receipts, when they exist, are test-owned data under the relevant `*.Repository.Tests` project) |
 
 Never edit an installed Cheat Engine to match this profile: its runtime configuration applies to every managed plugin of
@@ -213,8 +214,8 @@ protects. Reference `CheatEngine.Client` and let it bring the others; a Client p
 same version. `CheatEngine.Client.Core` is not a standalone package: it has no public API and is published only as a
 dependency of `CheatEngine.Client.Extensions.DependencyInjection`.
 
-- **Patch releases (1.0.x)** fix behavior and documentation without changing the public API.
-- **Minor releases (1.x)** add API without breaking code compiled against an earlier 1.x:
+- **Patch releases (2.0.x)** fix behavior and documentation without changing the public API.
+- **Minor releases (2.x)** add API without breaking code compiled against an earlier 2.x:
   - new types, members, overloads and namespaces;
   - new members on a **call-only** interface. The documentation of every public interface says whether it is
     *Call-only* (the Client implements it and applications call it, for example `ICheatEngineClient`, `IMemoryClient`
@@ -223,7 +224,7 @@ dependency of `CheatEngine.Client.Extensions.DependencyInjection`.
   - new enum values. Public enums are `int` enums whose explicit values never change meaning. An outcome enum (a name
     ending in `Kind`, `Status`, `State`, `Effect` or `Scope`) has `Unknown = 0`: handle a value you do not recognize
     like `Unknown`. An option enum has a valid default at 0 and never an outcome suffix.
-- **Frozen for all of 1.x:** the *Implementable* interfaces (`ILuaModule`, `ILuaOperation<TResult>`,
+- **Frozen for all of 2.x:** the *Implementable* interfaces (`ILuaModule`, `ILuaOperation<TResult>`,
   `ILuaResultMapper<TSource, TResult>`, `IMemoryCodec<T>`, `ICheatEngineClientModule`,
   `ICheatEngineClientModuleDeactivationNotification` and `ICheatEngineClientResourceCleanup`) never gain, lose or change a
   member.
@@ -231,10 +232,10 @@ dependency of `CheatEngine.Client.Extensions.DependencyInjection`.
   their live qualification passes; using one is an explicit opt-in to that diagnostic.
 - **Charter:** the public API charter of the `CheatEngine.Client.Abstractions` README fixes the Try and throwing forms,
   the names, the exception policy (no Client exception has a public constructor; `CheatEngineFailure.Throw` and
-  `ToException` create them) and the CheatEngine.SDK value types a public signature may use; 1.x only adds to it.
+  `ToException` create them) and the CheatEngine.SDK value types a public signature may use; 2.x only adds to it.
 - **Not contractual:** the text of `CheatEngineFailure.Message`, of `CheatEngineFailure.Operation` and of exception
   messages. Classify a failure by `CheatEngineFailure.Kind` and `HostEffect`, never by text.
-- **CheatEngine.SDK:** Client 1.2.x depends on CheatEngine.SDK `[2.0.2, 3.0.0)`. Earlier Client releases use the
+- **CheatEngine.SDK:** Client 2.0.x depends on CheatEngine.SDK `[3.0.0, 4.0.0)`. Earlier Client releases use the
   SDK range declared in their published packages. The SDK's descriptive value types (`Address`,
   `PointerSize`, `ModuleInfo` and the others the charter lists) are part of the Client's public signatures, so a new
   CheatEngine.SDK major version means a new Client major version, never a Client minor release.

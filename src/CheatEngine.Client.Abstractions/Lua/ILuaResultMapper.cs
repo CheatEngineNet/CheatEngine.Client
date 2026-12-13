@@ -8,7 +8,7 @@ namespace CheatEngine.Client.Lua;
 /// <remarks>
 ///     <para>
 ///         <b>Implementable.</b> Applications implement this interface and the Client calls it. Its members are frozen
-///         for the 1.x line.
+///         for the 2.x line.
 ///     </para>
 ///     <para>
 ///         Implementations must not retain their source value when it is backed by a Lua reference, CE object, owned

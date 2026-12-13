@@ -1,4 +1,3 @@
-using CheatEngine.Client;
 using CheatEngine.Client.Hosting;
 using CheatEngine.Plugin.Modules;
 using CheatEngine.SDK.Annotations.Plugin;
@@ -27,11 +26,5 @@ public sealed class Plugin : CheatEngineClientPlugin
 		builder.Client
 			.AddLuaModule<PluginLuaModule>()
 			.AddModule<PluginClientModule>();
-	}
-
-	/// <summary>Runs after the Client activation scope and its modules have started.</summary>
-	protected override void OnClientEnabled(ICheatEngineClient client)
-	{
-		ArgumentNullException.ThrowIfNull(client);
 	}
 }

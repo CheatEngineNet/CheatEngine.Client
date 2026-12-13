@@ -1,6 +1,8 @@
 using System.Diagnostics.CodeAnalysis;
 
+using CheatEngine.Client.Core.Infrastructure;
 using CheatEngine.Client.Extensions.DependencyInjection;
+using CheatEngine.SDK.Hosting.Context;
 
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -25,15 +27,28 @@ public sealed class CheatEnginePluginBuilder
 
 	/// <summary>Creates an empty configuration and a service collection for one activation of a plugin.</summary>
 	/// <param name="pluginAssembly">The assembly of the concrete plugin, whose folder is <see cref="PluginDirectory" />.</param>
-	internal CheatEnginePluginBuilder(ReflectionAssembly pluginAssembly)
+	/// <param name="context">The context of this enable, absent only in host-free tests.</param>
+	internal CheatEnginePluginBuilder(ReflectionAssembly pluginAssembly, PluginContext? context = null)
 	{
 		_pluginAssembly = pluginAssembly ?? throw new ArgumentNullException(nameof(pluginAssembly));
 		Services = new ServiceCollection();
+		if (context is not null)
+		{
+			ActivationContext = new PluginContextAdapter(context);
+			Services.AddSingleton<ICoreLifetimeContext>(ActivationContext);
+		}
+
 		Configuration = new ConfigurationManager();
 		Services.AddSingleton<IConfiguration>(Configuration);
 		Services.AddSingleton<IConfigurationRoot>(Configuration);
 		Logging = new PluginLoggingBuilder(Services);
 		Client = Services.AddCheatEngineClient(Configuration);
+	}
+
+	/// <summary>Identifies the context used by Core so only the matching disable can release this activation.</summary>
+	internal PluginContextAdapter? ActivationContext
+	{
+		get;
 	}
 
 	/// <summary>Gets the mutable configuration manager used before the activation provider is built.</summary>

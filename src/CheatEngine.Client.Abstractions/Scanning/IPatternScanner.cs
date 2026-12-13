@@ -35,7 +35,7 @@ namespace CheatEngine.Client.Scanning;
 ///                 MemScan limited to the module intersected with the range, so its cost is proportional to those bounds,
 ///                 and zero matches are a factual empty result when Cheat Engine's error text was readable. The call
 ///                 blocks Cheat Engine's main thread for the scan, the copy and the release, and a started scan cannot be
-///                 interrupted in 1.0: cancellation is observed only between Cheat Engine calls.
+///                 interrupted. Cancellation is observed only between Cheat Engine calls.
 ///             </description>
 ///         </item>
 ///         <item>

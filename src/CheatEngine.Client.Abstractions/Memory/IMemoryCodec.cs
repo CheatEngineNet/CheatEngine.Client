@@ -10,7 +10,7 @@ namespace CheatEngine.Client.Memory;
 /// <remarks>
 ///     <para>
 ///         <b>Implementable.</b> Applications implement this interface and the Client calls it. Its members are frozen
-///         for the 1.x line.
+///         for the 2.x line.
 ///     </para>
 ///     <para>
 ///         Implementations must be deterministic, allocation-conscious, AOT-safe, and independent of Lua or CE object

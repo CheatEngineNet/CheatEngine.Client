@@ -78,7 +78,7 @@ public sealed partial class OperationNameTests
 	///     hands out the client of the active activation.
 	/// </summary>
 	private static readonly string[] ClientOperations =
-		["Activate", "DrainResources", "EnterCleanupScope", PluginClientMember, "TrackResource"];
+		["Activate", "Disable", "DrainResources", "EnterCleanupScope", PluginClientMember, "TrackResource"];
 
 	[Fact]
 	public void EveryServiceNameIsTheClientPropertyThatExposesIt()
@@ -132,6 +132,7 @@ public sealed partial class OperationNameTests
 		Assert.Contains("Allocations.Release", names["CheatEngine.Client.Core"]);
 		Assert.Contains("Patterns.Scan", names["CheatEngine.Client.Fluent"]);
 		Assert.Contains("Client.GetRequiredClient", names["CheatEngine.Client.Hosting"]);
+		Assert.Contains("Client.Disable", names["CheatEngine.Client.Hosting"]);
 		Assert.True(offenders.Count == 0,
 			"A Client operation name must be <Service>.<Member>: a service of ICheatEngineClient (or UnsafeLua, " +
 			"AutoAssembler, Client) and one of its public methods without Try or Detailed, or Release:" +

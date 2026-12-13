@@ -317,6 +317,16 @@ public sealed partial class WorkflowContractTests
 	// ---- build-test ---------------------------------------------------------------------------------------------------
 
 	[Fact]
+	public void CompatibilityBuildUsesLocalSdkOnlyOutsideProduction()
+	{
+		WorkflowJob compatibility = WorkflowFile.Load(CiWorkflow).Job("compatibility");
+		WorkflowStep verify = Assert.Single(compatibility.Steps, static step =>
+			step.Run.Contains("eng/dotnet11/Verify.ps1", StringComparison.Ordinal));
+		Assert.Equal("inputs.production-packages", Yaml.NormalizeExpression(verify.Env("PRODUCTION_PACKAGES")));
+		Assert.Contains("-SdkCandidate:($env:PRODUCTION_PACKAGES -ne 'true')", verify.Run, StringComparison.Ordinal);
+	}
+
+	[Fact]
 	public void ProductionReleasePacksBeforeTestingAndExportsThePackageSource()
 	{
 		WorkflowJob buildTest = WorkflowFile.Load(CiWorkflow).Job("build-test");

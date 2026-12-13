@@ -120,7 +120,7 @@ public sealed class ClientCapabilityEvidenceTests
 	[Fact]
 	public void TheCapabilityEnumsAreIntBackedWithUnknownAsZero()
 	{
-		// The 1.x enum charter: int, explicit values, Unknown = 0 (OutcomeEnumConventionTests).
+		// The 2.x enum charter: int, explicit values, Unknown = 0 (OutcomeEnumConventionTests).
 		Assert.Equal(typeof(int), Enum.GetUnderlyingType(typeof(ClientCapabilityEvidenceReasonCode)));
 		Assert.Equal(typeof(int), Enum.GetUnderlyingType(typeof(ClientCapabilityEvidenceState)));
 		Assert.Equal(typeof(int), Enum.GetUnderlyingType(typeof(ClientCapabilityAvailabilityState)));

@@ -12,9 +12,9 @@ namespace CheatEngine.Client.Core.Tests.Infrastructure;
 /// </summary>
 public sealed class ConsumedSdkIdentityTests
 {
-	private const string SdkVersion = "2.0.0";
+	private const string SdkVersion = "3.0.0";
 	private const string SdkCommit = "325c47b573f8bd39a247f1d0101f110fa36c1696";
-	private const string SdkSupportedMajor = "2";
+	private const string SdkSupportedMajor = "3";
 
 	private const string SdkContentHash =
 		"NLEdZYJ9LKW3EFNB4X5snKCQf7ZS86GkCQ+El7o+S1XQcxHQGjS45Q1ap8lfjQuIwm004mQ3TPxo+ph1yvRrlQ==";
@@ -23,12 +23,12 @@ public sealed class ConsumedSdkIdentityTests
 
 	[Theory]
 	[InlineData(SdkVersion + "+" + SdkCommit, ClientCapabilityEvidenceState.Satisfied, true, "the reviewed package")]
-	[InlineData("2.0.1", ClientCapabilityEvidenceState.Satisfied, false, "another release of 2.x at or above 2.0.0")]
-	[InlineData("2.1.0-beta.1", ClientCapabilityEvidenceState.Satisfied, false,
-		"another release of 2.x at or above 2.0.0")]
-	[InlineData("2.0.0-rc.1", ClientCapabilityEvidenceState.Missing, false, "outside 2.x at or above 2.0.0")]
-	[InlineData("1.0.0", ClientCapabilityEvidenceState.Missing, false, "outside 2.x at or above 2.0.0")]
-	[InlineData("3.0.0", ClientCapabilityEvidenceState.Missing, false, "outside 2.x at or above 2.0.0")]
+	[InlineData("3.0.1", ClientCapabilityEvidenceState.Satisfied, false, "another release of 3.x at or above 3.0.0")]
+	[InlineData("3.1.0-beta.1", ClientCapabilityEvidenceState.Satisfied, false,
+		"another release of 3.x at or above 3.0.0")]
+	[InlineData("3.0.0-rc.1", ClientCapabilityEvidenceState.Missing, false, "outside 3.x at or above 3.0.0")]
+	[InlineData("1.0.0", ClientCapabilityEvidenceState.Missing, false, "outside 3.x at or above 3.0.0")]
+	[InlineData("4.0.0", ClientCapabilityEvidenceState.Missing, false, "outside 3.x at or above 3.0.0")]
 	[InlineData(null, ClientCapabilityEvidenceState.Unknown, false, "not compared")]
 	public void PackageGateAcceptsEveryReleaseOfTheSupportedMajorAtOrAboveThePin(string? loaded,
 		ClientCapabilityEvidenceState expected, bool exact, string label)
@@ -38,14 +38,14 @@ public sealed class ConsumedSdkIdentityTests
 		Assert.Equal(expected, identity.PackageGate.State);
 		Assert.Equal(exact, identity.ExactReviewedIdentity);
 		Assert.Equal(label, identity.IdentityLabel);
-		Assert.Equal(2, identity.SupportedMajor);
+		Assert.Equal(3, identity.SupportedMajor);
 		Assert.DoesNotContain("refuse", identity.PackageGate.Reason, StringComparison.OrdinalIgnoreCase);
 	}
 
 	[Theory]
 	[InlineData(SdkVersion)]
 	[InlineData(SdkVersion + "+" + OtherCommit)]
-	[InlineData("2.0.1+" + SdkCommit)]
+	[InlineData("3.0.1+" + SdkCommit)]
 	public void AnotherBuildOfASupportedVersionIsAcceptedButIsNotTheReviewedPackage(string loaded)
 	{
 		ConsumedSdkIdentity identity = Identity(loaded);
@@ -58,34 +58,34 @@ public sealed class ConsumedSdkIdentityTests
 	}
 
 	[Theory]
-	[InlineData("2.0.0-alpha", ClientCapabilityEvidenceState.Missing)]
-	[InlineData("2.0.0-alpha.1", ClientCapabilityEvidenceState.Missing)]
-	[InlineData("2.0.0-alpha.beta", ClientCapabilityEvidenceState.Missing)]
-	[InlineData("2.0.0-beta", ClientCapabilityEvidenceState.Missing)]
-	[InlineData("2.0.0-beta.2", ClientCapabilityEvidenceState.Satisfied)]
-	[InlineData("2.0.0-beta.11", ClientCapabilityEvidenceState.Satisfied)]
-	[InlineData("2.0.0-rc.1", ClientCapabilityEvidenceState.Satisfied)]
-	[InlineData("2.0.0", ClientCapabilityEvidenceState.Satisfied)]
-	[InlineData("2.0.0-beta.2+" + OtherCommit, ClientCapabilityEvidenceState.Satisfied)]
+	[InlineData("3.0.0-alpha", ClientCapabilityEvidenceState.Missing)]
+	[InlineData("3.0.0-alpha.1", ClientCapabilityEvidenceState.Missing)]
+	[InlineData("3.0.0-alpha.beta", ClientCapabilityEvidenceState.Missing)]
+	[InlineData("3.0.0-beta", ClientCapabilityEvidenceState.Missing)]
+	[InlineData("3.0.0-beta.2", ClientCapabilityEvidenceState.Satisfied)]
+	[InlineData("3.0.0-beta.11", ClientCapabilityEvidenceState.Satisfied)]
+	[InlineData("3.0.0-rc.1", ClientCapabilityEvidenceState.Satisfied)]
+	[InlineData("3.0.0", ClientCapabilityEvidenceState.Satisfied)]
+	[InlineData("3.0.0-beta.2+" + OtherCommit, ClientCapabilityEvidenceState.Satisfied)]
 	public void PrereleasesCompareBySemVerPrecedence(string loaded, ClientCapabilityEvidenceState expected)
 	{
 		// The precedence chain of https://semver.org/#spec-item-11 around a prerelease pin: numeric identifiers compare
 		// numerically (beta.11 is above beta.2), a shorter identifier list is lower, and a release is above its
 		// prereleases. The build never embeds a prerelease pin (CHEATENGINECLIENT9016); the comparison does not rely on it.
-		ConsumedSdkIdentity identity = new("2.0.0-beta.2", SdkCommit, SdkContentHash, SdkSupportedMajor, loaded);
+		ConsumedSdkIdentity identity = new("3.0.0-beta.2", SdkCommit, SdkContentHash, SdkSupportedMajor, loaded);
 
 		Assert.Equal(expected, identity.PackageGate.State);
 	}
 
 	[Theory]
 	[InlineData("2.0")]
-	[InlineData("2.0.0.0")]
-	[InlineData("02.0.0")]
-	[InlineData("2.0.0-")]
-	[InlineData("2.0.0-01")]
-	[InlineData("2.0.0-beta..1")]
-	[InlineData("2.0.0+")]
-	[InlineData("2.0.0+build/1")]
+	[InlineData("3.0.0.0")]
+	[InlineData("03.0.0")]
+	[InlineData("3.0.0-")]
+	[InlineData("3.0.0-01")]
+	[InlineData("3.0.0-beta..1")]
+	[InlineData("3.0.0+")]
+	[InlineData("3.0.0+build/1")]
 	[InlineData("99999999999.0.0")]
 	[InlineData("not a version")]
 	public void InformationalVersionThatIsNotASemanticVersionIsUnknown(string loaded)
@@ -118,8 +118,8 @@ public sealed class ConsumedSdkIdentityTests
 	}
 
 	[Theory]
-	[InlineData("3")]
-	[InlineData("1")]
+	[InlineData("4")]
+	[InlineData("2")]
 	public void PinOfAnotherMajorThanTheSupportedOneIsUnknown(string supportedMajor)
 	{
 		ConsumedSdkIdentity identity = new(SdkVersion, SdkCommit, SdkContentHash, supportedMajor,
@@ -157,9 +157,9 @@ public sealed class ConsumedSdkIdentityTests
 	}
 
 	[Theory]
-	[InlineData("2.0.0+1111111111111111111111111111111111111111")]
-	[InlineData("2.1.0+1111111111111111111111111111111111111111")]
 	[InlineData("3.0.0+1111111111111111111111111111111111111111")]
+	[InlineData("3.1.0+1111111111111111111111111111111111111111")]
+	[InlineData("4.0.0+1111111111111111111111111111111111111111")]
 	public void SourceIdentityDifferentBuildIsMissingEvenWithinTheSupportedMajor(string loaded)
 	{
 		ConsumedSdkIdentity identity = new(SdkVersion, SdkCommit, null, SdkSupportedMajor, loaded, true);

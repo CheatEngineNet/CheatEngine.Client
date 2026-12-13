@@ -41,7 +41,8 @@ excludes them by trait; run without that filter, they fail with the instructions
 ### .NET 11 compatibility lane
 
 The default build uses .NET SDK 11.0.101. CI installs .NET SDK 10.0.405 alongside it and
-runs `pwsh -NoProfile -File eng/dotnet11/Verify.ps1` on Windows with both SDKs installed. The lane restores and builds
+runs `pwsh -NoProfile -File eng/dotnet11/Verify.ps1 -SdkCandidate` on Windows. The switch builds an isolated package from
+the SDK gitlink. Release verification omits it and requires the signed SDK from NuGet. The lane restores and builds
 both source and production package graphs, runs portable tests, publishes and runs the Native AOT probe,
 packs the production graph and checks package and template consumption. The template defaults to a `net11.0` plugin.
 Use `--framework net10.0` for a .NET 10 host.
@@ -49,8 +50,9 @@ Two isolated applications restore and run the packed Client on `net10.0` and `ne
 
 The Client runtime libraries ship both targets. A .NET SDK 10 source build selects only `net10.0`.
 SDK 11 uses the [additional locks](eng/locks/net11) for multi-target projects and SDK-specific tools.
-The SDK submodule selects its own locks. After dependency changes run `pwsh -NoProfile -File eng/Update-NuGetLocks.ps1`
-under both SDKs. To reproduce the compatibility job in a disposable checkout, copy
+The SDK submodule selects its own locks. Before regenerating locks, follow the private feed setup below.
+Run `pwsh -NoProfile -File eng/Update-NuGetLocks.ps1` under both SDKs. To reproduce the compatibility job in a
+disposable checkout, copy
 [`eng/dotnet10/global.json`](eng/dotnet10/global.json) over the root pin and repeat the restore and Debug checks.
 Keep the SDK 11 pin in the commit. The lock refresh workflow generates a patch for both SDKs.
 
@@ -61,7 +63,7 @@ Inspect the upstream changes and record the exact commit in the Client pull requ
 the source build and tests above. Regenerate the source-mode locks in `eng/locks/source/` if the graph changed.
 When Client starts or stops using an SDK API, review the inventory diff reported by `SdkConsumerContractTests`
 and update `ConsumedSdkSurface.cs` and the compile-only `SdkApiUsage.cs` map as needed.
-Keep the separate NuGet pin unchanged until the needed SDK APIs are available in a published package.
+For a new major version, test the matching package pin with a local candidate until the signed SDK ships.
 
 NuGet and package-consumption tests belong to production release validation. The release workflow enables
 `production-packages` and requires the exact packages it packs to pass consumption checks. Before preparing a release,
@@ -133,6 +135,20 @@ when a committed `packages.lock.json` no longer matches its project graph, and d
 version.
 
 For SDK or package updates, run `pwsh -File eng/Update-NuGetLocks.ps1` from the repository root on Windows.
+While the signed SDK identity is pending, create the private SDK feed once with SDK 11 and reuse it for both restores.
+Run the following in a fresh PowerShell session before running the lock script.
+
+```powershell
+$review = [IO.Directory]::CreateTempSubdirectory('SdkReview-').FullName
+./eng/dotnet11/New-SdkCandidate.ps1 -OutputDirectory $review -PackageOnly
+$env:RestoreConfigFile = "$review/NuGet.Config"
+$env:NUGET_PACKAGES = "$review/cache"
+```
+
+Local packages have per-build hashes. The workflow excludes changes that only replace one local SDK hash with
+another from its suggested patch. For a deliberate SDK change, review the new hash and update the identity checks
+and package documentation together. Start a fresh session to restore the public packages once the SDK ships.
+
 The **Generate NuGet lockfile patch** workflow runs on changes to dependency manifests or SDK pins.
 It also keeps the standalone plugin template's `Microsoft.Extensions.Configuration.Json` version in sync with the central pin.
 If the run produces a `nuget-lockfiles` artifact, review `nuget-lockfiles.patch`, apply it to the same checkout with
@@ -269,14 +285,14 @@ pull request that finds it; there is no scheduled job that re-runs threading-sen
 - Keep consumer code building with warnings as errors. Describe parameters, results, errors and lifetime in XML.
   Before deprecating a stable member, ship a compatible alternative and document the migration. When introducing
   a warning-only `[Obsolete]` diagnostic, include a stable ID, help link and replacement in the message, XML summary
-  and changelog. Keep existing signatures and behavior throughout 1.x. Experimental opt-ins are a separate contract.
+  and changelog. Keep existing signatures and behavior throughout 2.x. Experimental opt-ins are a separate contract.
 - Public APIs require XML documentation. A public API change in Abstractions, Fluent, Hosting or the DI extensions is
   declared in that project's `PublicAPI.Unshipped.txt` (RS0016/RS0017 are errors); Core has no public API and the
   `CheatEngine.Client` facade ships no assembly. `PublicAPI.Shipped.txt` changes only in a release pull request, which
   moves `Unshipped` to `Shipped` once, as its last API commit ([RELEASING](RELEASING.md#prepare-a-release)). 1.0.0 is
   the first release: its pull request (#59) cleared every `PublicAPI.Shipped.txt` when it started, so no `*REMOVED*`
-  entry exists for an API that never shipped. From 1.0.0 on, the 1.x rules of the
-  [README](README.md#versioning-and-compatibility) apply: a stable public API is never removed or changed before 2.0.
+  entry exists for an API that never shipped. Follow the 2.x rules in the
+  [README](README.md#versioning-and-compatibility). Keep stable 2.x APIs intact until the next major release.
 - An experimental API carries `[Experimental("CECLIENT500x")]`, whose `UrlFormat` points to its section of the
   Abstractions README, and its PublicAPI lines keep the `[CECLIENT500x]` prefix (`ClientExperimentalDiagnosticsTests`).
   It leaves experimental only when committed host evidence covers every scenario of its capability

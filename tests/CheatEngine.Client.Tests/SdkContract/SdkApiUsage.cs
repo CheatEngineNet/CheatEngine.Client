@@ -13,7 +13,6 @@ using CheatEngine.SDK.Engine.Scanning.Values;
 using CheatEngine.SDK.Engine.Tables;
 using CheatEngine.SDK.Engine.Targets;
 using CheatEngine.SDK.Engine.Values;
-using CheatEngine.SDK.Hosting.Bootstrap;
 using CheatEngine.SDK.Hosting.Context;
 using CheatEngine.SDK.Hosting.Diagnostics;
 using CheatEngine.SDK.Hosting.Plugin;
@@ -308,7 +307,6 @@ internal static class SdkApiUsage
 
 	internal static void HostingSurface(PluginContext context)
 	{
-		_ = PluginHost.Context;
 		_ = context.Epoch;
 		_ = context.IsCurrent;
 		_ = context.IsMainThread;
@@ -451,11 +449,11 @@ internal static class SdkApiUsage
 			BeginFailedEnableRollback();
 		}
 
-		protected override void OnEnable()
+		protected override void OnEnable(PluginContext context)
 		{
 		}
 
-		protected override void OnDisable()
+		protected override void OnDisable(PluginContext context)
 		{
 		}
 	}

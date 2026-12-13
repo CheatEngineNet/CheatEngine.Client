@@ -30,6 +30,15 @@ jobs:
           submodules: recursive
       - name: Install pinned .NET SDK
         uses: ./.github/actions/setup-dotnet
+      - name: Use the pinned SDK until its signed package is recorded
+        run: |
+          $fixture = Get-Content tests/CheatEngine.Client.Tests/Packaging/PackagedClientFeedFixture.cs -Raw
+          if ($fixture -match '"nugetOrgSignedSha512"\s*:\s*null') {
+            $review = Join-Path $env:RUNNER_TEMP 'sdk-review'
+            ./eng/dotnet11/New-SdkCandidate.ps1 -OutputDirectory $review -PackageOnly
+            "RestoreConfigFile=$review/NuGet.Config" >> $env:GITHUB_ENV
+            "NUGET_PACKAGES=$review/cache" >> $env:GITHUB_ENV
+          }
       - name: Sync the plugin template and regenerate locks
         run: ./eng/Update-NuGetLocks.ps1
 
@@ -41,7 +50,31 @@ jobs:
         id: patch
         run: |
           $path = Join-Path $env:RUNNER_TEMP 'nuget-lockfiles.patch'
-          git diff --binary --no-ext-diff "--output=$path" -- ':(glob)**/packages.lock.json' ':(glob)eng/locks/**/*.lock.json' 'src/CheatEngine.Client.Templates/content/CheatEngine.Plugin/CheatEngine.Plugin.csproj'
+          $locks = @(':(glob)**/packages.lock.json', ':(glob)eng/locks/**/*.lock.json')
+          if (Test-Path (Join-Path $env:RUNNER_TEMP 'sdk-review/NuGet.Config')) {
+            # Normalize only the ephemeral runner's SDK archive hash in this disposable checkout.
+            # Git's -I drops whole hunks, so it leaks the hash when a nearby dependency also changes.
+            $lock = 'src/CheatEngine.Client.Core/packages.lock.json'
+            $before = (git show "HEAD:$lock" | ConvertFrom-Json -AsHashtable).dependencies['net10.0']['CheatEngine.SDK']
+            $after = (Get-Content $lock -Raw | ConvertFrom-Json -AsHashtable).dependencies['net10.0']['CheatEngine.SDK']
+            foreach ($sdk in @($before, $after)) {
+              if (!$sdk.resolved -or $sdk.contentHash -cnotmatch '^[A-Za-z0-9+/]{86}==$') {
+                throw 'Expected a locked SDK version and SHA-512.'
+              }
+            }
+            if ($before.resolved -eq $after.resolved -and $before.contentHash -cne $after.contentHash) {
+              $changed = git diff --name-only -- @locks
+              if ($LASTEXITCODE) { throw 'Could not list changed locks.' }
+              foreach ($file in $changed) {
+                $fullPath = (Resolve-Path -LiteralPath $file).Path
+                $content = [IO.File]::ReadAllText($fullPath)
+                if ($content.Contains($after.contentHash)) {
+                  [IO.File]::WriteAllText($fullPath, $content.Replace($after.contentHash, $before.contentHash))
+                }
+              }
+            }
+          }
+          git diff --binary --no-ext-diff "--output=$path" -- @locks 'src/CheatEngine.Client.Templates/content/CheatEngine.Plugin/CheatEngine.Plugin.csproj'
           if ($LASTEXITCODE -ne 0) { throw 'Could not generate the lockfile patch.' }
           if ((Test-Path -LiteralPath $path) -and (Get-Item -LiteralPath $path).Length -gt 0) {
             'available=true' >> $env:GITHUB_OUTPUT

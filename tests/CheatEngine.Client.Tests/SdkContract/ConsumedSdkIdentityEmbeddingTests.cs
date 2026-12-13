@@ -49,7 +49,10 @@ public sealed class ConsumedSdkIdentityEmbeddingTests
 		}
 		else
 		{
-			using JsonDocument lockFile = JsonDocument.Parse(File.ReadAllText(RepositoryLayout.Combine(CoreLockFile)));
+			string lockPath = CandidateLockDirectory() is { } directory
+				? Path.Combine(directory, "CheatEngine.Client.Core.lock.json")
+				: RepositoryLayout.Combine(CoreLockFile);
+			using JsonDocument lockFile = JsonDocument.Parse(File.ReadAllText(lockPath));
 			JsonElement lockedSdk = lockFile.RootElement.GetProperty("dependencies").GetProperty("net10.0")
 				.GetProperty("CheatEngine.SDK");
 			Assert.Equal(
@@ -126,6 +129,21 @@ public sealed class ConsumedSdkIdentityEmbeddingTests
 			StringComparison.Ordinal);
 	}
 
+	// Verify.ps1 repacks the pinned SDK commit into an isolated feed for draft builds. Its archive
+	// has a different hash on each run. Production checks must always read the committed identity.
+	private static string? CandidateLockDirectory()
+	{
+		string? directory = Environment.GetEnvironmentVariable("CHEATENGINE_CLIENT_TEST_LOCKS");
+		if (string.IsNullOrEmpty(directory))
+		{
+			return null;
+		}
+
+		Assert.False(string.Equals(Environment.GetEnvironmentVariable("PRODUCTION_PACKAGES"), "true",
+			StringComparison.OrdinalIgnoreCase), "Production checks require the committed SDK lock.");
+		return directory;
+	}
+
 	private static Task<DotNetProcessResult> RunGuardAsync(string target, params string[] properties)
 	{
 		List<string> arguments =
@@ -134,6 +152,11 @@ public sealed class ConsumedSdkIdentityEmbeddingTests
 			"-verbosity:minimal"
 		];
 		arguments.AddRange(properties);
+		if (target == PackageIdentityGuard && CandidateLockDirectory() is { } directory)
+		{
+			arguments.Add($"-p:CheatEngineClientCandidateLockDirectory={directory}");
+		}
+
 		return DotNetProcess.RunAsync(RepositoryLayout.Root, [.. arguments]);
 	}
 

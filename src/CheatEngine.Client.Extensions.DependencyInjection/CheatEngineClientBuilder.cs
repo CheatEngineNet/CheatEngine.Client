@@ -20,7 +20,7 @@ namespace CheatEngine.Client.Extensions.DependencyInjection;
 ///         The builder never constructs a service provider. CheatEngine.Client.Hosting creates and validates one provider
 ///         for each Cheat Engine activation epoch, after all registrations are complete, and hands this builder to the
 ///         plugin as <c>CheatEnginePluginBuilder.Client</c>. This package is the composition layer of Hosting: composing
-///         the Client in a provider that Hosting does not own is not supported in 1.0.
+///         the Client in a provider that Hosting does not own is unsupported.
 ///     </para>
 ///     <para>
 ///         No memory codec is registered or resolved implicitly. A plugin registers its own codec as an ordinary
@@ -83,7 +83,8 @@ public sealed class CheatEngineClientBuilder
 	/// <remarks>
 	///     Module construction is explicit through the generic service descriptor; no assembly scanning or runtime type
 	///     discovery is performed. Modules are scoped to the activation so they can depend on other scoped application
-	///     services. Hosting enables modules in this order and disables successfully enabled modules in the reverse order.
+	///     services. Hosting enables modules in registration order. Cleanup runs in reverse order and includes
+	///     a module whose startup threw, so each module must tolerate partial initialization.
 	/// </remarks>
 	public CheatEngineClientBuilder AddModule<
 		[DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicConstructors)]
