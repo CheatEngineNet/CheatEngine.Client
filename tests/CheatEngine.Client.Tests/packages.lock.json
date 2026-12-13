@@ -275,7 +275,7 @@
         "type": "CentralTransitive",
         "requested": "[3.0.0, )",
         "resolved": "3.0.0",
-        "contentHash": "xSPsFakLdqrsRofRUlw6smwBtarxeGzp6yg8rGXZWnZWlcs/V8eV1dKhzJ3lHHEKMfDJ14yCI/rdog6hUqrHTA=="
+        "contentHash": "KKTSL8DHdPkCamw51nBtL5OXCd0in+fCqmj9GlNEQlwr6wicxKpzyVnDD4DR0pfotHWeTRGH+5f1NJkGNxksig=="
       },
       "Microsoft.Extensions.Configuration.Abstractions": {
         "type": "CentralTransitive",
