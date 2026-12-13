@@ -13,6 +13,10 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <AssemblyMetadata Include="HelpLinkUri" Value="$(PackageProjectUrl)/blob/main/src/$(MSBuildProjectName)/README.md#diagnostics"/>
+  </ItemGroup>
+
+  <ItemGroup>
     <!-- The analyzer package adds both AnalyzerReleases.*.md files to AdditionalFiles for RS2000-RS2008. -->
     <PackageReference Include="Microsoft.CodeAnalysis.Analyzers" PrivateAssets="all"/>
     <PackageReference Include="Microsoft.CodeAnalysis.CSharp" PrivateAssets="all"/>

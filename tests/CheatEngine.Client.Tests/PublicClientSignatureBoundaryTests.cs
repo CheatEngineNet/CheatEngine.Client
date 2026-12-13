@@ -24,7 +24,7 @@ public sealed class PublicClientSignatureBoundaryTests
 	private const int ClientBoundaryMaximumDepth = 32;
 	private const int ClientBoundaryMaximumNodes = 256;
 
-	// Single source shared with the Lua generator: source-generators/CheatEngine.Client.SourceGenerators.Lua/ApprovedSdkClientTypes.cs.
+	// Single source shared with the Lua generator: src/CheatEngine.Client.SourceGenerators.Lua/ApprovedSdkClientTypes.cs.
 	private static readonly HashSet<string> ApprovedSdkValueTypes =
 		new(ApprovedSdkClientTypes.Names, StringComparer.Ordinal);
 

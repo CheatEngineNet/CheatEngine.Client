@@ -12,7 +12,7 @@
 
   <ItemGroup>
     <!-- The single SDK-type allowlist, shared with the Lua generator (Q48): never copy it. -->
-    <Compile Include="../../source-generators/CheatEngine.Client.SourceGenerators.Lua/ApprovedSdkClientTypes.cs"
+    <Compile Include="../../src/CheatEngine.Client.SourceGenerators.Lua/ApprovedSdkClientTypes.cs"
              Link="SdkContract/ApprovedSdkClientTypes.cs"/>
     <!-- The live qualification runner writes what the harness gate and fault switch read: their own parsers are compiled
          in (Lua-free harness files), so the runner's files are proven against the code that evaluates them. -->

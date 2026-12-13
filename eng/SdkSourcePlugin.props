@@ -13,15 +13,15 @@
     <ProjectReference Include="$(CheatEngineSdkHostingProject)"/>
     <Content Include="$(_CheatEngineSdkLuaBridgePath)" Link="cheatengine-sdk-lua-bridge.dll"
              CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" Pack="false" Visible="false"/>
-    <ProjectReference Include="$(_CheatEngineSdkSourceDirectory)analyzers/CheatEngine.SDK.Analyzers/CheatEngine.SDK.Analyzers.csproj"
+    <ProjectReference Include="$(_CheatEngineSdkSourceDirectory)$(_CheatEngineSdkAnalyzerDirectory)/CheatEngine.SDK.Analyzers/CheatEngine.SDK.Analyzers.csproj"
                       OutputItemType="Analyzer" ReferenceOutputAssembly="false" PrivateAssets="all"/>
-    <ProjectReference Include="$(_CheatEngineSdkSourceDirectory)analyzers/CheatEngine.SDK.Analyzers.CodeFixes/CheatEngine.SDK.Analyzers.CodeFixes.csproj"
+    <ProjectReference Include="$(_CheatEngineSdkSourceDirectory)$(_CheatEngineSdkAnalyzerDirectory)/CheatEngine.SDK.Analyzers.CodeFixes/CheatEngine.SDK.Analyzers.CodeFixes.csproj"
                       OutputItemType="Analyzer" ReferenceOutputAssembly="false" PrivateAssets="all"/>
-    <ProjectReference Include="$(_CheatEngineSdkSourceDirectory)source-generators/CheatEngine.SDK.SourceGenerators.EntryPoint/CheatEngine.SDK.SourceGenerators.EntryPoint.csproj"
+    <ProjectReference Include="$(_CheatEngineSdkSourceDirectory)$(_CheatEngineSdkGeneratorDirectory)/CheatEngine.SDK.SourceGenerators.EntryPoint/CheatEngine.SDK.SourceGenerators.EntryPoint.csproj"
                       OutputItemType="Analyzer" ReferenceOutputAssembly="false" PrivateAssets="all"/>
-    <ProjectReference Include="$(_CheatEngineSdkSourceDirectory)source-generators/CheatEngine.SDK.SourceGenerators.LuaBindings/CheatEngine.SDK.SourceGenerators.LuaBindings.csproj"
+    <ProjectReference Include="$(_CheatEngineSdkSourceDirectory)$(_CheatEngineSdkGeneratorDirectory)/CheatEngine.SDK.SourceGenerators.LuaBindings/CheatEngine.SDK.SourceGenerators.LuaBindings.csproj"
                       OutputItemType="Analyzer" ReferenceOutputAssembly="false" PrivateAssets="all"/>
-    <ProjectReference Include="$(_CheatEngineSdkSourceDirectory)source-generators/CheatEngine.SDK.SourceGenerators.Shared/CheatEngine.SDK.SourceGenerators.Shared.csproj"
+    <ProjectReference Include="$(_CheatEngineSdkSourceDirectory)$(_CheatEngineSdkGeneratorDirectory)/CheatEngine.SDK.SourceGenerators.Shared/CheatEngine.SDK.SourceGenerators.Shared.csproj"
                       OutputItemType="Analyzer" ReferenceOutputAssembly="false" PrivateAssets="all"/>
   </ItemGroup>
   <Import Project="$(_CheatEngineSdkSourceDirectory)src/CheatEngine.SDK/build/CheatEngine.SDK.targets"

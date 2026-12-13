@@ -154,7 +154,7 @@ public sealed class QualifiedSourceDigestTests : IDisposable
 		Assert.True(missing.Length == 0, $"Tracked inputs the digest does not enumerate: {string.Join(", ", missing)}");
 		Assert.True(included.Length == 0, $"Files git ignores that the digest would hash: {string.Join(", ", included)}");
 		Assert.Contains("eng/CheatEngineSdk.props", inputs);
-		Assert.Contains("templates/CheatEngine.Client.Templates/packages.lock.json", inputs);
+		Assert.Contains("src/CheatEngine.Client.Templates/packages.lock.json", inputs);
 		Assert.DoesNotContain(inputs, static path => path.EndsWith(".md", StringComparison.OrdinalIgnoreCase));
 	}
 

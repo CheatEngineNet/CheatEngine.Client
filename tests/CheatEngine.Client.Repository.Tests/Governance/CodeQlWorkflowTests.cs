@@ -132,6 +132,6 @@ public sealed class CodeQlWorkflowTests
 	private static bool IsShippedOrGenerator(string project)
 	{
 		return project.StartsWith("src/", StringComparison.Ordinal)
-			|| project.StartsWith("source-generators/", StringComparison.Ordinal);
+			&& !project.StartsWith("src/CheatEngine.Client.Templates/", StringComparison.Ordinal);
 	}
 }

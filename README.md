@@ -19,6 +19,8 @@ Use `ICheatEngineClient` to check runtime capabilities, configure services and m
 [CheatEngine.SDK](https://github.com/CheatEngineNet/CheatEngine.SDK) owns the native host boundary and Lua bindings.
 [CheatEngine.Mcp](https://github.com/CheatEngineNet/CheatEngine.Mcp) uses Client to connect those operations to MCP clients.
 
+Product projects, including the Lua generator and plugin template, live directly under [src/](src/).
+
 ## Requirements
 
 Use Windows x64 and a managed Cheat Engine 7.7 host.

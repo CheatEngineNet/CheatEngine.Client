@@ -180,7 +180,8 @@ public sealed partial class PublicApiFileTests
 	private static IEnumerable<string> ShippingProjects()
 	{
 		return RepositoryRoot.EnumerateSourceFiles("*.csproj")
-			.Where(static project => project.StartsWith("src/", StringComparison.Ordinal))
+			.Where(static project => project.StartsWith("src/", StringComparison.Ordinal) &&
+				!project.StartsWith("src/CheatEngine.Client.Templates/content/", StringComparison.Ordinal))
 			.Order(StringComparer.Ordinal);
 	}
 

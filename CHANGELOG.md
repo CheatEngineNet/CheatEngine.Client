@@ -32,7 +32,8 @@ ship.
 
 - The source-built `ceplugin` template defaults to .NET 11. For a .NET 10 host, run
   `dotnet new ceplugin --name MyPlugin --framework net10.0`. The published 1.2.0 template targets .NET 10.
-  Follow the [quick start](README.md#quick-start) to build the .NET 11 template and use the local feed.
+  Follow the [quick start](https://github.com/CheatEngineNet/CheatEngine.Client/blob/main/README.md#quick-start)
+  to build the .NET 11 template and use the local feed.
 - Module shutdown now uses one reverse traversal for each cleanup phase. The callback contracts and order
   stay the same. A module whose enable callback started can receive cleanup callbacks even if it threw.
   Make sure cleanup tolerates partial initialization.
@@ -41,16 +42,24 @@ ship.
 
 ### Deployment
 
+- **Generator and template projects** now sit beside the runtime projects. Change project paths from
+  `source-generators/CheatEngine.Client.SourceGenerators.Lua/` to
+  [`src/CheatEngine.Client.SourceGenerators.Lua/`](https://github.com/CheatEngineNet/CheatEngine.Client/tree/main/src/CheatEngine.Client.SourceGenerators.Lua) and from
+  `templates/CheatEngine.Client.Templates/` to [`src/CheatEngine.Client.Templates/`](https://github.com/CheatEngineNet/CheatEngine.Client/tree/main/src/CheatEngine.Client.Templates).
+  If an older package opens a missing help page, use the
+  [Lua diagnostic reference](https://github.com/CheatEngineNet/CheatEngine.Client/blob/main/src/CheatEngine.Client.SourceGenerators.Lua/README.md#diagnostics)
+  and update any bookmarks. The `ceplugin` template name is unchanged.
 - **NuGet consumers** can keep their existing package references and namespaces. The SDK package dependency
   remains at 2.0.2. The SDK submodule revision applies to source builds.
 - **Source builds** now use `src/` for all runtime projects. Change direct paths such as
   `libs/CheatEngine.Client.Core/CheatEngine.Client.Core.csproj` to
-  [`src/CheatEngine.Client.Core/CheatEngine.Client.Core.csproj`](src/CheatEngine.Client.Core/CheatEngine.Client.Core.csproj).
+  [`src/CheatEngine.Client.Core/CheatEngine.Client.Core.csproj`](https://github.com/CheatEngineNet/CheatEngine.Client/blob/main/src/CheatEngine.Client.Core/CheatEngine.Client.Core.csproj).
   Update scripts and solution filters that still refer to `libs/`.
 - Run `git submodule update --init --recursive` and `dotnet restore CheatEngine.Client.slnx --locked-mode`
   from the checkout root with .NET SDK `11.0.101`. If you override `CheatEngineSdkSourceRoot`, point it at
   the SDK checkout root. Client detects both the new `src/` layout and the previous `libs/` layout.
-  See the [Client guide](CLIENT-GUIDE.md) for separate .NET 10 and .NET 11 source lock directories.
+  See the [Client guide](https://github.com/CheatEngineNet/CheatEngine.Client/blob/main/CLIENT-GUIDE.md)
+  for separate .NET 10 and .NET 11 source lock directories.
 
 ## [1.2.0] - 2026-12-10
 

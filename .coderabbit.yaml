@@ -49,8 +49,8 @@ reviews:
       - name: "Public API, documentation and changelog"
         mode: "warning"
         instructions: >-
-          Applies when public or protected API in libs/, src/ or source-generators/ is added, removed or changes
-          signature or behavior, when a diagnostic identifier or message changes, or when the template under templates/
+          Applies when public or protected API in src/ is added, removed or changes
+          signature or behavior, when a diagnostic identifier or message changes, or when the template under src/CheatEngine.Client.Templates/
           changes what it generates; otherwise pass. Pass when the owning project's PublicAPI.Unshipped.txt declares the
           API change, every new public member has XML documentation, the sibling README.md is updated where it
           documents the contract, and CHANGELOG.md has an entry under "## [Unreleased]" in the matching category
@@ -150,12 +150,12 @@ reviews:
         details. Direct SDK dependencies must not bypass the Client Core layer. The packed README may contain absolute
         https links only.
 
-    - path: "source-generators/**"
+    - path: "src/CheatEngine.Client.SourceGenerators.Lua/**"
       instructions: |
         Require deterministic generated output and diagnostics that preserve public-boundary protections. Do not relax
         lifetime or interop safeguards without focused tests, and do not introduce public SDK-bound handles.
 
-    - path: "templates/**"
+    - path: "src/CheatEngine.Client.Templates/**"
       instructions: |
         Keep templates approachable for plugin developers while preserving the explicit SDK bootstrap and generation
         assets they require. Package and template smoke coverage belongs in the C# test suite. Template code must not

@@ -9,10 +9,10 @@ namespace CheatEngine.Client.Repository.Tests.Packaging;
 public sealed partial class PackageVersioningTests
 {
 	private const string GeneratorProject =
-		"source-generators/CheatEngine.Client.SourceGenerators.Lua/CheatEngine.Client.SourceGenerators.Lua.csproj";
+		"src/CheatEngine.Client.SourceGenerators.Lua/CheatEngine.Client.SourceGenerators.Lua.csproj";
 
 	private const string TemplateManifest =
-		"templates/CheatEngine.Client.Templates/content/CheatEngine.Plugin/.template.config/template.json";
+		"src/CheatEngine.Client.Templates/content/CheatEngine.Plugin/.template.config/template.json";
 
 	private static readonly string[] RoslynPackages = ["Microsoft.CodeAnalysis.CSharp", "Microsoft.CodeAnalysis.Analyzers"];
 
@@ -103,7 +103,7 @@ public sealed partial class PackageVersioningTests
 	[Fact]
 	public void TemplateProjectDefaultsMatchTheCentralVersions()
 	{
-		const string templateProject = "templates/CheatEngine.Client.Templates/content/CheatEngine.Plugin/CheatEngine.Plugin.csproj";
+		const string templateProject = "src/CheatEngine.Client.Templates/content/CheatEngine.Plugin/CheatEngine.Plugin.csproj";
 		XDocument template = LoadXml(templateProject);
 		Dictionary<string, string?> expected = new(StringComparer.Ordinal)
 		{

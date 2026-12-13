@@ -30,7 +30,7 @@
   <ItemGroup>
     <!-- Exercise the changed Client source graph; a future package smoke remains the package-consumer gate. -->
     <ProjectReference Include="$(MSBuildThisFileDirectory)..\..\src\CheatEngine.Client.Hosting\CheatEngine.Client.Hosting.csproj"/>
-    <ProjectReference Include="$(MSBuildThisFileDirectory)..\..\source-generators\CheatEngine.Client.SourceGenerators.Lua\CheatEngine.Client.SourceGenerators.Lua.csproj"
+    <ProjectReference Include="$(MSBuildThisFileDirectory)..\..\src\CheatEngine.Client.SourceGenerators.Lua\CheatEngine.Client.SourceGenerators.Lua.csproj"
                       OutputItemType="Analyzer"
                       ReferenceOutputAssembly="false"
                       PrivateAssets="all"/>

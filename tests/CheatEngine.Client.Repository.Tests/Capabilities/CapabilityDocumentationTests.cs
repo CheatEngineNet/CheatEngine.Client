@@ -43,8 +43,8 @@ public sealed partial class CapabilityDocumentationTests
 	private static readonly string[] InstallGuides =
 	[
 		"src/CheatEngine.Client/README.md",
-		"templates/CheatEngine.Client.Templates/README.md",
-		"templates/CheatEngine.Client.Templates/content/CheatEngine.Plugin/README.md"
+		"src/CheatEngine.Client.Templates/README.md",
+		"src/CheatEngine.Client.Templates/content/CheatEngine.Plugin/README.md"
 	];
 
 	[Fact]

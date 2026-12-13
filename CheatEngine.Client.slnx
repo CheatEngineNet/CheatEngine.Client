@@ -43,9 +43,9 @@
     <Project Path="src/CheatEngine.Client.Fluent/CheatEngine.Client.Fluent.csproj" />
     <Project Path="src/CheatEngine.Client.Hosting/CheatEngine.Client.Hosting.csproj" />
     <Project Path="src/CheatEngine.Client/CheatEngine.Client.csproj" />
-  </Folder>
-  <Folder Name="/source-generators/">
-    <Project Path="source-generators/CheatEngine.Client.SourceGenerators.Lua/CheatEngine.Client.SourceGenerators.Lua.csproj" />
+
+    <Project Path="src/CheatEngine.Client.SourceGenerators.Lua/CheatEngine.Client.SourceGenerators.Lua.csproj" />
+    <Project Path="src/CheatEngine.Client.Templates/CheatEngine.Client.Templates.csproj" />
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/CheatEngine.Client.Abstractions.Tests/CheatEngine.Client.Abstractions.Tests.csproj" />
@@ -72,7 +72,5 @@
     <Project Path="tests/CheatEngine.Client.Repository.Tests/CheatEngine.Client.Repository.Tests.csproj" />
     <Project Path="tests/CheatEngine.Client.Tests/CheatEngine.Client.Tests.csproj" />
   </Folder>
-  <Folder Name="/templates/">
-    <Project Path="templates/CheatEngine.Client.Templates/CheatEngine.Client.Templates.csproj" />
-  </Folder>
+
 </Solution>

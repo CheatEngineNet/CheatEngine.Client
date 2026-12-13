@@ -352,7 +352,7 @@ public sealed partial class PackageConsumptionSmokeTests(PackagedClientFeedFixtu
 	{
 		fixture.RequirePackages();
 		string packed = fixture.Package(PackagedClientFeedFixture.TemplatePackageId).EntryText(TemplateProjectEntry);
-		string repository = File.ReadAllText(RepositoryLayout.Combine($"templates/CheatEngine.Client.Templates/{TemplateProjectEntry}"));
+		string repository = File.ReadAllText(RepositoryLayout.Combine($"src/CheatEngine.Client.Templates/{TemplateProjectEntry}"));
 
 		Assert.Equal(3, PackageReferenceVersionAttribute().Count(packed));
 		Assert.Equal(PackageReferenceVersionAttribute().Replace(repository, "${prefix}*${suffix}"),

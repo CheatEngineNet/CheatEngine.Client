@@ -45,7 +45,7 @@ public sealed partial class SdkPinTests
 		"RELEASING.md",
 		"ROADMAP.md",
 		"SECURITY.md",
-		"templates/CheatEngine.Client.Templates/content/CheatEngine.Plugin/CheatEngine.Plugin.csproj"
+		"src/CheatEngine.Client.Templates/content/CheatEngine.Plugin/CheatEngine.Plugin.csproj"
 	];
 
 	/// <summary>The only values a CheatEngine.SDK version attribute may take outside the pin file.</summary>
@@ -86,7 +86,7 @@ public sealed partial class SdkPinTests
 		"src/CheatEngine.Client.Core/README.md",
 		"src/CheatEngine.Client.Hosting/README.md",
 		"src/CheatEngine.Client/README.md",
-		"templates/CheatEngine.Client.Templates/README.md",
+		"src/CheatEngine.Client.Templates/README.md",
 		"tests/CheatEngine.Client.LivePlugin.Coexistence/README.md"
 	];
 
@@ -385,7 +385,7 @@ public sealed partial class SdkPinTests
 
 	private static bool IsTemplateContent(string file)
 	{
-		return file.StartsWith("templates/", StringComparison.Ordinal) && file.Contains("/content/", StringComparison.Ordinal);
+		return file.StartsWith("src/CheatEngine.Client.Templates/", StringComparison.Ordinal) && file.Contains("/content/", StringComparison.Ordinal);
 	}
 
 	/// <summary>
@@ -393,9 +393,7 @@ public sealed partial class SdkPinTests
 	/// </summary>
 	internal static bool IsShippedSource(string file)
 	{
-		return file.StartsWith("src/", StringComparison.Ordinal)
-			|| file.StartsWith("source-generators/", StringComparison.Ordinal)
-			|| file.StartsWith("templates/", StringComparison.Ordinal);
+		return file.StartsWith("src/", StringComparison.Ordinal);
 	}
 
 	/// <summary>

@@ -325,3 +325,12 @@ dotnet_diagnostic.IDE0005.severity = error
 # PublicAPI.Shipped.txt and PublicAPI.Unshipped.txt, so a public member can
 # never ship without an explicit API baseline entry.
 dotnet_public_api_analyzer.require_api_files = true
+
+# Generator and template content retain their non-shipping analyzer profile.
+[src/CheatEngine.Client.SourceGenerators.Lua/**.cs]
+dotnet_diagnostic.IDE0005.severity = suggestion
+dotnet_public_api_analyzer.require_api_files = false
+
+[src/CheatEngine.Client.Templates/**.cs]
+dotnet_diagnostic.IDE0005.severity = suggestion
+dotnet_public_api_analyzer.require_api_files = false

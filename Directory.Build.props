@@ -80,14 +80,17 @@
     <InternalsVisibleTo Include="$(MSBuildProjectName).Tests"/>
   </ItemGroup>
 
-  <!-- The top-level folder of a project selects its profile. Ignoring case: the file system does, and a typed path keeps the case it was typed with. -->
+  <!-- Compiler and template projects live beside the libraries but use their own build settings. -->
   <PropertyGroup Label="Folder profiles">
     <_CheatEngineClientFolder>$([MSBuild]::MakeRelative('$(RepoRoot)', '$(MSBuildProjectDirectory)').Replace('\', '/'))/</_CheatEngineClientFolder>
+    <_CheatEngineClientShippingProject Condition="$(_CheatEngineClientFolder.StartsWith('src/', System.StringComparison.OrdinalIgnoreCase)) and
+                                                '$(MSBuildProjectName)' != 'CheatEngine.Client.SourceGenerators.Lua' and
+                                                '$(MSBuildProjectName)' != 'CheatEngine.Client.Templates'">true</_CheatEngineClientShippingProject>
   </PropertyGroup>
   <Import Project="$(RepoRoot)eng/Shipping.props"
-          Condition="$(_CheatEngineClientFolder.StartsWith('src/', System.StringComparison.OrdinalIgnoreCase))"/>
+          Condition="'$(_CheatEngineClientShippingProject)' == 'true'"/>
   <Import Project="$(RepoRoot)eng/Tests.props"
           Condition="$(_CheatEngineClientFolder.StartsWith('tests/', System.StringComparison.OrdinalIgnoreCase))"/>
   <Import Project="$(RepoRoot)eng/Templates.props"
-          Condition="$(_CheatEngineClientFolder.StartsWith('templates/', System.StringComparison.OrdinalIgnoreCase))"/>
+          Condition="'$(MSBuildProjectName)' == 'CheatEngine.Client.Templates'"/>
 </Project>
