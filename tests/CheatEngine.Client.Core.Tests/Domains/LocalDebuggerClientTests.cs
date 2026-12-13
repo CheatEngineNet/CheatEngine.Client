@@ -62,6 +62,26 @@ public sealed class LocalDebuggerClientTests
 		Assert.Equal(1, _port.Detaches);
 	}
 
+	[Theory]
+	[InlineData(false, false, CheatEngineHostEffect.Completed)]
+	[InlineData(true, false, CheatEngineHostEffect.CleanupUnconfirmed)]
+	[InlineData(false, true, CheatEngineHostEffect.CleanupUnconfirmed)]
+	public void TargetChangeDuringStartPreservesTheFailureAndReportsCleanup(bool refuseDetach, bool throwOnDetach,
+		CheatEngineHostEffect expected)
+	{
+		_port.DuringStart = () => _lifetime.TargetSelection.Advance("Processes.Attach");
+		_port.RefuseDetach = refuseDetach;
+		_port.ThrowOnDetach = throwOnDetach;
+		Assert.False(Service.TryStart(123, out ILocalDebuggerSession? session, out CheatEngineFailure failure,
+			TestContext.Current.CancellationToken));
+
+		Assert.Null(session);
+		Assert.Equal(CheatEngineFailureKind.TargetChanged, failure.Kind);
+		Assert.Equal("LocalDebugger.Start", failure.Operation);
+		Assert.Equal(expected, failure.HostEffect);
+		Assert.Equal(1, _port.Detaches);
+	}
+
 	[Fact]
 	public void CancellationPreventsStart()
 	{
@@ -74,6 +94,8 @@ public sealed class LocalDebuggerClientTests
 	{
 		internal bool Reject;
 		internal bool RefuseDetach;
+		internal bool ThrowOnDetach;
+		internal Action? DuringStart;
 		internal bool Paused;
 		internal int Detaches;
 		internal int Starts;
@@ -82,6 +104,7 @@ public sealed class LocalDebuggerClientTests
 		public bool Start(int processId, [System.Diagnostics.CodeAnalysis.NotNullWhen(true)] out IDebuggerHandle? handle)
 		{
 			Starts++;
+			DuringStart?.Invoke();
 			handle = Reject ? null : this;
 			return !Reject;
 		}
@@ -114,6 +137,11 @@ public sealed class LocalDebuggerClientTests
 		public bool TryDetach()
 		{
 			Detaches++;
+			if (ThrowOnDetach)
+			{
+				throw new InvalidOperationException("The debugger host is no longer available.");
+			}
+
 			return !RefuseDetach;
 		}
 	}

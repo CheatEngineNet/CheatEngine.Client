@@ -62,7 +62,8 @@ For longer scans, ask for a sample between start and wait at an interval appropr
 ### Choose a baseline
 
 - Pass `null` to compare with the previous scan or `"FIRST"` to request CE's original baseline.
-- Choose one to 64 ASCII letters, digits, underscores or hyphens for your own save. `FIRST` is reserved. The scanner can return up to 1,024 names. Duplicate names are rejected case-insensitively.
+- Choose one to 64 ASCII letters, digits, underscores or hyphens for your own save. `FIRST`, `TMP` and `UNDO` are reserved. The scanner can return up to 1,024 names. Duplicate names are rejected case-insensitively.
+- A save succeeds only after CE can reopen the comparison. If a copy cannot be confirmed, the name is unavailable until reset. Use a different name to retry.
 - Named comparisons support `Changed`, `Unchanged`, `Increased`, `Decreased`, `IncreasedBy` and `DecreasedBy`. A saved baseline changes the comparison for the current matches. It does not restore eliminated matches.
 - Each operation has a `Try` form. A missing custom name returns `NotFound` before starting a refinement. A duplicate save returns `OperationRejected`. Invalid arguments still throw.
 

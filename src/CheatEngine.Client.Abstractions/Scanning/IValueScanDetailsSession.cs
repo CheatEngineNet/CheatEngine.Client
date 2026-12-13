@@ -116,7 +116,7 @@ public interface IValueScanDetailsSession : IValueScanSession
 	public ValueScanSummary GetSummary(CancellationToken cancellationToken = default);
 
 	/// <summary>Tries to save the current results under a new name.</summary>
-	/// <param name="name">One to 64 ASCII letters, digits, underscores or hyphens. FIRST is reserved.</param>
+	/// <param name="name">One to 64 ASCII letters, digits, underscores or hyphens. FIRST, TMP and UNDO are reserved.</param>
 	/// <param name="failure">The refusal or failure on a false return.</param>
 	/// <param name="cancellationToken">Observed before dispatch and between host operations.</param>
 	/// <returns>True on success.</returns>
@@ -127,7 +127,7 @@ public interface IValueScanDetailsSession : IValueScanSession
 		CancellationToken cancellationToken = default);
 
 	/// <summary>Saves the current results under a new name.</summary>
-	/// <param name="name">One to 64 ASCII letters, digits, underscores or hyphens. FIRST is reserved.</param>
+	/// <param name="name">One to 64 ASCII letters, digits, underscores or hyphens. FIRST, TMP and UNDO are reserved.</param>
 	/// <param name="cancellationToken">Observed before dispatch and between host operations.</param>
 	/// <exception cref="ArgumentException"><paramref name="name" /> is invalid or reserved for the first scan.</exception>
 	/// <exception cref="CheatEngineActivationExpiredException">The plugin activation has ended.</exception>

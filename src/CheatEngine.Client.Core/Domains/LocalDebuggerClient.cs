@@ -67,15 +67,17 @@ internal sealed class LocalDebuggerClient(ICheatEngineDispatcher dispatcher, Cor
 		session = null;
 		long epoch = lifetime.TargetSelection.Epoch;
 		DebuggerLease? acquired = null;
+		CheatEngineFailure? registrationFailure = null;
 		if (!SdkBoundary.TryInvoke(dispatcher, Operation, Acquire, CheatEngineHostEffect.Unknown, lifetime,
-				out failure, cancellationToken) || acquired is null)
+				out failure, cancellationToken))
 		{
 			acquired?.Dispose();
-			if (failure.Kind == CheatEngineFailureKind.Unknown)
-			{
-				failure = Rejected(Operation);
-			}
+			return false;
+		}
 
+		if (acquired is null)
+		{
+			failure = registrationFailure ?? Rejected(Operation);
 			return false;
 		}
 
@@ -95,11 +97,16 @@ internal sealed class LocalDebuggerClient(ICheatEngineDispatcher dispatcher, Cor
 				acquired = new DebuggerLease(dispatcher, lifetime, epoch, handle);
 				acquired.Register(lifetime, epoch);
 			}
-			catch
+			catch (Exception registration)
 			{
-				_ = handle.TryDetach();
 				acquired = null;
-				throw;
+				UnpublishedRelease released = UnpublishedRelease.Capture(handle, DetachHandle);
+				if (registration is not (CheatEngineClientException or ObjectDisposedException))
+				{
+					throw;
+				}
+
+				registrationFailure = released.RegistrationFailed(lifetime, Operation, registration, "the new debugger session");
 			}
 		}
 	}
@@ -116,6 +123,10 @@ internal sealed class LocalDebuggerClient(ICheatEngineDispatcher dispatcher, Cor
 
 	private static CheatEngineFailure Rejected(string operation) => new(CheatEngineFailureKind.OperationRejected,
 		operation, "The selected local process or debugger could not confirm the requested state. Check CE before retrying.");
+
+	private static LeaseReleaseOutcome DetachHandle(IDebuggerHandle handle) => handle.TryDetach()
+		? new LeaseReleaseOutcome(LeaseReleaseKind.Released, CheatEngineHostEffect.Completed)
+		: new LeaseReleaseOutcome(LeaseReleaseKind.CleanupUnconfirmed, CheatEngineHostEffect.Unknown);
 
 	private sealed class DebuggerLease(ICheatEngineDispatcher dispatcher, CoreLifetime lifetime, long epoch,
 		IDebuggerHandle handle)
@@ -211,9 +222,7 @@ internal sealed class LocalDebuggerClient(ICheatEngineDispatcher dispatcher, Cor
 
 		public LeaseReleaseOutcome Detach() => Release();
 
-		protected override LeaseReleaseOutcome ReleaseOnMainThread() => handle.TryDetach()
-			? new LeaseReleaseOutcome(LeaseReleaseKind.Released, CheatEngineHostEffect.Completed)
-			: new LeaseReleaseOutcome(LeaseReleaseKind.CleanupUnconfirmed, CheatEngineHostEffect.Unknown);
+		protected override LeaseReleaseOutcome ReleaseOnMainThread() => DetachHandle(handle);
 
 		private bool Invoke(string operation, Func<bool> work, out CheatEngineFailure failure, CancellationToken cancellationToken)
 		{

@@ -928,20 +928,24 @@ public sealed class ValueScannerTests : IDisposable
 	[Trait("Qualification", "Q54")]
 	public void SavingAndComparingUsesTheNamedBaselineAndResetForgetsIt()
 	{
+		const string SavedName = "saved_1";
 		IValueScanDetailsSession session = Assert.IsAssignableFrom<IValueScanDetailsSession>(CreateSession());
 		ValueScanFirstRequest first = ValueScanFirstRequest.Exact(ValueScanValue.FromInt32(2));
 		session.FirstScan(first, Token);
-		session.SaveResults("saved_1", Token);
-		Assert.Equal("saved_1", Assert.Single(session.GetSavedResults(Token)));
+		session.SaveResults(SavedName, Token);
+		Assert.Equal(SavedName, Assert.Single(session.GetSavedResults(Token)));
 		Assert.False(session.TrySaveResults("SAVED_1", out CheatEngineFailure duplicate, Token));
 		Assert.Equal(CheatEngineFailureKind.OperationRejected, duplicate.Kind);
 		Assert.Throws<ArgumentException>(() => session.SaveResults("FIRST", Token));
+		Assert.Throws<ArgumentException>(() => session.SaveResults("tMp", Token));
+		Assert.Throws<ArgumentException>(() => session.SaveResults("uNdO", Token));
+		Assert.Throws<ArgumentException>(() => session.TryStartNextScan(ValueScanNextRequest.Changed(), "TMP", out _, Token));
 		Assert.Throws<ArgumentException>(() => session.SaveResults("../test", Token));
 		Assert.Throws<ArgumentException>(() => session.StartNextScan(ValueScanNextRequest.Exact(
-			ValueScanValue.FromInt32(3)), "saved_1", Token));
+			ValueScanValue.FromInt32(3)), SavedName, Token));
 
 		session.StartNextScan(ValueScanNextRequest.Changed(), "SAVED_1", Token);
-		Assert.Equal("saved_1", Handle.LastNextScan?.SavedResultName);
+		Assert.Equal(SavedName, Handle.LastNextScan?.SavedResultName);
 		session.WaitForCompletion(Token);
 		session.StartNextScan(ValueScanNextRequest.Unchanged(), "first", Token);
 		Assert.Equal("FIRST", Handle.LastNextScan?.SavedResultName);
@@ -950,7 +954,7 @@ public sealed class ValueScannerTests : IDisposable
 		session.FirstScan(first, Token);
 
 		Assert.Empty(session.GetSavedResults(Token));
-		Assert.False(session.TryStartNextScan(ValueScanNextRequest.Changed(), "saved_1", out CheatEngineFailure missing,
+		Assert.False(session.TryStartNextScan(ValueScanNextRequest.Changed(), SavedName, out CheatEngineFailure missing,
 			Token));
 		Assert.Equal(CheatEngineFailureKind.NotFound, missing.Kind);
 		Assert.Equal(CheatEngineHostEffect.NotStarted, missing.HostEffect);

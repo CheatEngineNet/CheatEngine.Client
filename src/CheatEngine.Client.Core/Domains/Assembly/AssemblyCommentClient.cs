@@ -135,9 +135,12 @@ internal sealed class AssemblyCommentClient : IAssemblyCommentClient
 			return null;
 		}
 
-		CheatEngineHostEffect effect = replacement is null
-			? InstructionMapping.ToHostEffect(status, InstructionCallPhase.Operation)
-			: attempted ? CheatEngineHostEffect.Unknown : CheatEngineHostEffect.NotStarted;
+		CheatEngineHostEffect effect = (replacement, attempted) switch
+		{
+			(null, _) => InstructionMapping.ToHostEffect(status, InstructionCallPhase.Operation),
+			(_, true) => CheatEngineHostEffect.Unknown,
+			_ => CheatEngineHostEffect.NotStarted
+		};
 		return new CheatEngineFailure(InstructionMapping.ToFailureKind(status), operation,
 			$"Cheat Engine comment access returned '{status}'.", hostEffect: effect);
 	}

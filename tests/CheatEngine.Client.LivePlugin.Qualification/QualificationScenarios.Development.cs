@@ -54,8 +54,10 @@ internal static partial class QualificationScenarios
 			}
 
 			bool key = s_hotkey is not null;
-			bool released = (s_record?.Release().IsComplete == true) & (s_hotkey?.Release().IsComplete == true) &
-							(s_timer?.Release().IsComplete == true);
+			bool recordReleased = s_record?.Release().IsComplete == true;
+			bool hotkeyReleased = s_hotkey?.Release().IsComplete == true;
+			bool timerReleased = s_timer?.Release().IsComplete == true;
+			bool released = recordReleased && hotkeyReleased && timerReleased;
 			s_record = null;
 			s_hotkey = null;
 			s_timer = null;

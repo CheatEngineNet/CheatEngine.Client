@@ -42,7 +42,7 @@ internal sealed partial class ValueScanSession
 		{
 			if (!MemoryScanSession.IsValidResultName(savedResultName))
 			{
-				throw new ArgumentException("Supply a portable saved result name.", nameof(savedResultName));
+				throw new ArgumentException("Supply a result name other than TMP or UNDO.", nameof(savedResultName));
 			}
 
 			if (request.Comparison is < ValueScanComparison.Increased or > ValueScanComparison.Unchanged)
@@ -150,7 +150,7 @@ internal sealed partial class ValueScanSession
 	{
 		if (!MemoryScanSession.IsValidResultName(name) || name.Equals("FIRST", StringComparison.OrdinalIgnoreCase))
 		{
-			throw new ArgumentException("Supply a portable saved result name other than FIRST.", nameof(name));
+			throw new ArgumentException("Choose a result name other than FIRST, TMP or UNDO.", nameof(name));
 		}
 
 		return TryRun(SaveOperation, token => SaveOnMainThread(name, token), out failure, cancellationToken);

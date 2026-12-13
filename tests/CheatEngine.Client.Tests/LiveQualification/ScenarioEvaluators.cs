@@ -45,13 +45,13 @@ internal sealed record QualificationCheck(
 [SupportedOSPlatform("windows")]
 internal static class ScenarioEvaluators
 {
-	/// <summary>Every check, by scenario then session.</summary>
 	/// <summary>The start of the identification line in the debug output (SDK <c>DebugOutputLogSink</c> and <c>LoadIdentification</c>).</summary>
 	internal const string IdentificationPrefix = "[CheatEngine.SDK.Hosting] Information: CheatEngineSdkIdentification: ";
 
 	private const string NoDisable = "the lifecycle sink records no disabled enable: no fixture toggle ran, and what " +
 									 "closeCE disables is a fact the S0 spike records";
 
+	/// <summary>Every check, by scenario then session.</summary>
 	internal static IReadOnlyList<QualificationCheck> Checks
 	{
 		get;
@@ -64,6 +64,16 @@ internal static class ScenarioEvaluators
 		void Add(string scenario, string session, string name, string expectation, Func<SessionEvidence, CheckResult> evaluate)
 		{
 			checks.Add(new QualificationCheck(scenario, session, name, expectation, evaluate));
+		}
+
+		void AddObservedFields(string scenario, string step, params (string Name, string Field)[] fields)
+		{
+			string title = ScenarioCatalog.Scenarios.Single(item => item.Id == scenario).Title;
+			foreach ((string name, string field) in fields)
+			{
+				Add(scenario, "S1", name, $"{title} ({field})",
+					evidence => evidence.Observe(step, observed => observed.Is(field), field));
+			}
 		}
 
 		// Q05: the plugin identity and its activation epochs.
@@ -539,68 +549,23 @@ internal static class ScenarioEvaluators
 				static observed => observed.Is("speedRead") && observed.Is("dbvmRead"),
 				"speedRead", "dbvmRead"));
 
-		Add("Q51", "S1", "child-count", "Typed record metadata and table attachments (childCount)",
-			static evidence => evidence.Observe("table-details", static observed => observed.Is("childCount"), "childCount"));
-		Add("Q51", "S1", "script-status", "Typed record metadata and table attachments (scriptStatus)",
-			static evidence => evidence.Observe("table-details", static observed => observed.Is("scriptStatus"), "scriptStatus"));
-		Add("Q51", "S1", "table-version", "Typed record metadata and table attachments (tableVersion)",
-			static evidence => evidence.Observe("table-details", static observed => observed.Is("tableVersion"), "tableVersion"));
-		Add("Q51", "S1", "offsets", "Typed record metadata and table attachments (offsets)",
-			static evidence => evidence.Observe("table-details", static observed => observed.Is("offsets"), "offsets"));
-		Add("Q51", "S1", "group-kind", "Typed record metadata and table attachments (groupKind)",
-			static evidence => evidence.Observe("table-details", static observed => observed.Is("groupKind"), "groupKind"));
-		Add("Q51", "S1", "record-status", "Typed record metadata and table attachments (recordStatus)",
-			static evidence => evidence.Observe("table-details", static observed => observed.Is("recordStatus"), "recordStatus"));
-		Add("Q51", "S1", "attachment", "Typed record metadata and table attachments (attachment)",
-			static evidence => evidence.Observe("table-details", static observed => observed.Is("attachment"), "attachment"));
-		Add("Q52", "S1", "symbols", "Registered symbols, module classification and debugger state (symbols)",
-			static evidence => evidence.Observe("inspection-details", static observed => observed.Is("symbols"), "symbols"));
-		Add("Q52", "S1", "membership", "Registered symbols, module classification and debugger state (membership)",
-			static evidence => evidence.Observe("inspection-details", static observed => observed.Is("membership"), "membership"));
-		Add("Q52", "S1", "lists", "Registered symbols, module classification and debugger state (lists)",
-			static evidence => evidence.Observe("inspection-details", static observed => observed.Is("lists"), "lists"));
-		Add("Q52", "S1", "debugger", "Registered symbols, module classification and debugger state (debugger)",
-			static evidence => evidence.Observe("inspection-details", static observed => observed.Is("debugger"), "debugger"));
-		Add("Q53", "S1", "buffer", "Instruction preview, headers and decoded fields (buffer)",
-			static evidence => evidence.Observe("instruction-details", static observed => observed.Is("buffer"), "buffer"));
-		Add("Q53", "S1", "header", "Instruction preview, headers and decoded fields (header)",
-			static evidence => evidence.Observe("instruction-details", static observed => observed.Is("header"), "header"));
-		Add("Q53", "S1", "range", "Instruction preview, headers and decoded fields (range)",
-			static evidence => evidence.Observe("instruction-details", static observed => observed.Is("range"), "range"));
-		Add("Q53", "S1", "decoded", "Instruction preview, headers and decoded fields (decoded)",
-			static evidence => evidence.Observe("instruction-details", static observed => observed.Is("decoded"), "decoded"));
-		Add("Q54", "S1", "progress", "Named comparisons, scan progress and summary (progress)",
-			static evidence => evidence.Observe("scan-details", static observed => observed.Is("progress"), "progress"));
-		Add("Q54", "S1", "summary", "Named comparisons, scan progress and summary (summary)",
-			static evidence => evidence.Observe("scan-details", static observed => observed.Is("summary"), "summary"));
-		Add("Q54", "S1", "saved", "Named comparisons, scan progress and summary (saved)",
-			static evidence => evidence.Observe("scan-details", static observed => observed.Is("saved"), "saved"));
-		Add("Q54", "S1", "compared", "Named comparisons, scan progress and summary (compared)",
-			static evidence => evidence.Observe("scan-details", static observed => observed.Is("compared"), "compared"));
-		Add("Q54", "S1", "reset", "Named comparisons, scan progress and summary (reset)",
-			static evidence => evidence.Observe("scan-details", static observed => observed.Is("reset"), "reset"));
-		Add("Q54", "S1", "released", "Named comparisons, scan progress and summary (released)",
-			static evidence => evidence.Observe("scan-details", static observed => observed.Is("released"), "released"));
-		Add("Q55", "S1", "timer", "Timer delivery, shortcut registration and record notifications (timer)",
-			static evidence => evidence.Observe("plugin-events", static observed => observed.Is("timer"), "timer"));
-		Add("Q55", "S1", "hotkey", "Timer delivery, shortcut registration and record notifications (hotkey)",
-			static evidence => evidence.Observe("plugin-events", static observed => observed.Is("hotkey"), "hotkey"));
-		Add("Q55", "S1", "record", "Timer delivery, shortcut registration and record notifications (record)",
-			static evidence => evidence.Observe("plugin-events", static observed => observed.Is("record"), "record"));
-		Add("Q55", "S1", "released", "Timer delivery, shortcut registration and record notifications (released)",
-			static evidence => evidence.Observe("plugin-events", static observed => observed.Is("released"), "released"));
+		AddObservedFields("Q51", "table-details",
+			("child-count", "childCount"), ("script-status", "scriptStatus"), ("table-version", "tableVersion"),
+			("offsets", "offsets"), ("group-kind", "groupKind"), ("record-status", "recordStatus"), ("attachment", "attachment"));
+		AddObservedFields("Q52", "inspection-details",
+			("symbols", "symbols"), ("membership", "membership"), ("lists", "lists"), ("debugger", "debugger"));
+		AddObservedFields("Q53", "instruction-details",
+			("buffer", "buffer"), ("header", "header"), ("range", "range"), ("decoded", "decoded"));
+		AddObservedFields("Q54", "scan-details",
+			("progress", "progress"), ("summary", "summary"), ("saved", "saved"),
+			("compared", "compared"), ("reset", "reset"), ("released", "released"));
+		AddObservedFields("Q55", "plugin-events",
+			("timer", "timer"), ("hotkey", "hotkey"), ("record", "record"), ("released", "released"));
 		Add("Q55", "S1", "handler-removed", "the disposable record no longer has the plugin callback after release",
 			static evidence => evidence.Value("plugin-events-removed", static value => value == "true"));
-		Add("Q56", "S1", "started", "Windows debugger ownership on the disposable local tutorial (started)",
-			static evidence => evidence.Observe("local-debugger", static observed => observed.Is("started"), "started"));
-		Add("Q56", "S1", "breakpoints", "Windows debugger ownership on the disposable local tutorial (breakpoints)",
-			static evidence => evidence.Observe("local-debugger", static observed => observed.Is("breakpoints"), "breakpoints"));
-		Add("Q56", "S1", "paused", "Windows debugger ownership on the disposable local tutorial (paused)",
-			static evidence => evidence.Observe("local-debugger", static observed => observed.Is("paused"), "paused"));
-		Add("Q56", "S1", "resumed", "Windows debugger ownership on the disposable local tutorial (resumed)",
-			static evidence => evidence.Observe("local-debugger", static observed => observed.Is("resumed"), "resumed"));
-		Add("Q56", "S1", "detached", "Windows debugger ownership on the disposable local tutorial (detached)",
-			static evidence => evidence.Observe("local-debugger", static observed => observed.Is("detached"), "detached"));
+		AddObservedFields("Q56", "local-debugger",
+			("started", "started"), ("breakpoints", "breakpoints"), ("paused", "paused"),
+			("resumed", "resumed"), ("detached", "detached"));
 
 		return checks;
 	}

@@ -240,14 +240,13 @@ internal static class QualificationSummaryWriter
 				: new QualificationVerdict(scenario, ReceiptStatus.NotExecuted, "unknown scenario");
 		}
 
-		string? gap = FindCoverageGap(summary, definition, receipts);
+		string? gap = FindSessionGap(summary, definition) ?? FindReceiptGap(summary, definition, receipts);
 		return gap is null
 			? new QualificationVerdict(scenario, ReceiptStatus.Passed, string.Empty)
 			: new QualificationVerdict(scenario, ReceiptStatus.NotExecuted, gap);
 	}
 
-	private static string? FindCoverageGap(QualificationSummary summary, QualificationScenario scenario,
-		QualificationReceipt[] receipts)
+	private static string? FindSessionGap(QualificationSummary summary, QualificationScenario scenario)
 	{
 		foreach (string id in scenario.Sessions)
 		{
@@ -268,6 +267,12 @@ internal static class QualificationSummaryWriter
 			}
 		}
 
+		return null;
+	}
+
+	private static string? FindReceiptGap(QualificationSummary summary, QualificationScenario scenario,
+		QualificationReceipt[] receipts)
+	{
 		HashSet<(string Session, string Check)> observed = [];
 		foreach (QualificationReceipt receipt in receipts)
 		{

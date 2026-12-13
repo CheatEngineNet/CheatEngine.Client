@@ -26,7 +26,7 @@ public sealed class QualificationSummaryWriterTests
 	[Fact]
 	public void AScenarioPassesOnlyWhenEveryCheckPassed()
 	{
-		QualificationSummary summary = Summary(Tuple("runtime")) with
+		QualificationSummary summary = Summary(Tuple()) with
 		{
 			Receipts = [.. Enumerable.Reverse(Receipts)]
 		};
@@ -51,7 +51,7 @@ public sealed class QualificationSummaryWriterTests
 		};
 
 		IReadOnlyList<QualificationVerdict> verdicts = QualificationSummaryWriter.Capabilities(mapping,
-			QualificationSummaryWriter.Scenarios(Summary(Tuple("runtime"))));
+			QualificationSummaryWriter.Scenarios(Summary(Tuple())));
 
 		Assert.Equal(
 		[
@@ -180,8 +180,8 @@ public sealed class QualificationSummaryWriterTests
 	[Fact]
 	public void QualificationSessionsCanAddTargetsButCannotMixReleaseAndReviewPackages()
 	{
-		QualificationTuple tuple = Tuple("runtime");
-		Assert.True(tuple.MatchesRun(Tuple("runtime") with
+		QualificationTuple tuple = Tuple();
+		Assert.True(tuple.MatchesRun(Tuple() with
 		{
 			ClientPackages = [.. tuple.ClientPackages.Reverse()],
 			Targets = []
@@ -244,7 +244,7 @@ public sealed class QualificationSummaryWriterTests
 			return new QualificationReceipt(RunId, check.Session, check.Scenario, check.Name, level, status, check.Expectation, "observed");
 		}
 
-		return new QualificationSummary(RunId, Tuple("runtime"),
+		return new QualificationSummary(RunId, Tuple(),
 			[.. SessionPlans.All.Select(static plan => new SessionSummary(plan.Session, SessionOutcome.Completed, string.Empty))],
 			[.. ScenarioEvaluators.Checks.Select(Observed)], ScenarioCatalog.CapabilityScenarios, true);
 	}
@@ -255,7 +255,7 @@ public sealed class QualificationSummaryWriterTests
 			QualificationSummaryWriter.Scenarios(summary)), verdict => verdict.Id == capability);
 	}
 
-	private static QualificationTuple Tuple(string runtime)
+	private static QualificationTuple Tuple(string runtime = "runtime")
 	{
 		return new QualificationTuple(
 			[new PackageIdentity("CheatEngine.Client.Core", "1.0.0", "cc"), new PackageIdentity("CheatEngine.Client", "1.0.0", "aa")],
