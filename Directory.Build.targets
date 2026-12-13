@@ -31,7 +31,7 @@
 
   <Target Name="CheatEngineClientValidateShippingPackageSettings"
           BeforeTargets="Pack"
-          Condition="$(_CheatEngineClientFolder.StartsWith('src/', System.StringComparison.OrdinalIgnoreCase)) or $(_CheatEngineClientFolder.StartsWith('libs/', System.StringComparison.OrdinalIgnoreCase))">
+          Condition="$(_CheatEngineClientFolder.StartsWith('src/', System.StringComparison.OrdinalIgnoreCase))">
     <Error Condition="('$(NETCoreSdkVersion)' == '11.0.101' and '$(TargetFrameworks)' != 'net11.0;net10.0') or ('$(NETCoreSdkVersion)' != '11.0.101' and '$(TargetFramework)' != 'net10.0')"
            Code="CHEATENGINECLIENT9002"
            Text="Shipping projects must target net11.0 and net10.0 on SDK 11, or net10.0 on SDK 10."/>

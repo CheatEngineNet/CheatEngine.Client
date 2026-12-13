@@ -35,7 +35,7 @@
 
     Major migration (a deliberate maintainer decision, never a dependency bump): the bump procedure above, plus
     - CheatEngineSdkUpperBound and _CheatEngineClientSupportedSdkMajor here, and _CheatEngineClientSdkUpperMajor in
-      libs/CheatEngine.Client.Hosting/buildTransitive/CheatEngine.Client.Hosting.targets (the CECLIENT017 guard);
+      src/CheatEngine.Client.Hosting/buildTransitive/CheatEngine.Client.Hosting.targets (the CECLIENT017 guard);
     - the CheatEngine.SDK default of the template content project and its "Keep CheatEngine.SDK on N.x" comment
       (templates/CheatEngine.Client.Templates/content/CheatEngine.Plugin/CheatEngine.Plugin.csproj);
     - the identity literals of PackagedClientFeedFixture.PinnedSdkIdentity and LockFileTests, and the sample identity
@@ -45,7 +45,7 @@
     - the NuGet content hash, bridge SHA-256 and source commit lines of the three install guides;
     - the CheatEngine.SDK major ignored by .github/dependabot.yml (DependabotConfigurationTests) and the Client, SDK and
       content hash placeholders of the .github/ISSUE_TEMPLATE forms;
-    - the capability reasons of libs/CheatEngine.Client.Core/Domains/RuntimeClient.cs and every sentence that states
+    - the capability reasons of src/CheatEngine.Client.Core/Domains/RuntimeClient.cs and every sentence that states
       what the consumed SDK provides: rewrite what it means for the new major, not only its number;
     - the lock file regeneration above, with the .NET SDK CLI that global.json pins, project by project;
     - after a .NET SDK bump, a check that the internal .NET SDK target _GetProjectReferenceVersions still exists and
@@ -60,8 +60,10 @@
     <ShouldUnsetParentConfigurationAndPlatform Condition="'$(CheatEngineSdkSourceMode)' == 'true'">false</ShouldUnsetParentConfigurationAndPlatform>
     <CheatEngineSdkSourceRoot Condition="'$(CheatEngineSdkSourceMode)' == 'true' and '$(CheatEngineSdkSourceRoot)' == ''">$(MSBuildThisFileDirectory)../externals/CheatEngine.SDK</CheatEngineSdkSourceRoot>
     <_CheatEngineSdkSourceDirectory Condition="'$(CheatEngineSdkSourceMode)' == 'true'">$([MSBuild]::EnsureTrailingSlash($([System.IO.Path]::GetFullPath('$(CheatEngineSdkSourceRoot)'))))</_CheatEngineSdkSourceDirectory>
-    <CheatEngineSdkEngineProject Condition="'$(CheatEngineSdkSourceMode)' == 'true'">$(_CheatEngineSdkSourceDirectory)libs/CheatEngine.SDK.Engine/CheatEngine.SDK.Engine.csproj</CheatEngineSdkEngineProject>
-    <CheatEngineSdkHostingProject Condition="'$(CheatEngineSdkSourceMode)' == 'true'">$(_CheatEngineSdkSourceDirectory)libs/CheatEngine.SDK.Hosting/CheatEngine.SDK.Hosting.csproj</CheatEngineSdkHostingProject>
+    <_CheatEngineSdkRuntimeDirectory Condition="'$(CheatEngineSdkSourceMode)' == 'true' and Exists('$(_CheatEngineSdkSourceDirectory)src/CheatEngine.SDK.Engine/CheatEngine.SDK.Engine.csproj')">src</_CheatEngineSdkRuntimeDirectory>
+    <_CheatEngineSdkRuntimeDirectory Condition="'$(CheatEngineSdkSourceMode)' == 'true' and '$(_CheatEngineSdkRuntimeDirectory)' == ''">libs</_CheatEngineSdkRuntimeDirectory>
+    <CheatEngineSdkEngineProject Condition="'$(CheatEngineSdkSourceMode)' == 'true'">$(_CheatEngineSdkSourceDirectory)$(_CheatEngineSdkRuntimeDirectory)/CheatEngine.SDK.Engine/CheatEngine.SDK.Engine.csproj</CheatEngineSdkEngineProject>
+    <CheatEngineSdkHostingProject Condition="'$(CheatEngineSdkSourceMode)' == 'true'">$(_CheatEngineSdkSourceDirectory)$(_CheatEngineSdkRuntimeDirectory)/CheatEngine.SDK.Hosting/CheatEngine.SDK.Hosting.csproj</CheatEngineSdkHostingProject>
     <!-- Capture a workspace override before assigning the SDK 10 default. A separate SDK 11 path wins. -->
     <CheatEngineSdk11SourceLockFileDirectory Condition="'$(CheatEngineSdkSourceMode)' == 'true' and '$(CheatEngineSdk11SourceLockFileDirectory)' == '' and '$(CheatEngineSourceLockFileDirectory)' != ''">$(CheatEngineSourceLockFileDirectory)</CheatEngineSdk11SourceLockFileDirectory>
     <CheatEngineSourceLockFileDirectory Condition="'$(CheatEngineSdkSourceMode)' == 'true' and '$(CheatEngineSourceLockFileDirectory)' == ''">$(MSBuildThisFileDirectory)locks/source</CheatEngineSourceLockFileDirectory>

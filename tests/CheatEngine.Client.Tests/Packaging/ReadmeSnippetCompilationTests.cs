@@ -23,6 +23,7 @@ public sealed partial class ReadmeSnippetCompilationTests(PackagedClientFeedFixt
 {
 	/// <summary>The theory value that names the repository README instead of a package.</summary>
 	private const string RepositoryReadme = "README.md";
+	private const string DeveloperGuide = "CLIENT-GUIDE.md";
 
 	private const string TemplateProjectEntry = "content/CheatEngine.Plugin/CheatEngine.Plugin.csproj";
 	private const string ConfigurationJsonPackageId = "Microsoft.Extensions.Configuration.Json";
@@ -33,8 +34,8 @@ public sealed partial class ReadmeSnippetCompilationTests(PackagedClientFeedFixt
 
 	private const int RegexTimeoutMilliseconds = 1000;
 
-	/// <summary>Every packed package and the repository README.</summary>
-	public static TheoryData<string> Readmes => [.. PackagedClientFeedFixture.PackageIds, RepositoryReadme];
+	/// <summary>Every packed package and both repository guides.</summary>
+	public static TheoryData<string> Readmes => [.. PackagedClientFeedFixture.PackageIds, RepositoryReadme, DeveloperGuide];
 
 	[Theory]
 	[MemberData(nameof(Readmes))]
@@ -178,8 +179,8 @@ public sealed partial class ReadmeSnippetCompilationTests(PackagedClientFeedFixt
 
 	private string ReadReadme(string readme)
 	{
-		return readme == RepositoryReadme
-			? File.ReadAllText(RepositoryLayout.Combine(RepositoryReadme))
+		return readme is RepositoryReadme or DeveloperGuide
+			? File.ReadAllText(RepositoryLayout.Combine(readme))
 			: fixture.Package(readme).EntryText("README.md");
 	}
 

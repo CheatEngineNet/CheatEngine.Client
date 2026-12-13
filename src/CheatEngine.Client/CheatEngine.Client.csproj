@@ -8,8 +8,8 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <ProjectReference Include="../../libs/CheatEngine.Client.Fluent/CheatEngine.Client.Fluent.csproj"/>
-    <ProjectReference Include="../../libs/CheatEngine.Client.Hosting/CheatEngine.Client.Hosting.csproj"/>
+    <ProjectReference Include="../CheatEngine.Client.Fluent/CheatEngine.Client.Fluent.csproj"/>
+    <ProjectReference Include="../CheatEngine.Client.Hosting/CheatEngine.Client.Hosting.csproj"/>
   </ItemGroup>
 
 </Project>

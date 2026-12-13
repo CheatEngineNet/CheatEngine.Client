@@ -190,7 +190,7 @@ host itself owns only its `ConfigurationManager`, which it releases after the sc
 
 `AddCheatEngineClient` calls `AddLogging()` and gives the activation's Core lifetime a diagnostics sink over the
 provider's `ILoggerFactory`. Core emits bounded events (event ids 1000–1800; the
-[`CheatEngine.Client.Core` README](https://github.com/CheatEngineNet/CheatEngine.Client/blob/main/libs/CheatEngine.Client.Core/README.md#diagnostics-events)
+[`CheatEngine.Client.Core` README](https://github.com/CheatEngineNet/CheatEngine.Client/blob/main/src/CheatEngine.Client.Core/README.md#diagnostics-events)
 lists them) under one category per domain: `CheatEngine.Client.Runtime`, `.Processes`, `.Memory`, `.Tables`,
 `.Inspection`, `.Scanning`, `.Lua`, `.Lifetime`, and `.Assembly`. Select them with the standard `Logging:LogLevel`
 filters, for example

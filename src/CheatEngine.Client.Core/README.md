@@ -65,7 +65,7 @@ host bootstrap run at the actual plugin boundary.
 
 The domains that no CheatEngine.SDK primitive backs (timers, hotkeys, the debugger, the speed hack, hashing, DBVM and
 remote execution) have no Client contract and nothing in Core, as the
-[Abstractions README](https://github.com/CheatEngineNet/CheatEngine.Client/blob/main/libs/CheatEngine.Client.Abstractions/README.md#not-offered-in-10)
+[Abstractions README](https://github.com/CheatEngineNet/CheatEngine.Client/blob/main/src/CheatEngine.Client.Abstractions/README.md#not-offered-in-10)
 states.
 
 ## Capability status
@@ -76,7 +76,7 @@ gate compares the CheatEngine.SDK identity this build consumed with the `CheatEn
 loaded: it is `Satisfied` for a release of the supported major at or above the consumed version, by SemVer precedence,
 and its reason says whether the loaded assembly is exactly the reviewed package. The per-capability evidence and the
 experimental APIs are in the
-[Abstractions README](https://github.com/CheatEngineNet/CheatEngine.Client/blob/main/libs/CheatEngine.Client.Abstractions/README.md#capability-boundary).
+[Abstractions README](https://github.com/CheatEngineNet/CheatEngine.Client/blob/main/src/CheatEngine.Client.Abstractions/README.md#capability-boundary).
 
 ## Cost of Cheat Engine calls
 
@@ -125,4 +125,4 @@ callback. They never carry an address, a value, a symbol or module name, a path,
 identifier or name, a Lua script or its text, an exception message or a failure object. A logger
 or provider that throws is contained and never changes an operation result or a cleanup. Hosting adds its own
 activation and cleanup events, described in the
-[Hosting README](https://github.com/CheatEngineNet/CheatEngine.Client/blob/main/libs/CheatEngine.Client.Hosting/README.md#cleanup-diagnostics-and-redaction).
+[Hosting README](https://github.com/CheatEngineNet/CheatEngine.Client/blob/main/src/CheatEngine.Client.Hosting/README.md#cleanup-diagnostics-and-redaction).

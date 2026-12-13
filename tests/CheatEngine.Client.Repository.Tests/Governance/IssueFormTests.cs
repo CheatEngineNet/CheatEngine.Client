@@ -329,7 +329,7 @@ public sealed class IssueFormTests
 	/// <summary>The content hash the lock files record for the pinned CheatEngine.SDK (one value, per SdkPinTests).</summary>
 	private static string PinnedSdkContentHash()
 	{
-		using JsonDocument lockFile = SdkPin.ReadJson("libs/CheatEngine.Client.Core/packages.lock.json");
+		using JsonDocument lockFile = SdkPin.ReadJson("src/CheatEngine.Client.Core/packages.lock.json");
 		string[] hashes =
 		[
 			.. lockFile.RootElement.GetProperty("dependencies").EnumerateObject()

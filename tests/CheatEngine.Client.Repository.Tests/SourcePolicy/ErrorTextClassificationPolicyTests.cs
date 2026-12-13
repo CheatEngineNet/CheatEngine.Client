@@ -16,7 +16,7 @@ public sealed partial class ErrorTextClassificationPolicyTests
 		List<string> violations = [];
 		int inspectedFiles = 0;
 		foreach (string file in RepositoryRoot.EnumerateSourceFiles("*.cs")
-					 .Where(static path => path.StartsWith("libs/", StringComparison.Ordinal)))
+					 .Where(static path => path.StartsWith("src/", StringComparison.Ordinal)))
 		{
 			inspectedFiles++;
 			string[] lines = File.ReadAllLines(Path.Combine(RepositoryRoot.Path, file));

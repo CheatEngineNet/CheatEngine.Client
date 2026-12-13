@@ -82,8 +82,9 @@ public sealed partial class SdkPinTests
 	private static readonly string[] ProseLocations =
 	[
 		"README.md",
-		"libs/CheatEngine.Client.Core/README.md",
-		"libs/CheatEngine.Client.Hosting/README.md",
+		"CLIENT-GUIDE.md",
+		"src/CheatEngine.Client.Core/README.md",
+		"src/CheatEngine.Client.Hosting/README.md",
 		"src/CheatEngine.Client/README.md",
 		"templates/CheatEngine.Client.Templates/README.md",
 		"tests/CheatEngine.Client.LivePlugin.Coexistence/README.md"
@@ -363,7 +364,7 @@ public sealed partial class SdkPinTests
 	[Fact]
 	public void ConsumerSdkMajorGuardMatchesThePinUpperBound()
 	{
-		const string consumerTargets = "libs/CheatEngine.Client.Hosting/buildTransitive/CheatEngine.Client.Hosting.targets";
+		const string consumerTargets = "src/CheatEngine.Client.Hosting/buildTransitive/CheatEngine.Client.Hosting.targets";
 		XDocument targets = XDocument.Load(Path.Combine(RepositoryRoot.Path, consumerTargets));
 		XElement upperMajor = Assert.Single(targets.Descendants("_CheatEngineClientSdkUpperMajor"));
 
@@ -388,11 +389,11 @@ public sealed partial class SdkPinTests
 	}
 
 	/// <summary>
-	/// Whether a repository path belongs to a folder that ships: sources, libraries, generators, templates.
+	/// Whether a repository path belongs to a folder that ships: runtime projects, generators and templates.
 	/// </summary>
 	internal static bool IsShippedSource(string file)
 	{
-		return file.StartsWith("src/", StringComparison.Ordinal) || file.StartsWith("libs/", StringComparison.Ordinal)
+		return file.StartsWith("src/", StringComparison.Ordinal)
 			|| file.StartsWith("source-generators/", StringComparison.Ordinal)
 			|| file.StartsWith("templates/", StringComparison.Ordinal);
 	}

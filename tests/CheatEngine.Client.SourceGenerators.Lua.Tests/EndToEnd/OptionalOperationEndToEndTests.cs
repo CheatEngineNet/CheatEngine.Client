@@ -4,11 +4,11 @@ using CheatEngine.Client.Lua;
 using CheatEngine.Client.Results;
 using CheatEngine.Client.SourceGenerators.Lua.Tests.Infrastructure;
 
-using SdkOptional = CheatEngine.SDK.Lua.Marshalling.LuaOptional;
-
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.Emit;
+
+using SdkOptional = CheatEngine.SDK.Lua.Marshalling.LuaOptional;
 
 namespace CheatEngine.Client.SourceGenerators.Lua.Tests.EndToEnd;
 

@@ -218,9 +218,11 @@ shows, what disable does at `closeCE`, what `loadPlugin` enables, whether elevat
 plugin-list values are known, the guard neutralizes none of them, so the operator's own Cheat Engine plugins would load in
 the sandbox too; the guard still restores whatever the session changes. Spike receipts are never committed.
 
-The sessions of the qualification are the live facts of `LiveSessionTests` (`Session=S1` to `S6`, one `Qualification`
-trait per scenario), described as data in `SessionPlans` (setup and driver steps), `ScenarioCatalog` (scenarios, levels,
-sessions, release gate and the capability map) and `ScenarioEvaluators` (one C# evaluator per check):
+Each session has a test class from [LiveSessionS1Tests](LiveQualification/LiveSessionS1Tests.cs) to
+[LiveSessionS6Tests](LiveQualification/LiveSessionS6Tests.cs) and shares the [session runner](LiveQualification/LiveSessions.cs).
+The classes retain their `Session=S1` to `S6` filters and one `Qualification` trait per scenario.
+`SessionPlans` describes setup and driver steps, `ScenarioCatalog` maps scenarios to capabilities and release requirements,
+and `ScenarioEvaluators` provides one C# evaluator per check.
 
 - **S1**, the x64 core on gtutorial-x86_64, with the Auto Assembler opt-in, a table root below the session directory and
   the lifecycle sink: identity (Q05), bundle identity (Q40), the capability probe (Q45), round trips (Q20, Q21), the

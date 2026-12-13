@@ -115,7 +115,7 @@ dotnet_diagnostic.IDE0020.severity = warning
 dotnet_diagnostic.IDE0038.severity = warning
 
 # Local function over lambda when nothing is captured; avoids an implicit
-# display-class/delegate allocation, which matters on the AOT src/libs surface.
+# display-class/delegate allocation, which matters on the AOT product surface.
 dotnet_diagnostic.IDE0039.severity = warning
 # Mark a capture-free local function/lambda 'static' to prevent the same allocation.
 dotnet_diagnostic.IDE0062.severity = warning
@@ -319,12 +319,9 @@ dotnet_naming_style.underscore_camel_case.capitalization = camel_case
 # build. Shipping projects already enable it; tests and samples intentionally
 # retain it as an editor suggestion rather than acquiring build-only XML output.
 
-[libs/**.cs]
+[src/**.cs]
 dotnet_diagnostic.IDE0005.severity = error
 # The Client's RS0048 guard: every shipping library must carry both
 # PublicAPI.Shipped.txt and PublicAPI.Unshipped.txt, so a public member can
 # never ship without an explicit API baseline entry.
 dotnet_public_api_analyzer.require_api_files = true
-
-[src/**.cs]
-dotnet_diagnostic.IDE0005.severity = error

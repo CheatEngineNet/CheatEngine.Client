@@ -149,6 +149,90 @@ public sealed class ClientActivationLifecycleTests
 			events);
 	}
 
+	[Fact]
+	public void CleanupPhasesSelectOnlyTheirParticipantsAndRemainIndependent()
+	{
+		List<string> events = [];
+		ClientActivationLifecycle lifecycle = CreateLifecycle(events, out _,
+			new RecordingResourceModule("resources", events),
+			new RecordingModule("ordinary", events),
+			new RecordingNotificationModule("notification", events));
+		lifecycle.Enable(_ => { });
+
+		Assert.Empty(lifecycle.NotifyDeactivated());
+		Assert.Empty(lifecycle.ReleaseOwnedResources());
+		Assert.Empty(lifecycle.NotifyDeactivated());
+		Assert.Empty(lifecycle.ReleaseOwnedResources());
+		Assert.Equal(["resources.enabled", "ordinary.enabled", "notification.enabled", "notification.notified", "resources.resources"], events);
+	}
+
+	[Fact]
+	public void FailedEnableRollsBackOnlyEnteredParticipantsAcrossAllCleanupPhases()
+	{
+		List<string> events = [];
+		ClientActivationLifecycle lifecycle = CreateLifecycle(events, out _,
+			new FailingPhaseModule("first", events),
+			new FailingPhaseModule("failing", events, failEnable: true),
+			new RecordingResourceModule("never-resources", events),
+			new RecordingNotificationModule("never-notification", events));
+
+		Assert.Throws<InvalidOperationException>(() => lifecycle.Enable(_ => events.Add("application.enabled")));
+		List<Exception> disabling = lifecycle.Cleanup(_ => events.Add("application.disabling"));
+		List<Exception> notifications = lifecycle.NotifyDeactivated();
+		List<Exception> resources = lifecycle.ReleaseOwnedResources();
+
+		Assert.Equal(["failing.disabling", "first.disabling"], disabling.Select(failure => failure.Message));
+		Assert.Equal(["failing.notified", "first.notified"], notifications.Select(failure => failure.Message));
+		Assert.Equal(["failing.resources", "first.resources"], resources.Select(failure => failure.Message));
+		Assert.Empty(lifecycle.Cleanup(_ => events.Add("unexpected")));
+		Assert.Empty(lifecycle.NotifyDeactivated());
+		Assert.Empty(lifecycle.ReleaseOwnedResources());
+		Assert.Equal(
+			[
+				"first.enabled", "failing.enabled", "failing.disabling", "first.disabling",
+				"failing.notified", "first.notified", "failing.resources", "first.resources"
+			], events);
+	}
+
+	[Fact]
+	public void NullEnteredModuleProducesDisableFailureButDoesNotJoinOptionalPhases()
+	{
+		List<string> events = [];
+		ClientActivationLifecycle lifecycle = CreateLifecycle(events, out _, new RecordingModule("first", events), null!);
+
+		Assert.Throws<NullReferenceException>(() => lifecycle.Enable(_ => { }));
+		List<Exception> failures = lifecycle.Cleanup(_ => { });
+
+		Assert.Collection(failures, failure => Assert.IsType<NullReferenceException>(failure));
+		Assert.Empty(lifecycle.NotifyDeactivated());
+		Assert.Empty(lifecycle.ReleaseOwnedResources());
+		Assert.Equal(["first.enabled", "first.disabling"], events);
+	}
+
+	private sealed class FailingPhaseModule(string name, List<string> events, bool failEnable = false)
+		: ICheatEngineClientModule, ICheatEngineClientModuleDeactivationNotification, ICheatEngineClientResourceCleanup
+	{
+		public void OnEnabled(ICheatEngineClient client)
+		{
+			events.Add($"{name}.enabled");
+			if (failEnable)
+			{
+				throw new InvalidOperationException("enable");
+			}
+		}
+
+		public void OnDisabling(ICheatEngineClient client) => Fail("disabling");
+		public void OnDeactivated(ICheatEngineClient client) => Fail("notified");
+		public void OnReleasingResources(ICheatEngineClient client) => Fail("resources");
+
+		private void Fail(string phase)
+		{
+			string message = $"{name}.{phase}";
+			events.Add(message);
+			throw new InvalidOperationException(message);
+		}
+	}
+
 	private static ClientActivationLifecycle CreateLifecycle(
 		List<string> events,
 		out ICheatEngineClient client,

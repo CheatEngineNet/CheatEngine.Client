@@ -11,7 +11,7 @@ namespace CheatEngine.Client.Tests.Packaging;
 /// </summary>
 public sealed class SdkSourceBuildTests
 {
-	private const string HostingProject = "libs/CheatEngine.Client.Hosting/CheatEngine.Client.Hosting.csproj";
+	private const string HostingProject = "src/CheatEngine.Client.Hosting/CheatEngine.Client.Hosting.csproj";
 
 	[Theory]
 	[InlineData("Debug")]
@@ -83,6 +83,38 @@ public sealed class SdkSourceBuildTests
 		else
 		{
 			Assert.True(result.ExitCode == 0, result.ToString());
+		}
+	}
+
+	[Theory]
+	[InlineData("libs")]
+	[InlineData("src")]
+	[InlineData("both")]
+	public async Task SdkSourceRootResolvesBothRuntimeLayoutsAsync(string layout)
+	{
+		using TemporaryDirectory directory = new("sdk-source-layout");
+		foreach (string name in (string[]) ["CheatEngine.SDK.Engine", "CheatEngine.SDK.Hosting"])
+		{
+			string folder = Path.Combine(directory.Path, layout == "both" ? "libs" : layout, name);
+			Directory.CreateDirectory(folder);
+			await File.WriteAllTextAsync(Path.Combine(folder, $"{name}.csproj"), "<Project />", TestContext.Current.CancellationToken);
+		}
+
+		if (layout == "both")
+		{
+			foreach (string name in (string[]) ["CheatEngine.SDK.Engine", "CheatEngine.SDK.Hosting"])
+			{
+				string folder = Path.Combine(directory.Path, "src", name);
+				Directory.CreateDirectory(folder);
+				await File.WriteAllTextAsync(Path.Combine(folder, $"{name}.csproj"), "<Project />", TestContext.Current.CancellationToken);
+			}
+			layout = "src";
+		}
+		JsonObject evaluation = await EvaluateHostingAsync("-p:CheatEngineImportSourceSettings=false",
+			$"-p:CheatEngineSdkSourceRoot={directory.Path}");
+		foreach (string name in (string[]) ["CheatEngine.SDK.Engine", "CheatEngine.SDK.Hosting"])
+		{
+			Assert.Contains(Path.Combine(directory.Path, layout, name, $"{name}.csproj"), ProjectReferences(evaluation));
 		}
 	}
 

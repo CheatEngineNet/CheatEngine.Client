@@ -22,7 +22,7 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <ProjectReference Include="../../libs/CheatEngine.Client.Hosting/CheatEngine.Client.Hosting.csproj"/>
+    <ProjectReference Include="../../src/CheatEngine.Client.Hosting/CheatEngine.Client.Hosting.csproj"/>
     <ProjectReference Include="../../source-generators/CheatEngine.Client.SourceGenerators.Lua/CheatEngine.Client.SourceGenerators.Lua.csproj"
                       OutputItemType="Analyzer"
                       ReferenceOutputAssembly="false"
@@ -34,6 +34,6 @@
   <Import Project="../../eng/SdkSourcePlugin.props" Condition="'$(CheatEngineSdkSourceMode)' == 'true'"/>
 
   <!-- The complete-closure deployment target of the Hosting package (-p:CheatEnginePluginOutputPath=<folder>). -->
-  <Import Project="../../libs/CheatEngine.Client.Hosting/buildTransitive/CheatEngine.Client.Hosting.targets"/>
+  <Import Project="../../src/CheatEngine.Client.Hosting/buildTransitive/CheatEngine.Client.Hosting.targets"/>
 
 </Project>

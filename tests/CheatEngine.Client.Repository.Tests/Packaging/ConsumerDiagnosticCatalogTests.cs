@@ -19,9 +19,9 @@ namespace CheatEngine.Client.Repository.Tests.Packaging;
 public sealed partial class ConsumerDiagnosticCatalogTests
 {
 	private const string TargetsPath =
-		"libs/CheatEngine.Client.Hosting/buildTransitive/CheatEngine.Client.Hosting.targets";
+		"src/CheatEngine.Client.Hosting/buildTransitive/CheatEngine.Client.Hosting.targets";
 
-	private const string ReadmePath = "libs/CheatEngine.Client.Hosting/README.md";
+	private const string ReadmePath = "src/CheatEngine.Client.Hosting/README.md";
 	private const string TableHeading = "## Build diagnostics";
 	private const string HelpLinkProperty = "_CheatEngineClientHelpLink";
 	private const string HelpLinkReference = "$(" + HelpLinkProperty + ")";
@@ -35,7 +35,7 @@ public sealed partial class ConsumerDiagnosticCatalogTests
 	private const string DemotableErrorSeverity = ErrorKind + "; " + WarningKind + " with ";
 
 	private const string ExpectedHelpLink =
-		"https://github.com/CheatEngineNet/CheatEngine.Client/blob/main/libs/CheatEngine.Client.Hosting/README.md#";
+		"https://github.com/CheatEngineNet/CheatEngine.Client/blob/main/src/CheatEngine.Client.Hosting/README.md#";
 
 	private const int RegexTimeoutMilliseconds = 1000;
 

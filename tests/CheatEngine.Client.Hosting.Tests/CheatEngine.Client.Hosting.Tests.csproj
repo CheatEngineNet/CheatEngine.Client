@@ -6,7 +6,7 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <ProjectReference Include="../../libs/CheatEngine.Client.Hosting/CheatEngine.Client.Hosting.csproj"/>
+    <ProjectReference Include="../../src/CheatEngine.Client.Hosting/CheatEngine.Client.Hosting.csproj"/>
   </ItemGroup>
 
   <ItemGroup>

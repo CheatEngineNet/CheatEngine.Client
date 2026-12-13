@@ -58,7 +58,7 @@ public sealed class QualifiedSourceDigestTests : IDisposable
 	[InlineData("libs/Core/PublicAPI.Shipped.txt", false)]
 	[InlineData("libs/Core/PublicAPI.Unshipped.txt", false)]
 	[InlineData("source-generators/Lua/AnalyzerReleases.Unshipped.md", false)]
-	[InlineData("libs/CheatEngine.Client.Core/Qualification/HostQualificationEvidence.cs", false)]
+	[InlineData("src/CheatEngine.Client.Core/Qualification/HostQualificationEvidence.cs", false)]
 	[InlineData("libs/Core/bin/Debug/Core.dll", false)]
 	[InlineData("libs/Core/obj/project.assets.json", false)]
 	[InlineData("libs/Core/build.binlog", false)]
@@ -80,13 +80,13 @@ public sealed class QualifiedSourceDigestTests : IDisposable
 	[Fact]
 	public void TheEmbeddedEvidenceFileExistsAndIsNoInputWhileTheGateIs()
 	{
-		const string Evidence = "libs/CheatEngine.Client.Core/Qualification/HostQualificationEvidence.cs";
+		const string Evidence = "src/CheatEngine.Client.Core/Qualification/HostQualificationEvidence.cs";
 		IReadOnlyList<string> inputs = QualifiedSourceDigest.EnumerateInputs(RepositoryLayout.Root);
 
 		Assert.True(File.Exists(RepositoryLayout.Combine(Evidence)), $"'{Evidence}' is the file the digest excludes; it must exist.");
 		Assert.False(QualifiedSourceDigest.IsInput(Evidence));
 		Assert.DoesNotContain(Evidence, inputs);
-		Assert.Contains("libs/CheatEngine.Client.Core/Qualification/HostQualificationGate.cs", inputs);
+		Assert.Contains("src/CheatEngine.Client.Core/Qualification/HostQualificationGate.cs", inputs);
 	}
 
 	[Fact]
@@ -109,7 +109,7 @@ public sealed class QualifiedSourceDigestTests : IDisposable
 
 		File.WriteAllText(Path.Combine(root, "libs/Core/README.md"), "rewritten");
 		File.WriteAllText(Path.Combine(root, "libs/Core/PublicAPI.Unshipped.txt"), "#nullable enable\r\nNew.Member\r\n");
-		File.WriteAllText(Path.Combine(root, "libs/CheatEngine.Client.Core/Qualification/HostQualificationEvidence.cs"), "// evidence");
+		File.WriteAllText(Path.Combine(root, "src/CheatEngine.Client.Core/Qualification/HostQualificationEvidence.cs"), "// evidence");
 		File.WriteAllText(Path.Combine(root, "tests/Core.Tests/CoreTests.cs"), "// changed test");
 		Assert.Equal(original, QualifiedSourceDigest.Compute(root));
 
@@ -177,7 +177,7 @@ public sealed class QualifiedSourceDigestTests : IDisposable
 			"eng/nested/Other.props", "eng/Build.targets", "libs/Core/Core.csproj", "libs/Core/Domains/Runtime.cs",
 			"libs/Core/packages.lock.json", "libs/Core/README.md", "libs/Core/PublicAPI.Shipped.txt",
 			"libs/Core/PublicAPI.Unshipped.txt", "libs/Core/bin/Debug/Core.dll", "libs/Core/obj/project.assets.json",
-			"libs/Core/build.binlog", "libs/CheatEngine.Client.Core/Qualification/HostQualificationEvidence.cs",
+			"libs/Core/build.binlog", "src/CheatEngine.Client.Core/Qualification/HostQualificationEvidence.cs",
 			"source-generators/Lua/Emitter.cs", "source-generators/Lua/AnalyzerReleases.Shipped.md", "src/Client/Client.csproj",
 			"templates/Templates/packages.lock.json", "templates/Templates/content/Plugin/Plugin.cs",
 			"templates/Templates/content/Plugin/.template.config/template.json", "tests/Core.Tests/CoreTests.cs",

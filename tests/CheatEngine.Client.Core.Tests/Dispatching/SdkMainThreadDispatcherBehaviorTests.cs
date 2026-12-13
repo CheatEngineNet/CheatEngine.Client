@@ -14,6 +14,27 @@ public sealed class SdkMainThreadDispatcherBehaviorTests
 		StatefulFunction
 	}
 
+	[Fact]
+	public void TryInvokeActionPassesStateOnceAndPreservesCallbackExceptions()
+	{
+		using ControlledCoreLifetimeContext context = new();
+		using CoreLifetime lifetime = new(context);
+		RecordingMainThreadInvoker invoker = new();
+		SdkMainThreadDispatcher dispatcher = new(lifetime, invoker);
+		List<int> values = [];
+
+		Assert.True(dispatcher.TryInvokeAction(values, static state => state.Add(42), out CheatEngineFailure failure,
+			TestContext.Current.CancellationToken));
+		Assert.Equal(default, failure);
+		Assert.Equal(42, Assert.Single(values));
+		Assert.Equal(1, invoker.InvocationCount);
+
+		InvalidOperationException expected = new("callback failure");
+		InvalidOperationException actual = Assert.Throws<InvalidOperationException>(() =>
+			dispatcher.TryInvokeAction(expected, static exception => throw exception, out _, TestContext.Current.CancellationToken));
+		Assert.Same(expected, actual);
+	}
+
 	[Theory]
 	[InlineData(DispatchForm.Action)]
 	[InlineData(DispatchForm.Function)]

@@ -159,7 +159,7 @@ public sealed class LockFileTests
 			}
 		}
 
-		Assert.Contains("libs/CheatEngine.Client.Core/packages.lock.json", consumers);
+		Assert.Contains("src/CheatEngine.Client.Core/packages.lock.json", consumers);
 	}
 
 	[Fact]

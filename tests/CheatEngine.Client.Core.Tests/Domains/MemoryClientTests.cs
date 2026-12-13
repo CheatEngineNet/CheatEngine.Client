@@ -266,7 +266,7 @@ public sealed class MemoryClientTests
 	///     Behaves like the counted <c>TargetMemory.TryReadBytes</c>: it copies its bytes as the verified prefix and reports
 	///     its failure, or success when it holds every requested byte.
 	/// </summary>
-	private sealed class ByteReadPort(byte[] bytes, MemoryAccessFailure failure)
+	private sealed class ByteReadPort(byte[] bytes, MemoryAccessFailure readFailure)
 		: TargetObservationDouble, IMemoryCodecContextPort
 	{
 		internal int Reads
@@ -276,16 +276,16 @@ public sealed class MemoryClientTests
 		}
 
 		public bool TryReadBytes(Address address, Span<byte> destination, out int written,
-			out MemoryAccessFailure hostFailure)
+			out MemoryAccessFailure failure)
 		{
 			Reads++;
 			written = Math.Min(bytes.Length, destination.Length);
 			bytes.AsSpan(0, written).CopyTo(destination);
-			hostFailure = failure;
+			failure = readFailure;
 			return failure == MemoryAccessFailure.None && written == destination.Length;
 		}
 
-		public bool TryWriteBytes(Address address, ReadOnlySpan<byte> source, out MemoryAccessFailure hostFailure)
+		public bool TryWriteBytes(Address address, ReadOnlySpan<byte> source, out MemoryAccessFailure failure)
 		{
 			throw new InvalidOperationException("A byte read must not write.");
 		}

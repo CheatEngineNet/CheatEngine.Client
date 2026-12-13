@@ -14,7 +14,7 @@ public sealed class AssemblyContractsTests
 	private const string InstructionDiagnosticId = "CECLIENT5003";
 
 	private const string UrlFormat =
-		"https://github.com/CheatEngineNet/CheatEngine.Client/blob/main/libs/CheatEngine.Client.Abstractions/README.md#{0}";
+		"https://github.com/CheatEngineNet/CheatEngine.Client/blob/main/src/CheatEngine.Client.Abstractions/README.md#{0}";
 
 	[Fact]
 	public void InstructionSnapshotCopiesTheCallerByteSpanAndTheDisassemblerColumns()

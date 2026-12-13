@@ -122,7 +122,7 @@ reviews:
     - "!**/*.generated.cs"
 
   path_instructions:
-    - path: "libs/CheatEngine.Client.Abstractions/**"
+    - path: "src/CheatEngine.Client.Abstractions/**"
       instructions: |
         Preserve a public, high-level Client API. Do not expose LuaState, CEObject, Owned<T>, native pointers,
         activation-bound handles, or SDK lifetime ownership. SDK values that cross this API must be stable copied values.
@@ -132,14 +132,14 @@ reviews:
         Unknown = 0. Every public change is declared in PublicAPI.Unshipped.txt, and an experimental API keeps its
         [Experimental("CECLIENT500x")] attribute and the [CECLIENT500x] prefix of its PublicAPI lines.
 
-    - path: "libs/CheatEngine.Client.Core/**"
+    - path: "src/CheatEngine.Client.Core/**"
       instructions: |
         Treat Core as the internal execution adapter to CheatEngine.SDK. Verify SDK mappings stay internal, partial
         effects and operational errors remain observable, and Client resources are released before SDK detachment.
         Flag any public Client API that leaks an SDK handle or an SDK lifetime responsibility, and any SDK exception
         that can escape a Try* method.
 
-    - path: "libs/CheatEngine.Client.Hosting/**"
+    - path: "src/CheatEngine.Client.Hosting/**"
       instructions: |
         Review activation lifecycle changes carefully: construction must not invoke Cheat Engine, DI scopes are per
         activation, cleanup is deterministic, and no state survives a disable/enable cycle.

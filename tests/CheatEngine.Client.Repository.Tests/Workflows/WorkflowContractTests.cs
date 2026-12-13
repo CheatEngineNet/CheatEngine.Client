@@ -74,7 +74,8 @@ public sealed partial class WorkflowContractTests
 		"release-notes",
 		"release-staging",
 		"attestation-bundles",
-		// Advisory governance workflows (scorecard.yml).
+		// Advisory governance workflows.
+		"dependency-snapshot",
 		"scorecard-results"
 	};
 
@@ -302,6 +303,9 @@ public sealed partial class WorkflowContractTests
 		WorkflowStep prepare = Assert.Single(steps, static step => step.Name == "Prepare the comparison");
 		Assert.Contains("git show", prepare.Run, StringComparison.Ordinal);
 		Assert.Contains("git worktree add", prepare.Run, StringComparison.Ordinal);
+		Assert.Contains("git merge-base HEAD", prepare.Run, StringComparison.Ordinal);
+		Assert.Contains("git diff --exit-code --name-only --find-renames=100% --diff-filter=r", prepare.Run, StringComparison.Ordinal);
+		Assert.Contains("git diff --quiet HEAD \"$scan_commit\"", prepare.Run, StringComparison.Ordinal);
 		WorkflowStep scan = Assert.Single(steps, static step => step.Name == "Scan and enforce the quality gate");
 		Assert.Contains("--sandbox require", scan.Run, StringComparison.Ordinal);
 		Assert.Contains("--new-code", scan.Run, StringComparison.Ordinal);
@@ -562,6 +566,25 @@ public sealed partial class WorkflowContractTests
 		Assert.Contains("--folder", tokens);
 		Assert.Contains("--verify-no-changes", tokens);
 		Assert.DoesNotContain(format.Steps, static step => DotnetRestore().IsMatch(step.Run));
+	}
+
+	[Fact]
+	public void DependencySubmissionSeparatesRestoringProjectsFromWritingTheSnapshot()
+	{
+		WorkflowFile workflow = WorkflowFile.Load(".github/workflows/dependency-submission.yml");
+		WorkflowJob detect = workflow.Job("detect");
+		Assert.Null(Yaml.Get(detect.Node, "permissions"));
+		WorkflowStep setup = Assert.Single(detect.Steps, static step => step.Uses == SetupActionReference);
+		Assert.Equal("CheatEngine.Client.slnx", setup.With("restore"));
+		Assert.Contains(detect.Steps, static step => step.Run.Contains("New-DependencySnapshot.ps1", StringComparison.Ordinal));
+		WorkflowStep upload = Assert.Single(detect.Steps, static step => step.UsesAction("actions/upload-artifact"));
+
+		WorkflowJob submit = workflow.Job("submit");
+		Assert.Equal("detect", Assert.Single(submit.Needs));
+		Assert.DoesNotContain(submit.Steps, static step => step.UsesAction("actions/checkout"));
+		WorkflowStep download = Assert.Single(submit.Steps, static step => step.UsesAction("actions/download-artifact"));
+		Assert.Equal("dependency-snapshot", upload.With("name"));
+		Assert.Equal(upload.With("name"), download.With("name"));
 	}
 
 	[Fact]

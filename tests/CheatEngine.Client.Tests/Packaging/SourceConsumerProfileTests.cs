@@ -11,8 +11,10 @@ namespace CheatEngine.Client.Tests.Packaging;
 /// <summary>Runs the build-transitive source-reference profile guard without restoring or compiling a consumer.</summary>
 public sealed class SourceConsumerProfileTests
 {
+	private const string EngineName = "CheatEngine.SDK.Engine";
+	private const string HostingName = "CheatEngine.SDK.Hosting";
 	private const string ValidationTarget = "CheatEngineClientValidatePluginProjectProfile";
-	private const string HostingTargets = "libs/CheatEngine.Client.Hosting/buildTransitive/CheatEngine.Client.Hosting.targets";
+	private const string HostingTargets = "src/CheatEngine.Client.Hosting/buildTransitive/CheatEngine.Client.Hosting.targets";
 	private const string ClientFacade = "src/CheatEngine.Client/CheatEngine.Client.csproj";
 
 	[Fact]
@@ -28,6 +30,22 @@ public sealed class SourceConsumerProfileTests
 		Assert.True(result.ExitCode == 0, result.ToString());
 		Assert.DoesNotContain("CECLIENT001", result.StandardOutput, StringComparison.Ordinal);
 		Assert.DoesNotContain("CECLIENT002", result.StandardOutput, StringComparison.Ordinal);
+	}
+
+	[Theory]
+	[InlineData("libs")]
+	[InlineData("src")]
+	public async Task PluginGuardAcceptsBothSdkSourceLayoutsAsync(string layout)
+	{
+		using TemporaryDirectory directory = new("source-consumer-layout");
+		string root = directory.CreateDirectory("sdk");
+		string engine = await CreateProjectFileAsync(Path.Combine(root, layout, EngineName), EngineName);
+		string hosting = await CreateProjectFileAsync(Path.Combine(root, layout, HostingName), HostingName);
+		string project = await CreateConsumerProjectAsync(directory, root, [RepositoryLayout.Combine(ClientFacade), engine, hosting]);
+
+		DotNetProcessResult result = await RunValidationAsync(project);
+
+		Assert.True(result.ExitCode == 0, result.ToString());
 	}
 
 	[Fact]
@@ -46,8 +64,8 @@ public sealed class SourceConsumerProfileTests
 	}
 
 	[Theory]
-	[InlineData("CheatEngine.SDK.Engine")]
-	[InlineData("CheatEngine.SDK.Hosting")]
+	[InlineData(EngineName)]
+	[InlineData(HostingName)]
 	public async Task MissingEitherSdkSourceProjectFailsWithCECLIENT001Async(string missingProject)
 	{
 		using TemporaryDirectory directory = new($"source-consumer-profile-missing-{missingProject}");
@@ -70,7 +88,7 @@ public sealed class SourceConsumerProfileTests
 		using TemporaryDirectory directory = new("source-consumer-profile-outside-root");
 		string sourceRoot = await CreateSdkSourceRootAsync(directory);
 		string outside = directory.CreateDirectory("outside-source-root");
-		string outsideEngine = await CreateProjectFileAsync(outside, "CheatEngine.SDK.Engine");
+		string outsideEngine = await CreateProjectFileAsync(outside, EngineName);
 		string project = await CreateConsumerProjectAsync(directory, sourceRoot,
 			[RepositoryLayout.Combine(ClientFacade), outsideEngine, HostingProject(sourceRoot)]);
 
@@ -95,7 +113,7 @@ public sealed class SourceConsumerProfileTests
 			MetadataBuilder metadata = new();
 			metadata.AddModule(0, metadata.GetOrAddString("CheatEngine.SDK.Engine.dll"),
 				metadata.GetOrAddGuid(Guid.NewGuid()), default, default);
-			metadata.AddAssembly(metadata.GetOrAddString("CheatEngine.SDK.Engine"), new Version(major, 0, 0, 0),
+			metadata.AddAssembly(metadata.GetOrAddString(EngineName), new Version(major, 0, 0, 0),
 				default, default, (AssemblyFlags) 0, AssemblyHashAlgorithm.None);
 			metadata.AddTypeDefinition(TypeAttributes.NotPublic, default, metadata.GetOrAddString("<Module>"),
 				default, MetadataTokens.FieldDefinitionHandle(1), MetadataTokens.MethodDefinitionHandle(1));
@@ -135,8 +153,8 @@ public sealed class SourceConsumerProfileTests
 	private static async Task<string> CreateSdkSourceRootAsync(TemporaryDirectory directory)
 	{
 		string root = directory.CreateDirectory("sdk-source-root");
-		await CreateProjectFileAsync(Path.Combine(root, "libs", "CheatEngine.SDK.Engine"), "CheatEngine.SDK.Engine");
-		await CreateProjectFileAsync(Path.Combine(root, "libs", "CheatEngine.SDK.Hosting"), "CheatEngine.SDK.Hosting");
+		await CreateProjectFileAsync(Path.Combine(root, "libs", EngineName), EngineName);
+		await CreateProjectFileAsync(Path.Combine(root, "libs", HostingName), HostingName);
 		return root;
 	}
 
@@ -181,10 +199,10 @@ public sealed class SourceConsumerProfileTests
 	}
 
 	private static string EngineProject(string sourceRoot) =>
-		Path.Combine(sourceRoot, "libs", "CheatEngine.SDK.Engine", "CheatEngine.SDK.Engine.csproj");
+		Path.Combine(sourceRoot, "libs", EngineName, "CheatEngine.SDK.Engine.csproj");
 
 	private static string HostingProject(string sourceRoot) =>
-		Path.Combine(sourceRoot, "libs", "CheatEngine.SDK.Hosting", "CheatEngine.SDK.Hosting.csproj");
+		Path.Combine(sourceRoot, "libs", HostingName, "CheatEngine.SDK.Hosting.csproj");
 
 	private static string Escape(string value) => value.Replace("&", "&amp;", StringComparison.Ordinal)
 		.Replace("\"", "&quot;", StringComparison.Ordinal);
