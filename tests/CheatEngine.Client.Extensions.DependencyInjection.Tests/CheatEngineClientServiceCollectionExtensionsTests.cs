@@ -6,7 +6,9 @@ using System.Runtime.CompilerServices;
 
 using CheatEngine.Client.Allocations;
 using CheatEngine.Client.Assembly;
+using CheatEngine.Client.Debugging;
 using CheatEngine.Client.Dispatching;
+using CheatEngine.Client.Events;
 using CheatEngine.Client.Inspection;
 using CheatEngine.Client.Lua;
 using CheatEngine.Client.Memory;
@@ -67,6 +69,29 @@ public sealed class CheatEngineClientServiceCollectionExtensionsTests
 		CheatEngineInvalidStateException failure =
 			Assert.Throws<CheatEngineInvalidStateException>(() => provider.GetRequiredService<ICheatEngineClient>());
 
+		Assert.Equal("Client.Activate", failure.Failure.Operation);
+		Assert.Equal(CheatEngineHostEffect.NotStarted, failure.Failure.HostEffect);
+	}
+
+	[Theory]
+	[InlineData(typeof(ITableDetailsClient))]
+	[InlineData(typeof(IInspectionDetailsClient))]
+	[InlineData(typeof(IInstructionDetailsClient))]
+	[InlineData(typeof(IPluginEventsClient))]
+	[InlineData(typeof(ILocalDebuggerClient))]
+	[InlineData(typeof(IAssemblyCommentClient))]
+	[InlineData(typeof(IHostDiagnosticsClient))]
+	public void OptionalServicesShareTheActivationBoundary(Type contract)
+	{
+		ServiceCollection services = new();
+		services.AddCheatEngineClient();
+		services.AddCheatEngineClient();
+		ServiceDescriptor descriptor = Assert.Single(services, service => service.ServiceType == contract);
+		Assert.Equal(ServiceLifetime.Singleton, descriptor.Lifetime);
+		using ServiceProvider provider = services.BuildServiceProvider();
+
+		CheatEngineInvalidStateException failure =
+			Assert.Throws<CheatEngineInvalidStateException>(() => provider.GetRequiredService(contract));
 		Assert.Equal("Client.Activate", failure.Failure.Operation);
 		Assert.Equal(CheatEngineHostEffect.NotStarted, failure.Failure.HostEffect);
 	}

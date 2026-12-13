@@ -50,7 +50,21 @@ internal sealed class SdkTableDetailsPort : ITableDetailsPort
 			return status;
 		}
 
-		if (!record.TryGetOffsetCount(out int count) || count < 0)
+		return CopyOffsets(record, request,
+			static (MemoryRecord item, out int count) => item.TryGetOffsetCount(out count),
+			static (MemoryRecord item, int index, out MemoryRecordOffset offset) => item.TryReadOffset(index, out offset),
+			out offsets);
+	}
+
+	internal delegate bool ReadCount<in T>(T source, out int count);
+	internal delegate InspectionStatus ReadOffset<in T>(T source, int index, out MemoryRecordOffset offset);
+
+	// Keep the borrowed record on this call's stack. Static readers need no closure or boxed record.
+	internal static InspectionStatus CopyOffsets<T>(T source, MemoryRecordCollectionRequest request,
+		ReadCount<T> readCount, ReadOffset<T> readOffset, out ImmutableArray<MemoryRecordOffset> offsets)
+	{
+		offsets = [];
+		if (!readCount(source, out int count) || count < 0)
 		{
 			return InspectionStatus.InvalidResult;
 		}
@@ -63,7 +77,7 @@ internal sealed class SdkTableDetailsPort : ITableDetailsPort
 		ImmutableArray<MemoryRecordOffset>.Builder copy = ImmutableArray.CreateBuilder<MemoryRecordOffset>(count);
 		for (int index = 0; index < count; index++)
 		{
-			status = record.TryReadOffset(index, out MemoryRecordOffset offset);
+			InspectionStatus status = readOffset(source, index, out MemoryRecordOffset offset);
 			if (status != InspectionStatus.Success)
 			{
 				return status == InspectionStatus.NotFound ? InspectionStatus.InvalidResult : status;
@@ -72,7 +86,7 @@ internal sealed class SdkTableDetailsPort : ITableDetailsPort
 			copy.Add(offset);
 		}
 
-		if (!record.TryGetOffsetCount(out int after) || count != after)
+		if (!readCount(source, out int after) || count != after)
 		{
 			return InspectionStatus.InvalidResult;
 		}

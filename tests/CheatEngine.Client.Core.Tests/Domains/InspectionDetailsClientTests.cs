@@ -59,6 +59,31 @@ public sealed class InspectionDetailsClientTests
 		Assert.Throws<CheatEngineOperationException>(() => details.GetModuleMembership(ulong.MaxValue, token));
 	}
 
+	[Fact]
+	public void DetachedInspectionReadsTranslateSdkFaultsForScalarsAndCollections()
+	{
+		CoreLifetime lifetime = InertCoreLifetime.Create();
+		InspectionDetailsClient client = new(new SdkMainThreadDispatcher(lifetime, new InlineMainThreadInvoker()),
+			lifetime, new SdkInspectionDetailsPort());
+		CancellationToken token = TestContext.Current.CancellationToken;
+		InspectionCollectionRequest limit = new(1);
+
+		Refused("GetSymbolsLoaded", () => client.GetSymbolsLoaded(token));
+		Refused("GetRegisteredSymbols", () => client.GetRegisteredSymbols(limit, token));
+		Refused("GetRegisteredSymbolLists", () => client.GetRegisteredSymbolLists(limit, token));
+		Refused("GetModulePreferences", () => client.GetModulePreferences(limit, token));
+		Refused("GetModuleMembership", () => client.GetModuleMembership(42UL, token));
+		Refused("GetDebuggerObservation", () => client.GetDebuggerObservation(token));
+
+		static void Refused(string operation, Action read)
+		{
+			CheatEngineOperationException error = Assert.Throws<CheatEngineOperationException>(read);
+			Assert.Equal($"InspectionDetails.{operation}", error.Failure.Operation);
+			Assert.Equal(CheatEngineFailureKind.OperationRejected, error.Failure.Kind);
+			Assert.IsType<InvalidOperationException>(error.InnerException);
+		}
+	}
+
 	[Theory]
 	[InlineData(0)]
 	[InlineData(65_537)]

@@ -63,6 +63,50 @@ public sealed class InstructionDetailsClientTests
 	}
 
 	[Fact]
+	public void DetachedPreviewRefusesAdmissionWithoutReturningSyntheticText()
+	{
+		CoreLifetime lifetime = InertCoreLifetime.Create();
+		InstructionDetailsClient details = new(new SdkMainThreadDispatcher(lifetime, new InlineMainThreadInvoker()),
+			lifetime, new MemoryResourceLimits(), new SdkInstructionDetailsPort());
+
+		CheatEngineActivationExpiredException error = Assert.Throws<CheatEngineActivationExpiredException>(() =>
+			details.DisassembleBytes([0x90], null, TestContext.Current.CancellationToken));
+		Assert.Equal("InstructionDetails.DisassembleBytes", error.Failure.Operation);
+		Assert.Equal(CheatEngineHostEffect.NotStarted, error.Failure.HostEffect);
+	}
+
+	[Fact]
+	public void AProfileFailurePreventsAddressBasedMetadataCalls()
+	{
+		_port.ProfileStatus = InstructionOperationStatus.UnsupportedTargetBackend;
+		InstructionDetailsClient details = CreateClient();
+		CancellationToken token = TestContext.Current.CancellationToken;
+		CheatEngineOperationException header = Assert.Throws<CheatEngineOperationException>(() =>
+			details.GetHeader(42UL, token));
+		CheatEngineOperationException range = Assert.Throws<CheatEngineOperationException>(() =>
+			details.EstimateFunctionRange(42UL, token));
+		Assert.Equal("InstructionDetails.GetHeader", header.Failure.Operation);
+		Assert.Equal("InstructionDetails.EstimateFunctionRange", range.Failure.Operation);
+		Assert.Equal(CheatEngineFailureKind.Unsupported, header.Failure.Kind);
+		Assert.Equal(CheatEngineFailureKind.Unsupported, range.Failure.Kind);
+		Assert.Equal(CheatEngineHostEffect.NotStarted, header.Failure.HostEffect);
+		Assert.Equal(CheatEngineHostEffect.NotStarted, range.Failure.HostEffect);
+		Assert.Equal(2, _port.Profiles);
+		Assert.Equal(0, _port.Calls);
+	}
+
+	[Fact]
+	public void ADecodeForTheWrongAddressCannotBeReturnedAsASuccess()
+	{
+		_port.DecodedAddress = new Address(43);
+		Assert.False(CreateClient().TryDecodeInstruction(42UL, out DecodedInstruction result,
+			out CheatEngineFailure failure, TestContext.Current.CancellationToken));
+		Assert.Equal(default, result);
+		Assert.Equal(CheatEngineFailureKind.InvalidHostResult, failure.Kind);
+		Assert.Equal(CheatEngineHostEffect.Unknown, failure.HostEffect);
+	}
+
+	[Fact]
 	public void InvalidAddressesAndOversizedDecodesCannotEscapeTheAdapter()
 	{
 		InstructionDetailsClient details = CreateClient();
@@ -102,6 +146,11 @@ public sealed class InstructionDetailsClientTests
 		{
 			get; private set;
 		}
+		internal Address? DecodedAddress
+		{
+			get; set;
+		}
+		internal InstructionOperationStatus ProfileStatus { get; set; } = InstructionOperationStatus.Success;
 		internal bool LongDecode
 		{
 			get; set;
@@ -125,7 +174,7 @@ public sealed class InstructionDetailsClientTests
 			Profiles++;
 			profile = new InstructionProfileObservation(default, new TargetProcessId(42), CheatEngineArchitecture.X86,
 				PointerSize.Bit32);
-			return InstructionOperationStatus.Success;
+			return ProfileStatus;
 		}
 
 		public InstructionOperationStatus DisassembleBytes(ReadOnlySpan<byte> bytes, Address? origin,
@@ -156,7 +205,8 @@ public sealed class InstructionDetailsClientTests
 			int maximumUtf8Bytes, out DecodedInstruction instruction)
 		{
 			Calls++;
-			instruction = new DecodedInstruction(address, "", "nop", "", "", LongDecode ? [1, 2, 3, 4, 5] : [0x90]);
+			instruction = new DecodedInstruction(DecodedAddress ?? address, "", "nop", "", "",
+				LongDecode ? [1, 2, 3, 4, 5] : [0x90]);
 			return Status;
 		}
 	}

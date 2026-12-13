@@ -1,3 +1,5 @@
+using System.Collections.Immutable;
+
 using CheatEngine.Client.Core.Dispatching;
 using CheatEngine.Client.Core.Domains;
 using CheatEngine.Client.Core.Infrastructure;
@@ -90,6 +92,71 @@ public sealed class LocalDebuggerClientTests
 		Assert.Equal(0, _port.Starts);
 	}
 
+	[Fact]
+	public void DetachedSdkRefusesStartupWithoutPublishingAHandle()
+	{
+		LocalDebuggerClient service = new(new SdkMainThreadDispatcher(_lifetime, new InlineMainThreadInvoker()),
+			_lifetime, new SdkDebuggerPort());
+		CheatEngineOperationException error = Assert.Throws<CheatEngineOperationException>(() =>
+			service.Start(Environment.ProcessId, TestContext.Current.CancellationToken));
+
+		Assert.Equal(CheatEngineFailureKind.OperationRejected, error.Failure.Kind);
+		Assert.Equal("LocalDebugger.Start", error.Failure.Operation);
+		Assert.IsType<InvalidOperationException>(error.Failure.Exception);
+	}
+
+	[Theory]
+	[InlineData(0)]
+	[InlineData(65_537)]
+	public void InvalidBreakpointBoundsNeverReachTheDebugger(int limit)
+	{
+		CancellationToken token = TestContext.Current.CancellationToken;
+		using ILocalDebuggerSession session = Service.Start(123, token);
+		InspectionCollectionRequest request = limit == 0 ? default : new InspectionCollectionRequest(limit);
+		Assert.Throws<ArgumentOutOfRangeException>("request", () => session.GetBreakpoints(request, token));
+		Assert.Equal(0, _port.BreakpointReads);
+	}
+
+	[Theory]
+	[InlineData(-1, InspectionStatus.Success, CheatEngineFailureKind.InvalidHostResult)]
+	[InlineData(2, InspectionStatus.Success, CheatEngineFailureKind.InvalidHostResult)]
+	[InlineData(1, InspectionStatus.DestinationTooSmall, CheatEngineFailureKind.ResultLimitExceeded)]
+	public void FailedBreakpointReadsNeverPublishAPartialList(int count, InspectionStatus status,
+		CheatEngineFailureKind expected)
+	{
+		CancellationToken token = TestContext.Current.CancellationToken;
+		using ILocalDebuggerSession session = Service.Start(123, token);
+		InspectionCollectionRequest request = new(1);
+		_port.BreakpointCount = count;
+		_port.BreakpointStatus = status;
+
+		Assert.False(session.TryGetBreakpoints(request, out ImmutableArray<Address> result,
+			out CheatEngineFailure failure, token));
+		Assert.True(result.IsEmpty);
+		Assert.Equal(expected, failure.Kind);
+		CheatEngineOperationException error = Assert.Throws<CheatEngineOperationException>(() =>
+			session.GetBreakpoints(request, token));
+		Assert.Equal(expected, error.Failure.Kind);
+		Assert.Equal("LocalDebugger.GetBreakpoints", error.Failure.Operation);
+	}
+
+	[Fact]
+	public void CancelledCommandsLeaveTheSessionUsable()
+	{
+		CancellationToken token = TestContext.Current.CancellationToken;
+		using ILocalDebuggerSession session = Service.Start(123, token);
+		CancellationToken cancelled = new(true);
+		Assert.Throws<CheatEngineOperationCanceledException>(() => session.GetState(cancelled));
+		Assert.Throws<CheatEngineOperationCanceledException>(() => session.Pause(cancelled));
+		Assert.False(_port.Paused);
+
+		session.Pause(token);
+		Assert.Throws<CheatEngineOperationCanceledException>(() => session.ResumeExecution(cancelled));
+		Assert.True(_port.Paused);
+		session.ResumeExecution(token);
+		Assert.False(_port.Paused);
+	}
+
 	private sealed class FakeDebugger : IDebuggerPort, IDebuggerHandle
 	{
 		internal bool Reject;
@@ -99,6 +166,9 @@ public sealed class LocalDebuggerClientTests
 		internal bool Paused;
 		internal int Detaches;
 		internal int Starts;
+		internal int BreakpointReads;
+		internal int BreakpointCount = 1;
+		internal InspectionStatus BreakpointStatus = InspectionStatus.Success;
 		public int ProcessId => 123;
 
 		public bool Start(int processId, [System.Diagnostics.CodeAnalysis.NotNullWhen(true)] out IDebuggerHandle? handle)
@@ -117,9 +187,10 @@ public sealed class LocalDebuggerClientTests
 
 		public InspectionStatus TryGetBreakpoints(Span<Address> buffer, out int count)
 		{
+			BreakpointReads++;
 			buffer[0] = new Address(42);
-			count = 1;
-			return InspectionStatus.Success;
+			count = BreakpointCount;
+			return BreakpointStatus;
 		}
 
 		public bool TryPause()

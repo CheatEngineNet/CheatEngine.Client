@@ -89,6 +89,59 @@ public sealed class HostFeatureTests
 	}
 
 	[Fact]
+	public void DetachedLuaAdmissionRejectsCommentEditsBeforeTheyStart()
+	{
+		AssemblyCommentClient comments = new(new SdkMainThreadDispatcher(_lifetime, new InlineMainThreadInvoker()),
+			_lifetime, new MemoryResourceLimits(), SdkInstructionPort.Instance);
+		CheatEngineActivationExpiredException error = Assert.Throws<CheatEngineActivationExpiredException>(() =>
+			comments.ClearComment(Location, TestContext.Current.CancellationToken));
+		Assert.Equal("AssemblyComments.ClearComment", error.Failure.Operation);
+		Assert.Equal(CheatEngineHostEffect.NotStarted, error.Failure.HostEffect);
+	}
+
+	[Fact]
+	public void AFailedProfileStopsCommentReadsAndEditsBeforeAccess()
+	{
+		_port.ProfileStatus = InstructionOperationStatus.TargetNotSelected;
+		_port.Text = "saved";
+		AssemblyCommentClient comments = Comments();
+		CancellationToken token = TestContext.Current.CancellationToken;
+		CheatEngineOperationException read = Assert.Throws<CheatEngineOperationException>(() =>
+			comments.GetComment(Location, token));
+		CheatEngineOperationException write = Assert.Throws<CheatEngineOperationException>(() =>
+			comments.SetComment(Location, "edit", token));
+
+		Assert.Equal("AssemblyComments.GetComment", read.Failure.Operation);
+		Assert.Equal("AssemblyComments.SetComment", write.Failure.Operation);
+		Assert.Equal(CheatEngineFailureKind.TargetNotAttached, read.Failure.Kind);
+		Assert.Equal(CheatEngineFailureKind.TargetNotAttached, write.Failure.Kind);
+		Assert.Equal(CheatEngineHostEffect.NotStarted, write.Failure.HostEffect);
+		Assert.Equal(0, _port.Edits);
+		Assert.Equal("saved", _port.Text);
+	}
+
+	[Fact]
+	public void DetachedDiagnosticsCannotReturnAnIdleStateInsteadOfAnError()
+	{
+		HostDiagnosticsClient host = new(new SdkMainThreadDispatcher(_lifetime, new InlineMainThreadInvoker()),
+			_lifetime, new SdkHostDiagnosticsPort());
+		CancellationToken token = TestContext.Current.CancellationToken;
+		Refused("GetDebuggerStarted", () => host.GetDebuggerStarted(token));
+		Refused("GetDebuggerPaused", () => host.GetDebuggerPaused(token));
+		Refused("GetDbvmInitialized", () => host.GetDbvmInitialized(token));
+		Refused("GetSpeedFactor", () => host.GetSpeedFactor(token));
+		Refused("GetBreakpoints", () => host.GetBreakpoints(new InspectionCollectionRequest(1), token));
+
+		static void Refused(string operation, Action read)
+		{
+			CheatEngineOperationException error = Assert.Throws<CheatEngineOperationException>(read);
+			Assert.Equal($"HostDiagnostics.{operation}", error.Failure.Operation);
+			Assert.Equal(CheatEngineFailureKind.OperationRejected, error.Failure.Kind);
+			Assert.IsType<InvalidOperationException>(error.InnerException);
+		}
+	}
+
+	[Fact]
 	[Trait("Qualification", "Q50")]
 	public void DiagnosticQueriesAreIndependentAndCopyOnlyTheReportedItems()
 	{
@@ -205,6 +258,7 @@ public sealed class HostFeatureTests
 		internal string Text { get; set; } = string.Empty;
 		internal int Count { get; set; } = 1;
 		internal InspectionStatus Status { get; set; } = InspectionStatus.Success;
+		internal InstructionOperationStatus ProfileStatus { get; set; } = InstructionOperationStatus.Success;
 		internal bool EditAttempted { get; set; } = true;
 		internal InstructionOperationStatus EditStatus { get; set; } = InstructionOperationStatus.Success;
 
@@ -219,7 +273,7 @@ public sealed class HostFeatureTests
 		public InstructionOperationStatus ObserveProfile(out InstructionProfileObservation profile)
 		{
 			profile = new InstructionProfileObservation(default, new TargetProcessId(42), CheatEngineArchitecture.X86, PointerSize.Bit32);
-			return InstructionOperationStatus.Success;
+			return ProfileStatus;
 		}
 
 		public InstructionOperationStatus ReadComment(InstructionProfileObservation profile, Address address,

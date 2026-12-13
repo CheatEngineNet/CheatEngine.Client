@@ -62,6 +62,43 @@ public sealed class TableDetailsTests
 	}
 
 	[Fact]
+	public void DetachedTableReadsPreserveTheOperationAndTheSdkFault()
+	{
+		TableDetailsClient client = Client(port: new SdkTableDetailsPort());
+		CancellationToken token = TestContext.Current.CancellationToken;
+		Refused("GetLoadedTableVersion", () => client.GetLoadedTableVersion(token));
+		Refused("GetChildCount", () => client.GetChildCount(Id, token));
+		Refused("GetScript", () => client.GetScript(Id, 32, token));
+		Refused("GetOffsets", () => client.GetOffsets(Id, new MemoryRecordCollectionRequest(1), token));
+		Refused("GetGroupKind", () => client.GetGroupKind(Id, token));
+		Refused("GetDiagnostics", () => client.GetDiagnostics(Id, token));
+		Refused("FindAttachment", () => client.FindAttachment("details.txt", token));
+
+		static void Refused(string operation, Action read)
+		{
+			CheatEngineOperationException error = Assert.Throws<CheatEngineOperationException>(read);
+			Assert.Equal($"TableDetails.{operation}", error.Failure.Operation);
+			Assert.Equal(CheatEngineFailureKind.OperationRejected, error.Failure.Kind);
+			Assert.IsType<InvalidOperationException>(error.InnerException);
+		}
+	}
+
+	[Theory]
+	[InlineData(true)]
+	[InlineData(false)]
+	public void AnUninitializedOrOversizedOffsetListCannotBePublished(bool uninitialized)
+	{
+		_port.Offsets = uninitialized ? default : [new MemoryRecordOffset(1, "x"), new MemoryRecordOffset(2, "y")];
+		TableDetailsClient client = Client();
+		Assert.False(client.TryGetOffsets(Id, new MemoryRecordCollectionRequest(1),
+			out ImmutableArray<MemoryRecordOffset> offsets, out CheatEngineFailure failure,
+			TestContext.Current.CancellationToken));
+		Assert.True(offsets.IsEmpty);
+		Assert.Equal(CheatEngineFailureKind.InvalidHostResult, failure.Kind);
+		Assert.Equal("TableDetails.GetOffsets", failure.Operation);
+	}
+
+	[Fact]
 	public void InvalidArgumentsAndCancellationNeverReadTheTable()
 	{
 		TableDetailsClient client = Client();
@@ -98,16 +135,21 @@ public sealed class TableDetailsTests
 		Assert.Equal(0, _port.Reads);
 	}
 
-	private TableDetailsClient Client(CoreLifetime? lifetime = null)
+	private TableDetailsClient Client(CoreLifetime? lifetime = null, ITableDetailsPort? port = null)
 	{
 		lifetime ??= InertCoreLifetime.Create();
 		TableClient tables = new(new SdkMainThreadDispatcher(lifetime, new InlineMainThreadInvoker()),
 			CoreClientPolicy.SafeDefaults, lifetime: lifetime);
-		return new TableDetailsClient(tables, _port);
+		return new TableDetailsClient(tables, port ?? _port);
 	}
 
 	private sealed class Port : ITableDetailsPort
 	{
+		internal ImmutableArray<MemoryRecordOffset> Offsets
+		{
+			get; set;
+		} = [new MemoryRecordOffset(5, "symbol+1")];
+
 		internal int Reads
 		{
 			get;
@@ -142,7 +184,7 @@ public sealed class TableDetailsTests
 		public InspectionStatus GetOffsets(MemoryRecordId id, MemoryRecordCollectionRequest request,
 			out ImmutableArray<MemoryRecordOffset> offsets)
 		{
-			return Copy([new MemoryRecordOffset(5, "symbol+1")], out offsets);
+			return Copy(Offsets, out offsets);
 		}
 
 		public InspectionStatus GetGroupKind(MemoryRecordId id, out MemoryRecordGrouping kind)

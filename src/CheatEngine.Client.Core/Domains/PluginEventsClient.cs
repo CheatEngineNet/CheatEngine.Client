@@ -9,16 +9,67 @@ using CheatEngine.SDK.Engine.Events;
 
 namespace CheatEngine.Client.Core.Domains;
 
-internal sealed class PluginEventsClient(ICheatEngineDispatcher dispatcher, CoreLifetime lifetime, TableClient tables)
-	: IPluginEventsClient
+/// <summary>Installs a callback on the host thread, returning null when CE refuses registration.</summary>
+internal interface IPluginEventPort
 {
+	public IPluginEventHandle? StartTimer(int milliseconds, Action tick);
+	public IPluginEventHandle? RegisterHotkey(ReadOnlySpan<int> keys, Action handler);
+	public IPluginEventHandle? WatchRecord(MemoryRecordId id, bool userEditsOnly, Action handler);
+}
+
+internal interface IPluginEventHandle : IDisposable
+{
+	public bool IsDisposed
+	{
+		get;
+	}
+
+	public Exception? LastCallbackException
+	{
+		get;
+	}
+
+	public Exception? LastCleanupException
+	{
+		get;
+	}
+}
+
+internal sealed class SdkPluginEventPort : IPluginEventPort
+{
+	public IPluginEventHandle? StartTimer(int milliseconds, Action tick) =>
+		HostSubscription.TryStartTimer(milliseconds, tick, out HostSubscription? result) ? new Handle(result) : null;
+
+	public IPluginEventHandle? RegisterHotkey(ReadOnlySpan<int> keys, Action handler) =>
+		HostSubscription.TryRegisterHotkey(keys, handler, out HostSubscription? result) ? new Handle(result) : null;
+
+	public IPluginEventHandle? WatchRecord(MemoryRecordId id, bool userEditsOnly, Action handler) =>
+		HostSubscription.TryWatchRecord(id, userEditsOnly, handler, out HostSubscription? result) ? new Handle(result) : null;
+
+	private sealed class Handle(HostSubscription owner) : IPluginEventHandle
+	{
+		public bool IsDisposed => owner.IsDisposed;
+		public Exception? LastCallbackException => owner.LastCallbackException;
+		public Exception? LastCleanupException => owner.LastCleanupException;
+		public void Dispose() => owner.Dispose();
+	}
+}
+
+internal sealed class PluginEventsClient(ICheatEngineDispatcher dispatcher, CoreLifetime lifetime, TableClient tables,
+	IPluginEventPort port) : IPluginEventsClient
+{
+	internal PluginEventsClient(ICheatEngineDispatcher dispatcher, CoreLifetime lifetime, TableClient tables)
+		: this(dispatcher, lifetime, tables, new SdkPluginEventPort())
+	{
+	}
+
 	public bool TryStartTimer(int milliseconds, Action tick, [NotNullWhen(true)] out IPluginSubscription? subscription,
 		out CheatEngineFailure failure, CancellationToken cancellationToken = default)
 	{
 		ArgumentOutOfRangeException.ThrowIfNegativeOrZero(milliseconds);
 		ArgumentNullException.ThrowIfNull(tick);
 		return Register("PluginEvents.StartTimer", null,
-			() => HostSubscription.TryStartTimer(milliseconds, tick, out HostSubscription? result) ? result : null,
+			() => port.StartTimer(milliseconds, tick),
 			out subscription, out failure, cancellationToken);
 	}
 
@@ -52,7 +103,7 @@ internal sealed class PluginEventsClient(ICheatEngineDispatcher dispatcher, Core
 
 		int[] chord = keys.ToArray();
 		return Register("PluginEvents.RegisterHotkey", null,
-			() => HostSubscription.TryRegisterHotkey(chord, handler, out HostSubscription? result) ? result : null,
+			() => port.RegisterHotkey(chord, handler),
 			out subscription, out failure, cancellationToken);
 	}
 
@@ -72,7 +123,7 @@ internal sealed class PluginEventsClient(ICheatEngineDispatcher dispatcher, Core
 	{
 		ArgumentNullException.ThrowIfNull(handler);
 		return Register("PluginEvents.WatchRecord", id,
-			() => HostSubscription.TryWatchRecord(id, userEditsOnly, handler, out HostSubscription? result) ? result : null,
+			() => port.WatchRecord(id, userEditsOnly, handler),
 			out subscription, out failure, cancellationToken);
 	}
 
@@ -88,12 +139,13 @@ internal sealed class PluginEventsClient(ICheatEngineDispatcher dispatcher, Core
 		return result;
 	}
 
-	private bool Register(string operation, MemoryRecordId? id, Func<HostSubscription?> acquire,
+	private bool Register(string operation, MemoryRecordId? id, Func<IPluginEventHandle?> acquire,
 		[NotNullWhen(true)] out IPluginSubscription? subscription, out CheatEngineFailure failure, CancellationToken token)
 	{
 		lifetime.ThrowIfInactive(operation);
 		subscription = null;
 		Subscription? lease = null;
+		CheatEngineFailure? registrationFailure = null;
 		bool dispatched = id.HasValue
 			? tables.TryDispatchDetails(operation, id, Install, out failure, token)
 			: SdkBoundary.TryInvoke(dispatcher, operation, Install, CheatEngineHostEffect.Unknown, lifetime, out failure, token);
@@ -105,7 +157,7 @@ internal sealed class PluginEventsClient(ICheatEngineDispatcher dispatcher, Core
 
 		if (lease is null)
 		{
-			failure = new CheatEngineFailure(CheatEngineFailureKind.OperationRejected, operation,
+			failure = registrationFailure ?? new CheatEngineFailure(CheatEngineFailureKind.OperationRejected, operation,
 				"CE refused the registration. Verify the record and check for an existing handler.");
 			return false;
 		}
@@ -125,15 +177,29 @@ internal sealed class PluginEventsClient(ICheatEngineDispatcher dispatcher, Core
 				lease = new Subscription(dispatcher, lifetime, handle);
 				lease.Register(lifetime);
 			}
-			catch
+			catch (Exception registration)
 			{
-				handle.Dispose();
-				throw;
+				lease = null;
+				UnpublishedRelease released = UnpublishedRelease.Capture(handle, ReleaseHandle);
+				if (registration is not (CheatEngineClientException or ObjectDisposedException))
+				{
+					throw;
+				}
+
+				registrationFailure = released.RegistrationFailed(lifetime, operation, registration, "the new subscription");
 			}
 		}
 	}
 
-	private sealed class Subscription(ICheatEngineDispatcher dispatcher, CoreLifetime lifetime, HostSubscription handle)
+	private static LeaseReleaseOutcome ReleaseHandle(IPluginEventHandle handle)
+	{
+		handle.Dispose();
+		return handle.IsDisposed && handle.LastCleanupException is null
+			? new LeaseReleaseOutcome(LeaseReleaseKind.Released, CheatEngineHostEffect.Completed)
+			: new LeaseReleaseOutcome(LeaseReleaseKind.CleanupUnconfirmed, CheatEngineHostEffect.Unknown);
+	}
+
+	private sealed class Subscription(ICheatEngineDispatcher dispatcher, CoreLifetime lifetime, IPluginEventHandle handle)
 		: HostResourceLease("PluginEvents.Release", dispatcher, lifetime.Diagnostics), IPluginSubscription
 	{
 		public Exception? LastCallbackException => handle.LastCallbackException;
@@ -142,17 +208,13 @@ internal sealed class PluginEventsClient(ICheatEngineDispatcher dispatcher, Core
 		{
 			try
 			{
-				handle.Dispose();
+				return ReleaseHandle(handle);
 			}
 			catch (InvalidOperationException) when (!handle.IsDisposed)
 			{
 				// Releasing inside the handler is refused before teardown. Retain the lease for a later attempt.
 				return new LeaseReleaseOutcome(LeaseReleaseKind.CleanupUnavailable, CheatEngineHostEffect.NotStarted);
 			}
-
-			return handle.IsDisposed && handle.LastCleanupException is null
-				? new LeaseReleaseOutcome(LeaseReleaseKind.Released, CheatEngineHostEffect.Completed)
-				: new LeaseReleaseOutcome(LeaseReleaseKind.CleanupUnconfirmed, CheatEngineHostEffect.Unknown);
 		}
 	}
 }
