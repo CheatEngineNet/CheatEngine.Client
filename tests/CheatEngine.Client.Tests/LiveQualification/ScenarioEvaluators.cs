@@ -86,8 +86,7 @@ internal static class ScenarioEvaluators
 		Add("Q06", "S2", "failed-enable-reported", "an enable whose Configure throws fails, and the next enable reports it",
 			static evidence => evidence.AfterToggles(["toggle-disable-for-fault", "toggle-enable-faulted", "toggle-enable-after-fault"],
 				() => evidence.Observe("status-after-fault",
-					static observed => observed.Is("plugin.active") &&
-									   observed.Element("ledger")?.ToString().Contains("configure.threw", StringComparison.Ordinal) == true,
+					RecoveredFromConfigureFault,
 					"plugin.active", "plugin.enableAttempts", "plugin.activations")));
 
 		foreach (string session in (string[]) ["S5a", "S5b"])
@@ -569,6 +568,43 @@ internal static class ScenarioEvaluators
 
 		return CheckResult.Failed($"{lines.Length} identification line(s), none whose plugin.assembly is " +
 								  PluginBundleBuilder.HarnessAssemblyName);
+	}
+
+	/// <summary>Q06 must show a failed Configure on the immediately preceding attempt and successful recovery.</summary>
+	private static bool RecoveredFromConfigureFault(Observed observed)
+	{
+		if (!observed.Is("plugin.active") || observed.Number("plugin.enableAttempts") is not { } current ||
+			current < 2 || observed.Number("plugin.activations") != current - 1 ||
+			observed.Element("ledger") is not { ValueKind: JsonValueKind.Array } ledger)
+		{
+			return false;
+		}
+
+		string failed = "#" + (current - 1).ToString(CultureInfo.InvariantCulture);
+		string recovered = "#" + current.ToString(CultureInfo.InvariantCulture);
+		string[] stages =
+		[
+			failed + " configure fault=Configure reason=Selected",
+			failed + " configure.threw InvalidOperationException",
+			recovered + " configure fault=ModuleOnDisabling reason=Selected",
+			recovered + " activated"
+		];
+		string invalidActivation = failed + " activated";
+		int next = 0;
+		foreach (JsonElement entry in ledger.EnumerateArray())
+		{
+			if (entry.ValueKind != JsonValueKind.String || entry.ValueEquals(invalidActivation))
+			{
+				return false;
+			}
+
+			if (next < stages.Length && entry.ValueEquals(stages[next]))
+			{
+				next++;
+			}
+		}
+
+		return next == stages.Length;
 	}
 
 	/// <summary>

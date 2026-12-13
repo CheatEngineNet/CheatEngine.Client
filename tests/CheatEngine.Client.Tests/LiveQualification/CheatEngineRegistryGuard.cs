@@ -256,6 +256,15 @@ internal sealed class CheatEngineRegistryGuard : ICheatEngineUserStateGuard
 		RecoverLeftover(layout.RestoreMarkerPath);
 
 		RegistryTreeSnapshot registry = RegistrySnapshot.Capture(_locations.RegistrySubKey);
+		// CE loads configured plugins at startup, including in sessions with no checklist actions.
+		// Reject a populated list before creating a marker or changing any workstation state.
+		if (!_neutralizedSubKeys.Contains("Plugins64", StringComparer.OrdinalIgnoreCase) &&
+			registry.Root?.Keys.Any(static key => string.Equals(key.Name, "Plugins64", StringComparison.OrdinalIgnoreCase) &&
+												  (key.Values.Count != 0 || key.Keys.Count != 0)) == true)
+		{
+			throw new InvalidOperationException("Use a qualification profile with an empty Plugins64 list.");
+		}
+
 		string registryText = RegistrySnapshot.Serialize(registry);
 		File.WriteAllText(layout.RegistryBackupPath, registryText, new UTF8Encoding(false));
 		if (!string.Equals(RegistrySnapshot.Serialize(RegistrySnapshot.Parse(File.ReadAllText(layout.RegistryBackupPath))), registryText,

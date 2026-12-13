@@ -131,15 +131,32 @@ public sealed partial class SessionPlanTests
 				Assert.Contains("local id = loadPlugin(", rendered, StringComparison.Ordinal);
 				Assert.Contains("id == nil and _G[exported] == nil", rendered, StringComparison.Ordinal);
 			}
+
 			Assert.Contains("fixture export survived disable", rendered, StringComparison.Ordinal);
 			Assert.Contains("duplicate fixture row", rendered, StringComparison.Ordinal);
-			foreach (SessionBundle bundle in plan.Checklist)
+			string[] expected = plan == SessionPlans.S2
+				?
+				[
+					Action(SessionBundle.Harness, SessionPlans.HarnessStatus, "enable"),
+					Action(SessionBundle.Harness, SessionPlans.HarnessStatus, "disable"),
+					Action(SessionBundle.Harness, SessionPlans.HarnessStatus, "enable"),
+					Action(SessionBundle.Harness, SessionPlans.HarnessStatus, "disable"),
+					Action(SessionBundle.Harness, SessionPlans.HarnessStatus, "enable")
+				]
+				:
+				[
+					Action(SessionBundle.PluginA, SessionPlans.AIdentity, "enable"),
+					Action(SessionBundle.PluginB, SessionPlans.BIdentity, "enable"),
+					Action(SessionBundle.PluginA, SessionPlans.AIdentity, "disable"),
+					Action(SessionBundle.PluginB, SessionPlans.BIdentity, "disable")
+				];
+			Assert.Equal(expected, steps.Select(static step => step.Body)
+				.Where(static body => body.Contains("changeFixture(", StringComparison.Ordinal)));
+
+			string Action(SessionBundle bundle, string global, string action)
 			{
-				string file = PluginChecklist.FileName(bundle);
-				Assert.Contains(steps, step => step.Body.Contains(file, StringComparison.Ordinal) &&
-											   step.Body.EndsWith("\"enable\")", StringComparison.Ordinal));
-				Assert.Contains(steps, step => step.Body.Contains(file, StringComparison.Ordinal) &&
-											   step.Body.EndsWith("\"disable\")", StringComparison.Ordinal));
+				Assert.Contains(bundle, plan.Checklist);
+				return $"return changeFixture(\"{PluginChecklist.FileName(bundle)}\", \"{global}\", \"{action}\")";
 			}
 		}
 

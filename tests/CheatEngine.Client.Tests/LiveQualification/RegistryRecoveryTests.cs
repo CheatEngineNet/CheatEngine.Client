@@ -48,6 +48,29 @@ public sealed class RegistryRecoveryTests : IDisposable
 		_scratch.Dispose();
 	}
 
+	[Theory]
+	[InlineData("Plugins64")]
+	[InlineData(@"plugins64\00")]
+	public void AnExistingPluginListStopsEverySessionBeforeAnyHostOrSettingsChange(string pluginKey)
+	{
+		using ScratchRegistryKey profile = new();
+		using (RegistryKey key = profile.Create(pluginKey))
+		{
+			key.SetValue("00000000 A", "existing.dll");
+		}
+
+		string before = RegistrySnapshot.Serialize(RegistrySnapshot.Capture(profile.SubKey));
+		SandboxLayout layout = NewRun();
+		CheatEngineRegistryGuard guard = new(new CheatEngineUserStateLocations(profile.SubKey, _appData), [], []);
+
+		InvalidOperationException failure = Assert.Throws<InvalidOperationException>(() => guard.Begin(layout));
+
+		Assert.Contains("Plugins64", failure.Message, StringComparison.Ordinal);
+		Assert.Equal(before, RegistrySnapshot.Serialize(RegistrySnapshot.Capture(profile.SubKey)));
+		Assert.False(File.Exists(layout.RestoreMarkerPath));
+		Assert.False(File.Exists(layout.RegistryBackupPath));
+	}
+
 	[Fact]
 	public void OnlyTheSessionsOwnDisabledFixturesAreStagedAndRestored()
 	{

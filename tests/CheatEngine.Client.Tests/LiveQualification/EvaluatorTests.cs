@@ -252,7 +252,7 @@ public sealed class EvaluatorTests
 	public void AFailedEnableIsReadOnlyAfterEveryToggleOfItsProtocol()
 	{
 		QualificationCheck check = Check("Q06", "S2", "failed-enable-reported");
-		const string Reported = """{"ok":true,"plugin":{"active":true},"ledger":["#2 configure fault=Configure reason=Selected","#2 configure.threw InvalidOperationException"]}""";
+		const string Reported = """{"plugin":{"active":true,"enableAttempts":4,"activations":3},"ledger":["#3 configure fault=Configure reason=Selected","#3 configure.threw InvalidOperationException","#4 configure fault=ModuleOnDisabling reason=Selected","#4 activated"]}""";
 		(string Step, string Value)[] steps =
 		[
 			("toggle-disable-for-fault", "disabled"), ("toggle-enable-faulted", "enable-failed"),
@@ -264,8 +264,17 @@ public sealed class EvaluatorTests
 		Assert.Equal(ReceiptStatus.Failed, check.Evaluate(Evidence([steps[0], ("toggle-enable-faulted", "enabled"), .. steps[2..]])).Status);
 		Assert.Equal(ReceiptStatus.NotExecuted,
 			check.Evaluate(Evidence(steps, [], ["toggle-enable-after-fault"], [], null)).Status);
-		Assert.Equal(ReceiptStatus.Failed, check.Evaluate(Evidence([.. steps[..3], ("status-after-fault",
-			Reported.Replace("configure.threw", "configure", StringComparison.Ordinal))])).Status);
+		AssertRejected(Reported.Replace("#3 configure.threw", "#1 configure.threw", StringComparison.Ordinal));
+		AssertRejected(Reported.Replace("configure.threw", "configure.threw.unrelated", StringComparison.Ordinal));
+		AssertRejected(Reported.Replace("#4 activated", "#3 activated", StringComparison.Ordinal));
+		AssertRejected(Reported.Replace("#4 activated", "#3 activated\",\"#4 activated", StringComparison.Ordinal));
+		AssertRejected(Reported.Replace("\"activations\":3", "\"activations\":4", StringComparison.Ordinal));
+		AssertRejected("""{"plugin":{"active":true,"enableAttempts":4,"activations":3},"ledger":"configure.threw"}""");
+
+		void AssertRejected(string status)
+		{
+			Assert.Equal(ReceiptStatus.Failed, check.Evaluate(Evidence([.. steps[..3], ("status-after-fault", status)])).Status);
+		}
 	}
 
 	[Fact]

@@ -158,7 +158,7 @@ One session runs in this order:
      into `<run>/hkcu-backup.json`, reads it back, and copies `%APPDATA%\Cheat Engine` to `<run>/appdata-backup/` with
      its listing in `<run>/appdata-backup.json`; a value type it cannot restore exactly stops the session;
    - it writes the crash marker `<run root>/registry-restore-pending.json`, naming those backups, before staging
-     any temporary settings. S2 and S5 refuse a populated plugin list;
+     any temporary settings. Every session refuses a populated plugin list before writing backups or launching CE;
    - after the session it deletes the key tree, recreates it from the snapshot and proves it equal, does the same for
      the folder, and removes the marker only after both are verified;
    - a marker found when a session begins means a previous run crashed: the guard restores and verifies that run's
@@ -234,7 +234,7 @@ and `ScenarioEvaluators` provides one C# evaluator per check.
 - **S2**, lifecycle and faults, without the Auto Assembler opt-in and with the `ModuleOnDisabling` fault: the policy
   refusal (Q44), reactivation epochs (Q05), expiration of a retained function (Q16) and cleanup (Q43).
   For Q06 the driver disables the harness and uses `loadPlugin` for one failed enable. It requires a nil
-  result, no active export and a `configure.threw` ledger entry after recovery. This avoids an error dialog.
+  result, no active export and an ordered ledger showing the failed attempt immediately before recovery.
   The driver restores the disabling fault before reactivation.
 - **S3**, target identity on two gtutorial-x86_64 instances: an allocation, a scan session and a patch on A, then
   `openProcess(B)` (each lease has ended with a `RefusedTargetChanged` release that requires manual recovery, and a
