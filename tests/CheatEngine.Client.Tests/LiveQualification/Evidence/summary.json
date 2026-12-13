@@ -1,0 +1,406 @@
+{
+  "schema": "cheatengine-client-qualification-summary/v1",
+  "runId": "20261213T221754Z-758b",
+  "tuple": {
+    "clientPackages": [
+      {
+        "id": "CheatEngine.Client",
+        "version": "2.0.0",
+        "sha256": "f3bc0b68dfcedde979172e13a5275e71cc20b2c4d46b762970c25f488f23cd53"
+      },
+      {
+        "id": "CheatEngine.Client.Abstractions",
+        "version": "2.0.0",
+        "sha256": "42a3bdb4d0428f0f07af96ac9328b3d1f4c5677425e7ef548639bc1dc837b9e6"
+      },
+      {
+        "id": "CheatEngine.Client.Core",
+        "version": "2.0.0",
+        "sha256": "d48c886f63b5e52d59b43afc98b11b238a983efa7bf99222f52deb2dc6a4a164"
+      },
+      {
+        "id": "CheatEngine.Client.Extensions.DependencyInjection",
+        "version": "2.0.0",
+        "sha256": "7c9eaebcedf287d7284249d9d908a09f4daa54ac78a69e3804d205a50ff42a30"
+      },
+      {
+        "id": "CheatEngine.Client.Fluent",
+        "version": "2.0.0",
+        "sha256": "979b5b98cdd529d4f8497d62867714733d8b7a89b840b447e5fe5ea7d9025190"
+      },
+      {
+        "id": "CheatEngine.Client.Hosting",
+        "version": "2.0.0",
+        "sha256": "dec7c6ceb00c59f1157996d6fbf87c3c0dd02b1201b196163f60a2e9bfd7f0b1"
+      },
+      {
+        "id": "CheatEngine.Client.Templates",
+        "version": "2.0.0",
+        "sha256": "5d3eaabcc1865383c7d1cafb18867adcec2eab4245e4de8f7d4c7f485d7bbfef"
+      }
+    ],
+    "clientCommit": "040c38a037d90162493387016b0cf4d2da3b2c2e",
+    "qualifiedSourceDigest": "0cd0e7a2c44e5842492452921ff1038f20cdd66465f1c08de0a74dc895348504",
+    "sdk": {
+      "version": "3.0.0",
+      "commit": "421054787390d54c710e0c12c16eb5252bad44ac",
+      "contentHash": "RSoqt4JKDdRC01BLhezuCDLoDBEIVIWh/jT/IKQmOJBCak/sHvEP020RVA/7qDOGhiJziMym/92+eNqgnfVCPg==",
+      "bridgeSha256": "aba0a8d106e5517b77a17801452f7940698f8270d2ada78cf45057a85d43ccc9",
+      "reviewCandidate": false
+    },
+    "profile": "ce-7.7.3.10978-x64-managed-hostfxr",
+    "cheatEngine": {
+      "version": "7.7.3.10978",
+      "sha256": "396AFC3B9FC399B8CA317584EB4252E926CD337F8D49CFF0D19E0EF19FEAE9AA"
+    },
+    "targets": [
+      {
+        "name": "gtutorial-i386.exe",
+        "sha256": "9131B1CA916D6AC1FB67224A67CF0F578105D43AEEEBB03137E94D73CBE11BCA"
+      },
+      {
+        "name": "gtutorial-x86_64.exe",
+        "sha256": "2DABEFFD5DD45A3DA79697D6B8A3B7942A9EFF0EA78519A313ECB29AD5A865E3"
+      }
+    ],
+    "dotnetRuntime": "Microsoft.NETCore.App 11.0.0 (ce.runtimeconfig.json)",
+    "osBuild": "10.0.26300.0"
+  },
+  "sessions": [
+    {
+      "session": "S3",
+      "outcome": "Completed",
+      "reason": ""
+    },
+    {
+      "session": "S2",
+      "outcome": "Completed",
+      "reason": ""
+    },
+    {
+      "session": "S6",
+      "outcome": "Completed",
+      "reason": ""
+    },
+    {
+      "session": "S1",
+      "outcome": "Completed",
+      "reason": ""
+    },
+    {
+      "session": "S4",
+      "outcome": "Completed",
+      "reason": ""
+    },
+    {
+      "session": "S5a",
+      "outcome": "Completed",
+      "reason": ""
+    },
+    {
+      "session": "S5b",
+      "outcome": "Completed",
+      "reason": ""
+    }
+  ],
+  "scenarios": [
+    {
+      "id": "Q05",
+      "status": "Passed",
+      "reason": ""
+    },
+    {
+      "id": "Q06",
+      "status": "Passed",
+      "reason": ""
+    },
+    {
+      "id": "Q09",
+      "status": "Passed",
+      "reason": ""
+    },
+    {
+      "id": "Q10",
+      "status": "Passed",
+      "reason": ""
+    },
+    {
+      "id": "Q16",
+      "status": "Passed",
+      "reason": ""
+    },
+    {
+      "id": "Q16.b",
+      "status": "Passed",
+      "reason": ""
+    },
+    {
+      "id": "Q19",
+      "status": "Passed",
+      "reason": ""
+    },
+    {
+      "id": "Q20",
+      "status": "Passed",
+      "reason": ""
+    },
+    {
+      "id": "Q21",
+      "status": "Passed",
+      "reason": ""
+    },
+    {
+      "id": "Q25",
+      "status": "Passed",
+      "reason": ""
+    },
+    {
+      "id": "Q26",
+      "status": "Passed",
+      "reason": ""
+    },
+    {
+      "id": "Q27",
+      "status": "Passed",
+      "reason": ""
+    },
+    {
+      "id": "Q28",
+      "status": "Passed",
+      "reason": ""
+    },
+    {
+      "id": "Q29",
+      "status": "Passed",
+      "reason": ""
+    },
+    {
+      "id": "Q30.a",
+      "status": "Passed",
+      "reason": ""
+    },
+    {
+      "id": "Q30.b",
+      "status": "NotExecuted",
+      "reason": "S3/process-id-reuse"
+    },
+    {
+      "id": "Q31",
+      "status": "Passed",
+      "reason": ""
+    },
+    {
+      "id": "Q32",
+      "status": "Passed",
+      "reason": ""
+    },
+    {
+      "id": "Q33",
+      "status": "Passed",
+      "reason": ""
+    },
+    {
+      "id": "Q34",
+      "status": "Passed",
+      "reason": ""
+    },
+    {
+      "id": "Q35",
+      "status": "Passed",
+      "reason": ""
+    },
+    {
+      "id": "Q40",
+      "status": "Passed",
+      "reason": ""
+    },
+    {
+      "id": "Q43",
+      "status": "Passed",
+      "reason": ""
+    },
+    {
+      "id": "Q44",
+      "status": "Passed",
+      "reason": ""
+    },
+    {
+      "id": "Q45",
+      "status": "Passed",
+      "reason": ""
+    },
+    {
+      "id": "Q46",
+      "status": "Passed",
+      "reason": ""
+    },
+    {
+      "id": "Q49",
+      "status": "Passed",
+      "reason": ""
+    },
+    {
+      "id": "Q50",
+      "status": "Passed",
+      "reason": ""
+    },
+    {
+      "id": "Q51",
+      "status": "Passed",
+      "reason": ""
+    },
+    {
+      "id": "Q52",
+      "status": "Passed",
+      "reason": ""
+    },
+    {
+      "id": "Q53",
+      "status": "Passed",
+      "reason": ""
+    },
+    {
+      "id": "Q54",
+      "status": "Passed",
+      "reason": ""
+    },
+    {
+      "id": "Q55",
+      "status": "Passed",
+      "reason": ""
+    },
+    {
+      "id": "Q56",
+      "status": "Passed",
+      "reason": ""
+    },
+    {
+      "id": "S1",
+      "status": "Passed",
+      "reason": ""
+    },
+    {
+      "id": "S2",
+      "status": "Passed",
+      "reason": ""
+    },
+    {
+      "id": "S3",
+      "status": "Passed",
+      "reason": ""
+    },
+    {
+      "id": "S4",
+      "status": "Passed",
+      "reason": ""
+    },
+    {
+      "id": "S5a",
+      "status": "Passed",
+      "reason": ""
+    },
+    {
+      "id": "S5b",
+      "status": "Passed",
+      "reason": ""
+    },
+    {
+      "id": "S6",
+      "status": "Passed",
+      "reason": ""
+    }
+  ],
+  "capabilities": [
+    {
+      "id": "Client.Allocations",
+      "status": "Passed",
+      "reason": ""
+    },
+    {
+      "id": "Client.Assembly",
+      "status": "Passed",
+      "reason": ""
+    },
+    {
+      "id": "Client.AssemblyComments",
+      "status": "Passed",
+      "reason": ""
+    },
+    {
+      "id": "Client.AutoAssemblerPatches",
+      "status": "Passed",
+      "reason": ""
+    },
+    {
+      "id": "Client.HostDiagnostics",
+      "status": "Passed",
+      "reason": ""
+    },
+    {
+      "id": "Client.Inspection",
+      "status": "Passed",
+      "reason": ""
+    },
+    {
+      "id": "Client.InspectionDetails",
+      "status": "Passed",
+      "reason": ""
+    },
+    {
+      "id": "Client.InstructionDetails",
+      "status": "Passed",
+      "reason": ""
+    },
+    {
+      "id": "Client.LocalDebugger",
+      "status": "Passed",
+      "reason": ""
+    },
+    {
+      "id": "Client.PatternScanning",
+      "status": "Passed",
+      "reason": ""
+    },
+    {
+      "id": "Client.PluginEvents",
+      "status": "Passed",
+      "reason": ""
+    },
+    {
+      "id": "Client.ProcessSelection",
+      "status": "Passed",
+      "reason": ""
+    },
+    {
+      "id": "Client.ProtectedLua",
+      "status": "Passed",
+      "reason": ""
+    },
+    {
+      "id": "Client.TableDetails",
+      "status": "Passed",
+      "reason": ""
+    },
+    {
+      "id": "Client.Tables",
+      "status": "Passed",
+      "reason": ""
+    },
+    {
+      "id": "Client.TypedMemory",
+      "status": "Passed",
+      "reason": ""
+    },
+    {
+      "id": "Client.UnsafeLuaExecution",
+      "status": "NotExecuted",
+      "reason": "no scenario is mapped"
+    },
+    {
+      "id": "Client.ValueScanning",
+      "status": "Passed",
+      "reason": ""
+    }
+  ],
+  "registryRestored": true
+}

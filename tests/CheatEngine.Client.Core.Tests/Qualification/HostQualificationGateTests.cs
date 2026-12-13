@@ -25,9 +25,33 @@ public sealed class HostQualificationGateTests
 		ClientCapabilityCatalog.Entries.Single(static entry => entry.Id == ClientCapabilityId.TypedMemory);
 
 	[Fact]
-	public void TheEmbeddedEvidenceIsEmptyUntilARunIsRecorded()
+	public void RecordedScenariosApplyOnlyToTheQualifiedFrameworkAndTarget()
 	{
+		HostQualificationRecord run = HostQualificationEvidence.Net11;
+		Assert.Equal("2.0.0", run.ClientVersion);
+		Assert.Equal(new CheatEngineVersion(7, 7, 3, 10978), run.CheatEngineVersion);
+		HostQualificationContext context = Exact with
+		{
+			ClientVersion = run.ClientVersion,
+			CheatEngineVersion = run.CheatEngineVersion,
+			SdkInformationalVersion = run.SdkInformationalVersion
+		};
+
+		Assert.DoesNotContain(run.Capabilities, entry => entry.Capability == ClientCapabilityId.UnsafeLuaExecution);
+		foreach (HostQualifiedCapability result in run.Capabilities)
+		{
+			ClientCapabilityDescriptor entry = ClientCapabilityCatalog.Entries.Single(row => row.Id == result.Capability);
+			Assert.Equal(entry.RequiredScenarios.ToArray(), result.PassedScenarios.ToArray());
+			Assert.Empty(result.WaivedScenarios);
+			Assert.Equal(CheatEngineArchitecture.X64, Assert.Single(result.Architectures));
+			Assert.Equal(ClientCapabilityEvidenceState.Satisfied, HostQualificationGate.Evaluate(entry, run, context, NoEvidence).State);
+		}
+
+#if NET11_0
+		Assert.Same(Environment.Version.Major == 11 ? run : null, HostQualificationEvidence.Recorded);
+#else
 		Assert.Null(HostQualificationEvidence.Recorded);
+#endif
 	}
 
 	[Fact]

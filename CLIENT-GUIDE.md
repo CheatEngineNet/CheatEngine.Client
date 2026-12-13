@@ -282,27 +282,30 @@ with an operational implementation; **Experimental** APIs are operational too, b
 time no capability reports the state `Available` before Client qualification receipts exist for the scenarios of its
 row.
 
+The [2.0.0 live results](https://github.com/CheatEngineNet/CheatEngine.Client/tree/v2.0.0/tests/CheatEngine.Client.Tests/LiveQualification/Evidence) apply to the .NET 11 packages on Cheat Engine 7.7.3.10978 with SDK 3.0.0 and a local x64 target.
+The last column names the checks required to qualify each capability. A source build or a different host cannot inherit those results.
+
 <!-- capability-table:start -->
 | Capability id | Implementation | API status | Boundary | Qualification |
 |---|---|---|---|---|
-| `Client.ProcessSelection` | Operational adapter | Available | Snapshot and attachment state are re-read through the active host | Unknown until Client receipts for Q30.a, Q31 and Q32 exist |
-| `Client.TypedMemory` | Operational adapter | Available | Built-in primitives (8- to 64-bit integers, float, double, Address) plus codecs passed with each request; strings and byte ranges are bounded | Unknown until Client receipts for Q20, Q21 and Q33 exist |
-| `Client.PatternScanning` | Operational adapter | Available | Patterns are normalized; terminals are `FirstOrNone`, `RequireSingle`, or materialization-bounded `Take`; module and range scans are bounded on a qualified local target | Unknown until Client receipts for Q27, Q28 and Q29 exist |
-| `Client.Inspection` | Operational adapter | Available | Modules, regions and symbols are copied; custom-symbol leases are activation-scoped | Unknown until Client receipts for Q16.b and Q28 exist |
-| `Client.Tables` | Operational adapter | Available | Snapshots and hierarchy materialization are bounded; table file access requires an allowed root | Unknown until Client receipts for Q34 exist |
-| `Client.ProtectedLua` | Operational adapter | Available | Typed Lua operations and explicit Lua modules; no Lua state crosses the public Client contract | Unknown until Client receipts for Q05, Q16 and Q19 exist |
+| `Client.ProcessSelection` | Operational adapter | Available | Snapshot and attachment state are re-read through the active host | Q30.a, Q31 and Q32 |
+| `Client.TypedMemory` | Operational adapter | Available | Built-in primitives (8- to 64-bit integers, float, double, Address) plus codecs passed with each request; strings and byte ranges are bounded | Q20, Q21 and Q33 |
+| `Client.PatternScanning` | Operational adapter | Available | Patterns are normalized; terminals are `FirstOrNone`, `RequireSingle`, or materialization-bounded `Take`; module and range scans are bounded on a qualified local target | Q27, Q28 and Q29 |
+| `Client.Inspection` | Operational adapter | Available | Modules, regions and symbols are copied; custom-symbol leases are activation-scoped | Q16.b and Q28 |
+| `Client.Tables` | Operational adapter | Available | Snapshots and hierarchy materialization are bounded; table file access requires an allowed root | Q34 |
+| `Client.ProtectedLua` | Operational adapter | Available | Typed Lua operations and explicit Lua modules; no Lua state crosses the public Client contract | Q05, Q16 and Q19 |
 | `Client.UnsafeLuaExecution` | Operational, policy opt-in | Available with `EnableUnsafeLuaExecution()`, off by default | Arbitrary trusted Lua source; raw Lua state remains hidden | Stays `Unknown`: no scenario covers arbitrary Lua |
-| `Client.ValueScanning` | Operational adapter, experimental (CECLIENT5001) | Experimental | Owned sessions with progress samples, saved comparisons, summaries and bounded pages | Unknown until Client receipts for Q25, Q26 and Q54 exist |
-| `Client.Allocations` | Operational adapter, experimental (CECLIENT5002) | Experimental | Leases over CheatEngine.SDK's `AllocatedRegion`, freed only in the process that made them; executable memory needs no opt-in | Unknown until Client receipts for Q30.a exist |
-| `Client.Assembly` | Operational adapter, experimental (CECLIENT5003) | Experimental | One profile-checked instruction per call, bytes read from target memory, nothing written to the target | Unknown until Client receipts for Q32 exist |
-| `Client.AutoAssemblerPatches` | Operational, policy opt-in, experimental (CECLIENT5004) | Experimental, with `EnableAutoAssemblerPatches()` | A lease owns the disable information Cheat Engine returned | Unknown until Client receipts for Q35 and Q44 exist |
-| `Client.AssemblyComments` | Operational adapter | Available | Per-address host annotations, bounded UTF-8 | Unknown until Client receipts for Q49 exist |
-| `Client.HostDiagnostics` | Operational adapter | Available | Explicit, read-only host observations | Unknown until Client receipts for Q50 exist |
-| `Client.TableDetails` | Operational adapter | Available | `ITableDetailsClient` reads table format, record details and attachment metadata | Unknown until Client receipts for Q51 exist |
-| `Client.InspectionDetails` | Operational adapter | Available | `IInspectionDetailsClient` reads registered symbols, module membership and debugger observations | Unknown until Client receipts for Q52 exist |
-| `Client.InstructionDetails` | Operational adapter | Available | `IInstructionDetailsClient` previews bytes and reads headers, instruction fields and estimated ranges | Unknown until Client receipts for Q53 exist |
-| `Client.PluginEvents` | Operational adapter | Available | `IPluginEventsClient` owns timer, hotkey and record subscriptions | Unknown until Client receipts for Q55 exist |
-| `Client.LocalDebugger` | Operational adapter | Available | `ILocalDebuggerClient` manages an owned Windows debugger session on a local development target | Unknown until Client receipts for Q56 exist |
+| `Client.ValueScanning` | Operational adapter, experimental (CECLIENT5001) | Experimental | Owned sessions with progress samples, saved comparisons, summaries and bounded pages | Q25, Q26 and Q54 |
+| `Client.Allocations` | Operational adapter, experimental (CECLIENT5002) | Experimental | Leases over CheatEngine.SDK's `AllocatedRegion`, freed only in the process that made them; executable memory needs no opt-in | Q30.a |
+| `Client.Assembly` | Operational adapter, experimental (CECLIENT5003) | Experimental | One profile-checked instruction per call, bytes read from target memory, nothing written to the target | Q32 |
+| `Client.AutoAssemblerPatches` | Operational, policy opt-in, experimental (CECLIENT5004) | Experimental, with `EnableAutoAssemblerPatches()` | A lease owns the disable information Cheat Engine returned | Q35 and Q44 |
+| `Client.AssemblyComments` | Operational adapter | Available | Per-address host annotations, bounded UTF-8 | Q49 |
+| `Client.HostDiagnostics` | Operational adapter | Available | Explicit, read-only host observations | Q50 |
+| `Client.TableDetails` | Operational adapter | Available | `ITableDetailsClient` reads table format, record details and attachment metadata | Q51 |
+| `Client.InspectionDetails` | Operational adapter | Available | `IInspectionDetailsClient` reads registered symbols, module membership and debugger observations | Q52 |
+| `Client.InstructionDetails` | Operational adapter | Available | `IInstructionDetailsClient` previews bytes and reads headers, instruction fields and estimated ranges | Q53 |
+| `Client.PluginEvents` | Operational adapter | Available | `IPluginEventsClient` owns timer, hotkey and record subscriptions | Q55 |
+| `Client.LocalDebugger` | Operational adapter | Available | `ILocalDebuggerClient` manages an owned Windows debugger session on a local development target | Q56 |
 <!-- capability-table:end -->
 
 The activation lifecycle, main-thread dispatch, runtime facts, dependency injection, options and modules are always
@@ -396,7 +399,7 @@ when no release evidence is embedded. The runner checks each named observation i
 
 A partial run stays `NotExecuted` for missing checks. A failed observation takes precedence.
 A local SDK candidate is useful for review. Only committed evidence for the reviewed signed SDK can satisfy
-the release gate. Keep the four experimental diagnostics enabled until that evidence is recorded.
+the release gate. The four experimental diagnostics still apply in 2.0.0.
 
 <a id="not-offered-in-10"></a>
 

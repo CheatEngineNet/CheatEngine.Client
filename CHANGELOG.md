@@ -117,6 +117,21 @@ New plugins default to .NET 11. Existing .NET 10 plugins can keep their target.
   See the [Client guide](https://github.com/CheatEngineNet/CheatEngine.Client/blob/v2.0.0/CLIENT-GUIDE.md)
   for separate .NET 10 and .NET 11 source lock directories.
 
+### Live qualification
+
+[Run `20261213T221754Z-758b`](https://github.com/CheatEngineNet/CheatEngine.Client/tree/v2.0.0/tests/CheatEngine.Client.Tests/LiveQualification/Evidence) used Client 2.0.0 rehearsal packages and the signed SDK 3.0.0 package on Cheat Engine 7.7.3.10978 x64 with .NET 11.
+The seven sessions from S1 through S6, including both S5 load orders, produced 174 passing checks and no failures.
+All required release scenarios passed, including Q09, Q10, Q40, Q43, Q44, Q45 and Q46. Q55 confirmed F24 delivery. Q56 observed the temporary breakpoint at its expected address and verified removal and cleanup after detach.
+
+### Qualification waivers
+
+The maintainer approved these Client 2.0.0 release-only waivers on 2026-12-13.
+
+- The minimum Cheat Engine 7.7.0.10621 x64 host was unavailable. The results on 7.7.3.10978 do not qualify that host or a .NET 10 plugin.
+- Q30.b remains `NotExecuted`. Windows did not provide a reproducible way to reuse a process ID on demand. The separate allocation and target-change check Q30.a passed.
+
+Neither waiver satisfies a runtime capability gate.
+
 ## [1.2.0] - 2026-12-10
 
 ### Added

@@ -1,22 +1,46 @@
+using CheatEngine.Client.Runtime;
+using CheatEngine.SDK.Engine.Runtime;
+
 namespace CheatEngine.Client.Core.Qualification;
 
-/// <summary>
-///     The host qualification evidence this Client build embeds: data only, read by <see cref="HostQualificationGate" />.
-/// </summary>
+/// <summary>Release evidence from the signed SDK and the .NET 11 plugin on a local x64 target.</summary>
 /// <remarks>
-///     <para>
-///         It is empty until a live qualification run is recorded: the commit that records a run's redacted evidence
-///         under <c>tests/CheatEngine.Client.Tests/LiveQualification/Evidence</c> fills it with that run's id, the Client
-///         version, the exact CheatEngine.SDK identity, the host profile and, per capability, the passed and waived
-///         scenarios and the qualified target architectures. Nothing else writes it.
-///     </para>
-///     <para>
-///         This file is excluded from the qualified source digest (<c>QualifiedSourceDigest</c>), so recording the evidence
-///         does not change the digest of the sources the run qualified.
-///     </para>
+///     The reviewed summary and receipts live under tests/CheatEngine.Client.Tests/LiveQualification/Evidence.
+///     This data file is excluded from the shipping source digest. A waiver never contributes a passing scenario.
 /// </remarks>
 internal static class HostQualificationEvidence
 {
-	/// <summary>Gets the recorded evidence, or <see langword="null" /> while no run is recorded.</summary>
+	/// <summary>Only the tested framework running on its matching runtime can claim this run.</summary>
+#if NET11_0
+	internal static HostQualificationRecord? Recorded => Environment.Version.Major == 11 ? Net11 : null;
+#else
 	internal static HostQualificationRecord? Recorded => null;
+#endif
+
+	/// <summary>Passed scenarios on the specific release, host profile and target architecture.</summary>
+	internal static HostQualificationRecord Net11
+	{
+		get;
+	} = new(
+		"20261213T221754Z-758b", "2.0.0", "3.0.0+421054787390d54c710e0c12c16eb5252bad44ac",
+		"ce-7.7.3.10978-x64-managed-hostfxr", new CheatEngineVersion(7, 7, 3, 10978),
+		[
+			new(ClientCapabilityId.ProcessSelection, ["Q30.a", "Q31", "Q32"], [], [CheatEngineArchitecture.X64]),
+			new(ClientCapabilityId.TypedMemory, ["Q20", "Q21", "Q33"], [], [CheatEngineArchitecture.X64]),
+			new(ClientCapabilityId.PatternScanning, ["Q27", "Q28", "Q29"], [], [CheatEngineArchitecture.X64]),
+			new(ClientCapabilityId.ValueScanning, ["Q25", "Q26", "Q54"], [], [CheatEngineArchitecture.X64]),
+			new(ClientCapabilityId.Inspection, ["Q16.b", "Q28"], [], [CheatEngineArchitecture.X64]),
+			new(ClientCapabilityId.Tables, ["Q34"], [], [CheatEngineArchitecture.X64]),
+			new(ClientCapabilityId.ProtectedLua, ["Q05", "Q16", "Q19"], [], [CheatEngineArchitecture.X64]),
+			new(ClientCapabilityId.Allocations, ["Q30.a"], [], [CheatEngineArchitecture.X64]),
+			new(ClientCapabilityId.Assembly, ["Q32"], [], [CheatEngineArchitecture.X64]),
+			new(ClientCapabilityId.AutoAssemblerPatches, ["Q35", "Q44"], [], [CheatEngineArchitecture.X64]),
+			new(ClientCapabilityId.AssemblyComments, ["Q49"], [], [CheatEngineArchitecture.X64]),
+			new(ClientCapabilityId.HostDiagnostics, ["Q50"], [], [CheatEngineArchitecture.X64]),
+			new(ClientCapabilityId.TableDetails, ["Q51"], [], [CheatEngineArchitecture.X64]),
+			new(ClientCapabilityId.InspectionDetails, ["Q52"], [], [CheatEngineArchitecture.X64]),
+			new(ClientCapabilityId.InstructionDetails, ["Q53"], [], [CheatEngineArchitecture.X64]),
+			new(ClientCapabilityId.PluginEvents, ["Q55"], [], [CheatEngineArchitecture.X64]),
+			new(ClientCapabilityId.LocalDebugger, ["Q56"], [], [CheatEngineArchitecture.X64])
+		]);
 }
