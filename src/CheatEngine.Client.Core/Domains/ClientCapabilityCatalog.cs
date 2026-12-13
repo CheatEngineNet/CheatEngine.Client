@@ -91,7 +91,7 @@ internal static class ClientCapabilityCatalog
 		Entry(ClientCapabilityId.PatternScanning,
 			CapabilityPolicySource.NotRequired, CapabilityHostSource.NotProbed, "Q27", "Q28", "Q29"),
 		Entry(ClientCapabilityId.ValueScanning,
-			CapabilityPolicySource.NotRequired, CapabilityHostSource.NotProbed, "Q25", "Q26") with
+			CapabilityPolicySource.NotRequired, CapabilityHostSource.NotProbed, "Q25", "Q26", "Q54") with
 		{
 			ExperimentalDiagnosticId = "CECLIENT5001"
 		},
@@ -125,7 +125,17 @@ internal static class ClientCapabilityCatalog
 		Entry(ClientCapabilityId.AssemblyComments,
 			CapabilityPolicySource.NotRequired, CapabilityHostSource.NotProbed, "Q49"),
 		Entry(ClientCapabilityId.HostDiagnostics,
-			CapabilityPolicySource.NotRequired, CapabilityHostSource.NotProbed, "Q50")
+			CapabilityPolicySource.NotRequired, CapabilityHostSource.NotProbed, "Q50"),
+		Entry(ClientCapabilityId.TableDetails,
+			CapabilityPolicySource.NotRequired, CapabilityHostSource.NotProbed, "Q51"),
+		Entry(ClientCapabilityId.InspectionDetails,
+			CapabilityPolicySource.NotRequired, CapabilityHostSource.NotProbed, "Q52"),
+		Entry(ClientCapabilityId.InstructionDetails,
+			CapabilityPolicySource.NotRequired, CapabilityHostSource.NotProbed, "Q53"),
+		Entry(ClientCapabilityId.PluginEvents,
+			CapabilityPolicySource.NotRequired, CapabilityHostSource.NotProbed, "Q55"),
+		Entry(ClientCapabilityId.LocalDebugger,
+			CapabilityPolicySource.NotRequired, CapabilityHostSource.NotProbed, "Q56")
 	];
 
 	private static ClientCapabilityDescriptor Entry(ClientCapabilityId id, CapabilityPolicySource policy,

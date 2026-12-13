@@ -7,7 +7,9 @@ using CheatEngine.Client.Core.Domains.Allocations;
 using CheatEngine.Client.Core.Domains.Assembly;
 using CheatEngine.Client.Core.Domains.ValueScanning;
 using CheatEngine.Client.Core.Infrastructure;
+using CheatEngine.Client.Debugging;
 using CheatEngine.Client.Dispatching;
+using CheatEngine.Client.Events;
 using CheatEngine.Client.Inspection;
 using CheatEngine.Client.Lua;
 using CheatEngine.Client.Memory;
@@ -54,6 +56,7 @@ public static class CheatEngineClientServiceCollectionExtensions
 		AddRuntimeAndProcesses(services);
 		AddMemoryAndScanning(services);
 		AddInspectionAndTables(services);
+		AddDevelopmentServices(services);
 		AddLuaAndClient(services);
 
 		return new CheatEngineClientBuilder(services);
@@ -191,6 +194,31 @@ public static class CheatEngineClientServiceCollectionExtensions
 				serviceProvider.GetRequiredService<CoreLifetime>(),
 				serviceProvider.GetRequiredService<IOptions<CheatEngineClientOptions>>().Value.MemoryResourceLimits,
 				serviceProvider.GetRequiredService<IInstructionPort>()));
+	}
+
+	private static void AddDevelopmentServices(IServiceCollection services)
+	{
+		services.TryAddSingleton<ITableDetailsPort>(static _ => new SdkTableDetailsPort());
+		services.TryAddSingleton<IInspectionDetailsPort>(static _ => new SdkInspectionDetailsPort());
+		services.TryAddSingleton<IInstructionDetailsPort>(static _ => new SdkInstructionDetailsPort());
+		services.TryAddSingleton<IDebuggerPort>(static _ => new SdkDebuggerPort());
+
+		AddService<ITableDetailsClient, TableDetailsClient>(services, static provider =>
+			new TableDetailsClient(provider.GetRequiredService<TableClient>(), provider.GetRequiredService<ITableDetailsPort>()));
+		AddService<IInspectionDetailsClient, InspectionDetailsClient>(services, static provider =>
+			new InspectionDetailsClient(provider.GetRequiredService<SdkMainThreadDispatcher>(),
+				provider.GetRequiredService<CoreLifetime>(), provider.GetRequiredService<IInspectionDetailsPort>()));
+		AddService<IInstructionDetailsClient, InstructionDetailsClient>(services, static provider =>
+			new InstructionDetailsClient(provider.GetRequiredService<SdkMainThreadDispatcher>(),
+				provider.GetRequiredService<CoreLifetime>(),
+				provider.GetRequiredService<IOptions<CheatEngineClientOptions>>().Value.MemoryResourceLimits,
+				provider.GetRequiredService<IInstructionDetailsPort>()));
+		AddService<IPluginEventsClient, PluginEventsClient>(services, static provider =>
+			new PluginEventsClient(provider.GetRequiredService<SdkMainThreadDispatcher>(),
+				provider.GetRequiredService<CoreLifetime>(), provider.GetRequiredService<TableClient>()));
+		AddService<ILocalDebuggerClient, LocalDebuggerClient>(services, static provider =>
+			new LocalDebuggerClient(provider.GetRequiredService<SdkMainThreadDispatcher>(),
+				provider.GetRequiredService<CoreLifetime>(), provider.GetRequiredService<IDebuggerPort>()));
 	}
 
 	private static void AddInspectionAndTables(IServiceCollection services)

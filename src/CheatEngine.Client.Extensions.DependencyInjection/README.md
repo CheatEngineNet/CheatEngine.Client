@@ -10,6 +10,12 @@ Explicit, AOT-aware dependency-injection composition for the high-level Cheat En
 implementations. It registers the public domain services—`ICheatEngineClient`, memory, process, scanning, inspection,
 table, Lua, runtime, and dispatch services—without making consumers reference implementation namespaces.
 
+Register a plugin module with constructor parameters for the services it uses. `ITableDetailsClient`,
+`IInspectionDetailsClient` and `IInstructionDetailsClient` provide typed reads. `IPluginEventsClient`
+and `ILocalDebuggerClient` return leases for explicitly requested operations. Resolving a service alone
+does not start a subscription or a debugger session. Request `IValueScanner` to create a scan session,
+then check for `IValueScanDetailsSession` on the returned object.
+
 `CheatEngine.Client.Hosting` calls `AddCheatEngineClient` once per enable and exposes the result as
 `builder.Client` in `Configure`. Hosting supplies the SDK context, validates the service provider and disposes
 the activation scope on disable or failed startup. Keep services inside that scope. A standalone provider

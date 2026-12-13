@@ -28,6 +28,12 @@ namespace CheatEngine.Client.Tests.LiveQualification;
 [Trait("Qualification", "Q46")]
 [Trait("Qualification", "Q49")]
 [Trait("Qualification", "Q50")]
+[Trait("Qualification", "Q51")]
+[Trait("Qualification", "Q52")]
+[Trait("Qualification", "Q53")]
+[Trait("Qualification", "Q54")]
+[Trait("Qualification", "Q55")]
+[Trait("Qualification", "Q56")]
 [SupportedOSPlatform("windows")]
 public sealed class LiveSessionS1Tests(LiveQualificationFixture fixture)
 {

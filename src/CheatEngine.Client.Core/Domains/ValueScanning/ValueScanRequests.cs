@@ -107,6 +107,7 @@ internal static class ValueScanRequests
 	/// <param name="operation">The public Client operation name.</param>
 	/// <param name="sdkRequest">The SDK request when the method returns <see langword="true" />.</param>
 	/// <param name="failure">The refusal when the method returns <see langword="false" />.</param>
+	/// <param name="savedResultName">The baseline name, or null for the previous scan.</param>
 	/// <returns>
 	///     <see langword="true" /> unless the request carries a value of another type than the session's.
 	/// </returns>
@@ -115,7 +116,7 @@ internal static class ValueScanRequests
 	///     then refuses the next scan by the session state before any Cheat Engine call.
 	/// </remarks>
 	internal static bool TryCreateNext(ValueScanNextRequest request, ValueScanValueType? valueType, string operation,
-		out NextScanRequest sdkRequest, out CheatEngineFailure failure)
+		out NextScanRequest sdkRequest, out CheatEngineFailure failure, string? savedResultName = null)
 	{
 		sdkRequest = default;
 		if (valueType is { } expected && request.Value is { } value && value.ValueType != expected)
@@ -137,7 +138,8 @@ internal static class ValueScanRequests
 			false,
 			flags.IsUnicodeScan,
 			flags.IsCaseSensitive,
-			false);
+			false,
+			savedResultName);
 		failure = default;
 		return true;
 	}

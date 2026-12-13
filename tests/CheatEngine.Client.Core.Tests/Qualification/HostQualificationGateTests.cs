@@ -201,12 +201,17 @@ public sealed class HostQualificationGateTests
 	}
 
 	[Theory]
-	[InlineData("Client.ValueScanning", "Q25, Q26")]
+	[InlineData("Client.ValueScanning", "Q25, Q26, Q54")]
 	[InlineData("Client.Allocations", "Q30.a")]
 	[InlineData("Client.Assembly", "Q32")]
 	[InlineData("Client.AutoAssemblerPatches", "Q35, Q44")]
 	[InlineData("Client.AssemblyComments", "Q49")]
 	[InlineData("Client.HostDiagnostics", "Q50")]
+	[InlineData("Client.TableDetails", "Q51")]
+	[InlineData("Client.InspectionDetails", "Q52")]
+	[InlineData("Client.InstructionDetails", "Q53")]
+	[InlineData("Client.PluginEvents", "Q55")]
+	[InlineData("Client.LocalDebugger", "Q56")]
 	public void MissingEvidenceNamesTheRequiredChecksAndAmbiguousRecordsCannotQualify(string capability, string expected)
 	{
 		ClientCapabilityDescriptor entry = ClientCapabilityCatalog.Entries.Single(row => row.Id.Value == capability);

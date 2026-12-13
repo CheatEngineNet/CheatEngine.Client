@@ -121,7 +121,7 @@ row.
 | `Client.ProcessSelection` | Operational adapter | Loaded CheatEngine.SDK 3.x at or above the consumed 3.0.0 | CheatEngine.SDK's read-only `Process.Current` observation | Unknown until Client receipts for Q30.a, Q31 and Q32 exist | `Unknown`; `Unavailable` when the package or host gate is `Missing` |
 | `Client.TypedMemory` | Operational adapter | Loaded CheatEngine.SDK 3.x at or above the consumed 3.0.0 | Not probed by the snapshot (`Unknown`) | Unknown until Client receipts for Q20, Q21 and Q33 exist | `Unknown`; `Unavailable` when the package gate is `Missing` |
 | `Client.PatternScanning` | Operational adapter | Loaded CheatEngine.SDK 3.x at or above the consumed 3.0.0 | Not probed by the snapshot (`Unknown`) | Unknown until Client receipts for Q27, Q28 and Q29 exist | `Unknown`; `Unavailable` when the package gate is `Missing` |
-| `Client.ValueScanning` | Operational adapter, experimental (CECLIENT5001) | Loaded CheatEngine.SDK 3.x at or above the consumed 3.0.0 | Not probed by the snapshot (`Unknown`) | Unknown until Client receipts for Q25 and Q26 exist | `Unknown`; `Unavailable` when the package gate is `Missing` |
+| `Client.ValueScanning` | Operational adapter, experimental (CECLIENT5001) | Loaded CheatEngine.SDK 3.x at or above the consumed 3.0.0 | Not probed by the snapshot (`Unknown`) | Unknown until Client receipts for Q25, Q26 and Q54 exist | `Unknown`; `Unavailable` when the package gate is `Missing` |
 | `Client.Inspection` | Operational adapter | Loaded CheatEngine.SDK 3.x at or above the consumed 3.0.0 | Not probed by the snapshot (`Unknown`) | Unknown until Client receipts for Q16.b and Q28 exist | `Unknown`; `Unavailable` when the package gate is `Missing` |
 | `Client.Tables` | Operational adapter | Loaded CheatEngine.SDK 3.x at or above the consumed 3.0.0 | Not probed by the snapshot (`Unknown`) | Unknown until Client receipts for Q34 exist | `Unknown`; `Unavailable` when the package gate is `Missing` |
 | `Client.ProtectedLua` | Operational adapter | Loaded CheatEngine.SDK 3.x at or above the consumed 3.0.0 | Not probed by the snapshot (`Unknown`) | Unknown until Client receipts for Q05, Q16 and Q19 exist | `Unknown`; `Unavailable` when the package gate is `Missing` |
@@ -131,13 +131,18 @@ row.
 | `Client.AutoAssemblerPatches` | Operational, policy opt-in, experimental (CECLIENT5004) | Loaded CheatEngine.SDK 3.x at or above the consumed 3.0.0 | Not probed by the snapshot (`Unknown`) | Unknown until Client receipts for Q35 and Q44 exist | `Unavailable` without `EnableAutoAssemblerPatches()`; otherwise `Unknown` |
 | `Client.AssemblyComments` | Operational adapter | Loaded CheatEngine.SDK 3.x at or above the consumed 3.0.0 | Not probed by the snapshot (`Unknown`) | Unknown until Client receipts for Q49 exist | `Unknown` when the host is unprobed |
 | `Client.HostDiagnostics` | Operational adapter | Loaded CheatEngine.SDK 3.x at or above the consumed 3.0.0 | Not probed by the snapshot (`Unknown`) | Unknown until Client receipts for Q50 exist | `Unknown` when the host is unprobed |
+| `Client.TableDetails` | Operational adapter | Loaded CheatEngine.SDK 3.x at or above the consumed 3.0.0 | Not probed by the snapshot (`Unknown`) | Unknown until Client receipts for Q51 exist | `Unknown` when the host is unprobed |
+| `Client.InspectionDetails` | Operational adapter | Loaded CheatEngine.SDK 3.x at or above the consumed 3.0.0 | Not probed by the snapshot (`Unknown`) | Unknown until Client receipts for Q52 exist | `Unknown` when the host is unprobed |
+| `Client.InstructionDetails` | Operational adapter | Loaded CheatEngine.SDK 3.x at or above the consumed 3.0.0 | Not probed by the snapshot (`Unknown`) | Unknown until Client receipts for Q53 exist | `Unknown` when the host is unprobed |
+| `Client.PluginEvents` | Operational adapter | Loaded CheatEngine.SDK 3.x at or above the consumed 3.0.0 | Not probed by the snapshot (`Unknown`) | Unknown until Client receipts for Q55 exist | `Unknown` when the host is unprobed |
+| `Client.LocalDebugger` | Operational adapter | Loaded CheatEngine.SDK 3.x at or above the consumed 3.0.0 | Not probed by the snapshot (`Unknown`) | Unknown until Client receipts for Q56 exist | `Unknown` when the host is unprobed |
 <!-- capability-table:end -->
 
 Every row also carries the lifetime gate (`Missing` once the activation has ended).
 
 `Client.ValueScanning` is an operational adapter over CheatEngine.SDK's scan sessions, published as an experimental
 API (see "Experimental APIs" below): its implementation gate is `Satisfied`, and its qualification gate stays
-`Unknown` until Client receipts for Q25 and Q26 exist.
+`Unknown` until Client receipts for Q25, Q26 and Q54 exist.
 
 `Client.Allocations` is an operational adapter over CheatEngine.SDK's target allocator, also published as an
 experimental API: its implementation gate is `Satisfied`, and its qualification gate stays `Unknown` until Client
@@ -167,12 +172,15 @@ exact host profile of the release; the documentation link of each diagnostic poi
 
 - **Scope:** `ICheatEngineClient.ValueScans`, `IValueScanner`, `IValueScanSession` and their types:
   `ValueScanFirstRequest`, `ValueScanNextRequest`, `ValueScanValue`, `ValueScanValueType`, `ValueScanComparison`,
-  `ValueScanReadRequest`, `ValueScanPage`, `ValueScanMatch`, `ValueScanSessionState` and `ValueScanInvalidationKind`.
+  `ValueScanReadRequest`, `ValueScanPage`, `ValueScanMatch`, `ValueScanSessionState`, `ValueScanInvalidationKind`,
+  `IValueScanDetailsSession`, `ValueScanProgress` and `ValueScanSummary`.
   The shared `ScanProtectionFilter` and `ScanAlignment` options are stable.
 - **Behavior:** a session owns one Cheat Engine `MemScan` and its `FoundList`, created through CheatEngine.SDK's
-  scan-session factory for a target whose identity it could establish. A first or next scan starts Cheat Engine's scan
-  and waits for it in the same call, on Cheat Engine's main thread; a read copies one page of at most 1024 results, each
-  an address and Cheat Engine's value text. Read a typed value again with `IMemoryClient.ReadPrimitive<T>(match.Address)`.
+  scan-session factory for a target whose identity it could establish. `FirstScan` and `NextScan` wait for results
+  in the same call. Use `IValueScanDetailsSession.StartFirstScan` or `StartNextScan` to return before the wait,
+  sample `GetProgress()`, then call `WaitForCompletion()`. Only a successful wait initializes the result list.
+  Use `GetSummary()` for metadata, `SaveResults(name)` and `GetSavedResults()` for named comparisons.
+  Reads copy at most 1,024 results per page. Use `IMemoryClient.ReadPrimitive<T>(match.Address)` for a typed value.
   The session is a lease (`ICheatEngineLease`): its release destroys the found list, then the scanner, on the main thread,
   and it is released before the plugin is disabled. Release it before selecting another process: once the Client
   observes that Cheat Engine selected another process, it ends the session, CheatEngine.SDK refuses that release before
@@ -180,14 +188,14 @@ exact host profile of the release; the documentation link of each diagnostic poi
   the `MemScan` and its `FoundList` stay in Cheat Engine.
 - **Known limits:** on Cheat Engine 7.7 the stop address is exclusive and the start address is not byte-exact. Cheat
   Engine's wait runs queued main-thread work, and a call to the same session from that work is refused with
-  `InvalidState`. A scan cancelled after it started and before the Client waited for it stays `Scanning` until its
-  release asks Cheat Engine to stop it. `ValueScanValue.FromSingle` and `FromDouble` write the value in fixed-point
+  `InvalidState`. A scan cancelled between start and wait stays `Scanning` until a later wait succeeds or release asks CE
+  to stop it. `ValueScanValue.FromSingle` and `FromDouble` write the value in fixed-point
   notation with the number of decimals the application passes (0 to 15) and a `.` separator, never in exponent notation:
   Cheat Engine's rounded exact comparison takes its precision from those digits, and its Lua documentation states that
   `3` matches 3.0 to 3.4999 while `3.0` matches 3.00 to 3.0499. An alignment divisor is written as decimal text, and an
   ordered comparison follows Cheat Engine's own signedness rules; none of this has a Client receipt yet.
-- **Exit criteria:** the Client receipts of Q25 (session lifecycle, results, release) and Q26 (target change and stale
-  owners) on the exact host profile; the capability's qualification gate stays `Unknown` until then.
+- **Exit criteria.** The qualification gate stays `Unknown` without receipts for Q25 (lifecycle and results),
+  Q26 (target changes and stale owners) and Q54 (progress, saved comparisons and summary) on the exact host profile.
 
 <a id="CECLIENT5002"></a>
 
@@ -309,20 +317,20 @@ Inject `IHostDiagnosticsClient` to inspect the existing breakpoint list, debugge
 and DBVM initialization status. Each query is independent. A failed query leaves that value unknown.
 See the [examples](https://github.com/CheatEngineNet/CheatEngine.Client/blob/main/CLIENT-GUIDE.md#inspect-the-debugger-and-host-settings).
 
+### Detail services and activation-owned resources
+
+Constructor injection also provides `ITableDetailsClient`, `IInspectionDetailsClient` and `IInstructionDetailsClient`.
+They return copied data. A module can keep the copy after the call, but the selected target or table can change.
+Use `IPluginEventsClient` for timers, hotkeys and record notifications. Release each subscription outside its
+handler and inspect `LastCallbackException` if delivery fails. `ILocalDebuggerClient` owns only the Windows
+debugger session it started. Release target-bound leases before selecting a different process.
+
 ### Outside the Client API
 
-These Cheat Engine features have no public Client contract, not even a gated placeholder:
-
-- timers and hotkeys;
-- debugger control and breakpoint changes
-- speed changes
-- target-memory and file hashing;
-- DBVM control
-- remote execution and DLL injection;
-- pausing, resuming or creating a process, and attaching to the foreground process;
-- detaching from a process.
-
-Adding a new domain requires SDK support and Client qualification scenarios.
+Client supports debugger observations and a separate, owned Windows debugger session for local development.
+The session can pause, resume and detach from its target. It does not take over a running debugger.
+Breakpoint modification, speed changes, DBVM control, hashing, remote execution, DLL injection,
+process creation, general process suspension and foreground attachment remain outside Client.
 
 CheatEngine.SDK 3.0.0 also resolves addresses in Cheat Engine's own process (`EngineInspection.ResolveHostAddress`)
 and registers symbol lists (`SymbolLists`). Use the SDK directly for those operations. `IInspectionClient` resolves in the
@@ -507,6 +515,12 @@ identifier-taking operation refuses a stale identifier with `InvalidState` and `
 new snapshot observes it again. The check runs before dispatch and again on Cheat Engine's main thread, where the load
 advances the table generation, so concurrent callers cannot hand out or use an identifier of the earlier table state.
 Loads made outside this activation are not detected.
+
+Record snapshots use the typed SDK child-count getter. The existing `MemoryRecordContentSnapshot.Script`
+can be null when a record has no script or its script could not be read. Use `ITableDetailsClient.TryGetScript`
+for a bounded read that distinguishes these outcomes. The same service reads numeric and textual offsets,
+record grouping, table format and named attachment metadata. `GetDiagnostics(id)` returns a
+`MemoryRecordDiagnostics` snapshot with cached readability and processing time.
 
 Every `ITableClient` read reports its failure the same way: an unavailable Address List is `CapabilityUnavailable` with
 `NotStarted`, an absent record `NotFound`, a malformed one `InvalidHostResult`, and a copy above the caller's limit

@@ -1,3 +1,4 @@
+using System.Collections.Immutable;
 using System.Diagnostics.CodeAnalysis;
 
 using CheatEngine.SDK.Engine.Scanning.Values;
@@ -89,6 +90,26 @@ internal sealed class SdkValueScanPort : IValueScanPort
 		public void WaitForCompletion(CancellationToken cancellationToken)
 		{
 			_session.WaitForCompletionCancellable(cancellationToken);
+		}
+
+		public MemoryScanProgress GetProgress()
+		{
+			return _session.GetProgress();
+		}
+
+		public MemoryScanSummary GetSummary()
+		{
+			return _session.GetSummary();
+		}
+
+		public ImmutableArray<string> GetSavedResults()
+		{
+			return _session.GetSavedResults();
+		}
+
+		public bool TrySaveResults(string name, CancellationToken cancellationToken)
+		{
+			return _session.TrySaveResults(name, cancellationToken);
 		}
 
 		public void Reset(CancellationToken cancellationToken)

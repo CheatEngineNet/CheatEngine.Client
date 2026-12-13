@@ -899,6 +899,97 @@ public sealed class ValueScannerTests : IDisposable
 		Assert.Equal(1, Handle.Destroys);
 	}
 
+	[Fact]
+	[Trait("Qualification", "Q54")]
+	public void SplitScansSampleWithoutWaitingAndExposeTheFinalSummary()
+	{
+		IValueScanDetailsSession session = Assert.IsAssignableFrom<IValueScanDetailsSession>(CreateSession());
+		Assert.False(session.TryGetProgress(out _, out CheatEngineFailure before, Token));
+		Assert.Equal(CheatEngineFailureKind.InvalidState, before.Kind);
+
+		session.StartFirstScan(ValueScanFirstRequest.Exact(ValueScanValue.FromInt32(42)), Token);
+		Assert.Equal(ValueScanSessionState.Scanning, session.State);
+		Assert.Equal(new ValueScanProgress(100, 75, 0), session.GetProgress(Token));
+		Assert.DoesNotContain("Wait", Handle.Calls);
+		Assert.False(session.TryGetSummary(out _, out CheatEngineFailure early, Token));
+		Assert.Equal(CheatEngineFailureKind.InvalidState, early.Kind);
+
+		session.WaitForCompletion(Token);
+		Assert.Equal(ValueScanSessionState.ResultsReady, session.State);
+		Assert.Equal(new ValueScanSummary(0, false, "42", false, "stFirstScan"), session.GetSummary(Token));
+		Assert.False(session.TryGetProgress(out _, out CheatEngineFailure after, Token));
+		Assert.Equal(CheatEngineFailureKind.InvalidState, after.Kind);
+		Assert.False(session.TryWaitForCompletion(out CheatEngineFailure repeated, Token));
+		Assert.Equal(CheatEngineFailureKind.InvalidState, repeated.Kind);
+		Assert.True(session.Release().IsComplete);
+	}
+
+	[Fact]
+	[Trait("Qualification", "Q54")]
+	public void SavingAndComparingUsesTheNamedBaselineAndResetForgetsIt()
+	{
+		IValueScanDetailsSession session = Assert.IsAssignableFrom<IValueScanDetailsSession>(CreateSession());
+		ValueScanFirstRequest first = ValueScanFirstRequest.Exact(ValueScanValue.FromInt32(2));
+		session.FirstScan(first, Token);
+		session.SaveResults("saved_1", Token);
+		Assert.Equal("saved_1", Assert.Single(session.GetSavedResults(Token)));
+		Assert.False(session.TrySaveResults("SAVED_1", out CheatEngineFailure duplicate, Token));
+		Assert.Equal(CheatEngineFailureKind.OperationRejected, duplicate.Kind);
+		Assert.Throws<ArgumentException>(() => session.SaveResults("FIRST", Token));
+		Assert.Throws<ArgumentException>(() => session.SaveResults("../test", Token));
+		Assert.Throws<ArgumentException>(() => session.StartNextScan(ValueScanNextRequest.Exact(
+			ValueScanValue.FromInt32(3)), "saved_1", Token));
+
+		session.StartNextScan(ValueScanNextRequest.Changed(), "SAVED_1", Token);
+		Assert.Equal("saved_1", Handle.LastNextScan?.SavedResultName);
+		session.WaitForCompletion(Token);
+		session.StartNextScan(ValueScanNextRequest.Unchanged(), "first", Token);
+		Assert.Equal("FIRST", Handle.LastNextScan?.SavedResultName);
+		session.WaitForCompletion(Token);
+		session.Reset(Token);
+		session.FirstScan(first, Token);
+
+		Assert.Empty(session.GetSavedResults(Token));
+		Assert.False(session.TryStartNextScan(ValueScanNextRequest.Changed(), "saved_1", out CheatEngineFailure missing,
+			Token));
+		Assert.Equal(CheatEngineFailureKind.NotFound, missing.Kind);
+		Assert.Equal(CheatEngineHostEffect.NotStarted, missing.HostEffect);
+		Assert.Equal(ValueScanSessionState.ResultsReady, session.State);
+		session.StartNextScan(ValueScanNextRequest.Unchanged(), null, Token);
+		Assert.Null(Handle.LastNextScan?.SavedResultName);
+		Assert.True(session.Release().IsComplete);
+		Assert.Equal(1, Handle.StopRequests);
+	}
+
+	[Fact]
+	[Trait("Qualification", "Q54")]
+	public void SplitScanCancellationAndReentryCannotPublishAPartialSnapshot()
+	{
+		IValueScanDetailsSession session = Assert.IsAssignableFrom<IValueScanDetailsSession>(CreateSession());
+		session.StartFirstScan(ValueScanFirstRequest.Exact(ValueScanValue.FromInt32(1)), Token);
+		CancellationToken cancelled = new(true);
+		Assert.False(session.TryGetProgress(out ValueScanProgress sample, out CheatEngineFailure stopped, cancelled));
+		Assert.Equal(default, sample);
+		Assert.Equal(CheatEngineFailureKind.Cancelled, stopped.Kind);
+		Assert.False(session.TryWaitForCompletion(out _, cancelled));
+		Assert.Equal(ValueScanSessionState.Scanning, session.State);
+
+		CheatEngineFailure nested = default;
+		Handle.DuringWait = () => Assert.False(session.TryGetProgress(out _, out nested, Token));
+		session.WaitForCompletion(Token);
+		Assert.Equal(CheatEngineFailureKind.InvalidState, nested.Kind);
+		Assert.False(session.TrySaveResults("cancelled", out _, cancelled));
+		Assert.Empty(session.GetSavedResults(Token));
+		Handle.ContextFault = ScanFaults.Scan(MemoryScanFailureKind.TargetIdentityMismatch);
+		Assert.False(session.TryGetSummary(out ValueScanSummary summary, out CheatEngineFailure stale, Token));
+		Assert.Equal(default, summary);
+		Assert.Equal(CheatEngineFailureKind.TargetChanged, stale.Kind);
+		Assert.False(session.TryGetSavedResults(out System.Collections.Immutable.ImmutableArray<string> names, out _, Token));
+		Assert.Empty(names);
+		Assert.False(session.TrySaveResults("another", out _, Token));
+		_ = session.Release();
+	}
+
 	private IValueScanSession CreateSession()
 	{
 		Assert.True(_scanner.TryCreateSession(out IValueScanSession? session, out CheatEngineFailure failure, Token),

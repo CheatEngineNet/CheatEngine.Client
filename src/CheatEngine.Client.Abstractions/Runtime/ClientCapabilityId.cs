@@ -68,6 +68,21 @@ public readonly struct ClientCapabilityId : IEquatable<ClientCapabilityId>
 	/// <summary>Gets the capability for explicit, read-only host status queries.</summary>
 	public static ClientCapabilityId HostDiagnostics => new("Client.HostDiagnostics");
 
+	/// <summary>Typed record metadata and table attachments.</summary>
+	public static ClientCapabilityId TableDetails => new("Client.TableDetails");
+
+	/// <summary>Registered symbols, module classification and debugger state.</summary>
+	public static ClientCapabilityId InspectionDetails => new("Client.InspectionDetails");
+
+	/// <summary>Instruction preview, headers and decoded fields.</summary>
+	public static ClientCapabilityId InstructionDetails => new("Client.InstructionDetails");
+
+	/// <summary>Timer delivery, shortcut registration and record notifications.</summary>
+	public static ClientCapabilityId PluginEvents => new("Client.PluginEvents");
+
+	/// <summary>Windows debugger ownership on the disposable local tutorial.</summary>
+	public static ClientCapabilityId LocalDebugger => new("Client.LocalDebugger");
+
 	/// <summary>Tests this identifier and another one for ordinal equality.</summary>
 	/// <param name="other">The identifier to compare with.</param>
 	/// <returns>

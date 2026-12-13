@@ -24,11 +24,16 @@ Use `ICheatEngineClient` to check runtime capabilities, configure services and m
 
 Product projects, including the Lua generator and plugin template, live directly under [src/](src/).
 
-## Comments and host diagnostics
+## What's in the source build
 
-Client 2 includes two services for plugin constructors. Use `IAssemblyCommentClient` to edit disassembler
-annotations and `IHostDiagnosticsClient` for read-only debugger state, breakpoints, the reported speed
-factor and DBVM initialization status. [See the examples and qualification checks](CLIENT-GUIDE.md#edit-a-disassembler-comment).
+- [Save scan results and sample progress](VALUE-SCAN-RESULTS.md) while keeping your existing first and next scan calls.
+- [Inspect table records](TABLE-DETAILS.md), [check symbols and modules](INSPECTION-DETAILS.md) or
+  [preview instruction bytes](INSTRUCTION-DETAILS.md).
+- [Edit disassembler comments and inspect host state](CLIENT-GUIDE.md#edit-a-disassembler-comment).
+- [Manage plugin subscriptions and a local debugger session](DEVELOPMENT-TOOLS.md).
+
+Build Client and its pinned SDK together to try these additions. The [Client guide](CLIENT-GUIDE.md#choose-a-workflow)
+lists the services and the checks required for release.
 
 ## Requirements
 

@@ -187,6 +187,8 @@ internal static class SessionPlans
 			LuaDriverSteps.Call("runtime-pointer-8", "runtime"),
 			LuaDriverSteps.Call("assembly-comments", "assembly_comments", LuaLiteral.String(ScratchSymbol)),
 			LuaDriverSteps.Call("host-status", "host_status"),
+			LuaDriverSteps.Call("instruction-details", "instruction_details", LuaLiteral.String(ScratchSymbol)),
+			LuaDriverSteps.Call("inspection-details", "inspection_details"),
 			LuaDriverSteps.Call("instructions", "instructions", LuaLiteral.String(ScratchSymbol)),
 			.. AobSteps(context),
 			LuaDriverSteps.Call("value-scan-first", "value_scan", LuaLiteral.String("first"),
@@ -199,6 +201,7 @@ internal static class SessionPlans
 				LuaLiteral.Integer(0)),
 			LuaDriverSteps.Call("value-scan-decimals", "value_scan", LuaLiteral.String("decimals"),
 				LuaLiteral.String(ScratchSymbol), LuaLiteral.Integer(0)),
+			LuaDriverSteps.Call("scan-details", "scan_details", LuaLiteral.String(ScratchSymbol)),
 			Allocation("allocation-allocate", "allocate", AllocationName, 64),
 			Allocation("allocation-state", "state", AllocationName, 0),
 			Allocation("allocation-release", "release", AllocationName, 0),
@@ -233,6 +236,34 @@ internal static class SessionPlans
 				"""),
 			LuaDriverSteps.Call("table-save-outside", "table_save", LuaLiteral.String(OutsideTableFile),
 				LuaLiteral.Integer(1)),
+			LuaDriverSteps.Lua("table-details-setup", """
+				local r=assert(getAddressList().getMemoryRecord(0))
+				r.OffsetCount=1
+				r.Offset[0]=16
+				assert(createTableFile('client_probe.txt'))
+				return true
+				"""),
+			LuaDriverSteps.Call("table-details", "table_details"),
+			LuaDriverSteps.Lua("table-details-cleanup", """
+				getAddressList().getMemoryRecord(0).OffsetCount=0
+				local f=findTableFile('client_probe.txt')
+				if f then f.delete() end
+				return true
+				"""),
+			LuaDriverSteps.Call("plugin-events-start", "plugin_events", LuaLiteral.String("start")),
+			LuaDriverSteps.Lua("plugin-events-change", """
+				local r=assert(getAddressList().getMemoryRecord(0))
+				assert(r.Description=='cheatengine_client_qualification_record')
+				assert(r.CurrentAddress==getAddress('cheatengine_client_qualification_scratch'))
+				local before=r.Value
+				r.Value=before=='42' and '41' or '42'
+				return r.Value~=before
+				"""),
+			LuaDriverSteps.Poll("plugin-events", "plugin_events", LuaDriverScript.ShortAttempts, LuaLiteral.String("finish")),
+			LuaDriverSteps.Lua("plugin-events-removed", """
+				local r=assert(getAddressList().getMemoryRecord(0))
+				return r.OnValueChanged==nil
+				"""),
 			LuaDriverSteps.Call("symbol-register", "symbol_register", LuaLiteral.String(LeasedSymbol),
 				LuaLiteral.String(ScratchSymbol)),
 			LuaDriverSteps.Call("symbol-state-registered", "symbol_state", LuaLiteral.String(LeasedSymbol)),
@@ -248,6 +279,7 @@ internal static class SessionPlans
 			LuaDriverSteps.Call("integer-float-2p53", "integer_echo", "2^53"),
 			LuaDriverSteps.Call("address-exact", "address_echo", "0x7FFFFFFFFFFF"),
 			LuaDriverSteps.Call("address-float-2p53", "address_echo", "2^53"),
+			LuaDriverSteps.Call("local-debugger", "local_debugger"),
 			LuaDriverSteps.Call("logs", "logs"),
 			LuaDriverSteps.SettingsProbe(),
 			LuaDriverSteps.ClearAddressList()

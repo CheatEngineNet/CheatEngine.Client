@@ -12,21 +12,25 @@ Version 1.0.0 was the first Client release. Nothing below has a date or breaks 2
 
 ### Client 2 host integration
 
-The current source includes editable disassembler comments (Q49) and explicit read-only debugger,
-breakpoint, speed and DBVM queries (Q50). [Client guide](CLIENT-GUIDE.md#edit-a-disassembler-comment)
-covers the supported operations and the distinction between local review and signed release evidence.
+The [developer guide](CLIENT-GUIDE.md#choose-a-workflow) covers the source APIs. Each addition requires
+evidence from its own scenarios before release qualification.
 
-### Historical 1.0 scope
-
-1.0 has no public contract, not even a gated placeholder, for these Cheat Engine features, because no CheatEngine.SDK primitive owns them: timers; hotkeys; the debugger and breakpoints; the speed hack; target-memory and file hashing; DBVM; remote execution and DLL injection; pausing, resuming or creating a process, and attaching to the foreground process; assembly comments; detaching from a process. Additional domains require an SDK primitive with clear ownership, cleanup and failure handling, plus live Client scenarios.
+| Area | Source support | Checks |
+| --- | --- | --- |
+| Host annotations and status | Disassembler comments, breakpoint inspection, speed and DBVM observations | Q49, Q50 |
+| Record inspection | Typed child counts, script read status, offsets, grouping, record diagnostics and attachment metadata | Q51 |
+| Symbols and instructions | Registered symbols, module checks, debugger observations, byte previews and decoded fields | Q52, Q53 |
+| Value scans | Saved comparisons, progress samples and summaries on owned scanners | Q54 |
+| Plugin events | Timers, hotkeys and record subscriptions | Q55 |
+| Local debugging | An activation-owned Windows debugger session for a local development process | Q56 |
 
 ### CheatEngine.SDK requests
 
-| Request | What the Client needs it for | Until then |
-|---|---|---|
-| A child-count getter on `MemoryRecord` | `MemoryRecordStateSnapshot.ChildCount` from a typed SDK getter | `TableClient` reads the `Count` property through the untyped `CEObject.TryGetProperty`, the one `AwaitingSdkPrimitive` entry of the architecture ratchet, because `MemoryRecord.TryGetChild(int)` cannot tell an index out of range from a failed read |
-| A read status for the `Script` of a memory record | `MemoryRecordContentSnapshot.Script` that tells a record without a script from a failed read | `null` covers both, and a failed `Script` read does not fail the snapshot |
-| A protected chunk-execution service | Caller-supplied Lua under the SDK's protection | `UnsafeLuaClient` stays the permanent entry of the ratchet, behind the `EnableUnsafeLuaExecution` opt-in |
+The SDK now provides a typed child count and a status-bearing script read. Existing snapshots keep their
+nullable script field. Use `ITableDetailsClient.TryGetScript` when read failures must be distinguished from absence.
+
+The remaining request is a protected chunk execution service for caller-supplied Lua. Until then,
+`UnsafeLuaClient` remains behind the explicit `EnableUnsafeLuaExecution` opt-in.
 
 ### Leaving experimental
 
@@ -34,7 +38,7 @@ Each experimental id leaves experimental once every scenario its capability requ
 
 | Id | API | Scenarios |
 |---|---|---|
-| `CECLIENT5001` | Value scans (`IValueScanner`) | Q25, Q26 |
+| `CECLIENT5001` | Value scans (`IValueScanner`, `IValueScanDetailsSession`) | Q25, Q26, Q54 |
 | `CECLIENT5002` | Target allocations (`IAllocationClient`) | Q30.a |
 | `CECLIENT5003` | Single-instruction assembly and disassembly (`IAssemblyClient`) | Q32 |
 | `CECLIENT5004` | Auto Assembler patches (`IAutoAssemblerClient`, registered by `EnableAutoAssemblerPatches()`) | Q35, Q44 |
@@ -59,7 +63,7 @@ Source status as of October 7, 2026. "Shipped" below describes the 1.0.0 impleme
 |---|---|---|
 | CLI-001–003 | Shipped | Governance files, the runtime capability evidence model and the [1.0.0 changelog](CHANGELOG.md#100---2026-09-25). |
 | CLI-004–006 | Shipped | Dispatcher failure mapping, invocation-scoped codec contexts and activation rollback; focused tests in `CheatEngine.Client.Core.Tests` and `CheatEngine.Client.Hosting.Tests`. |
-| CLI-007–009 | Shipped, with documented SDK limitations | Typed SDK operations, failure provenance and target identity are adopted. The three SDK requests above remain outstanding. |
+| CLI-007–009 | Shipped, with documented SDK limitations | Typed SDK operations, failure provenance and target identity are adopted. The [SDK requests](#cheatenginesdk-requests) section tracks the remaining work. |
 | CLI-010–012 | Shipped; live composition evidence pending | SDK Lua registration leases, recursive public boundaries and activation-local DI exist. Multi-plugin host behavior still needs the live run. |
 | CLI-013–015 | Shipped | Bounded AOB results, memory batch effect outcomes and typed table/symbol workflows have focused managed tests. |
 | CLI-016–017 | Implemented, experimental | Value-scan sessions, allocation leases and Auto Assembler patch leases exist; their scenarios above must pass before experimental ids are lifted. |

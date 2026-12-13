@@ -8,7 +8,6 @@ using CheatEngine.SDK.Engine.AddressList;
 using CheatEngine.SDK.Engine.Enums;
 using CheatEngine.SDK.Engine.Values;
 using CheatEngine.SDK.Lua.Calls;
-using CheatEngine.SDK.Lua.Marshalling;
 
 namespace CheatEngine.Client.Core.Domains;
 
@@ -673,6 +672,31 @@ internal sealed class TableClient(
 		}
 	}
 
+	/// <summary>Dispatches a detail read through the same activation and table-generation checks as snapshots.</summary>
+	internal bool TryDispatchDetails(string operation, MemoryRecordId? id, Action read, out CheatEngineFailure failure,
+		CancellationToken cancellationToken)
+	{
+		ThrowIfDispatchRefused(operation);
+		if (id is { } record && IsStale(operation, record, out failure))
+		{
+			return false;
+		}
+
+		if (!TryDispatch(operation, id, null, read, out long generation, out failure, cancellationToken))
+		{
+			return false;
+		}
+
+		if (generation != _generation.Generation)
+		{
+			failure = new CheatEngineFailure(CheatEngineFailureKind.InvalidState, operation,
+				"The table changed during the read. Read the current table again.", null, CheatEngineHostEffect.Unknown);
+			return false;
+		}
+
+		return true;
+	}
+
 	private bool TryRecord(string operation, MemoryRecordId? id, RecordLookup lookup,
 		out MemoryRecordSnapshot record, out CheatEngineFailure failure, CancellationToken cancellationToken)
 	{
@@ -994,8 +1018,8 @@ internal sealed class TableClient(
 	///     Every field is required except the current address, which Cheat Engine cannot always resolve, and the script,
 	///     which only an Auto Assembler record has: <see cref="MemoryRecord.TryGetScript" /> reports no script text for
 	///     any other record. It reports a failed read the same way (a Lua error or a non-string result), so a missing
-	///     script is copied as <see langword="null" /> and never fails the snapshot, which the snapshot documents. Telling
-	///     the two apart needs a CheatEngine.SDK getter that distinguishes them, like the child count below.
+	///     script stays <see langword="null" /> for compatibility. Use <see cref="ITableDetailsClient.TryGetScript" />
+	///     for a separate, bounded read with an explicit failure.
 	/// </remarks>
 	internal static bool TrySnapshot(MemoryRecord value, out MemoryRecordSnapshot snapshot)
 	{
@@ -1005,7 +1029,7 @@ internal sealed class TableClient(
 			!value.TryGetValue(out string? text) || !value.TryGetVariableType(out VariableType variableType) ||
 			!value.TryGetOffsetCount(out int offsetCount) || offsetCount < 0 ||
 			!value.TryGetActive(out bool isActive) || !value.TryGetAsync(out bool isAsync) ||
-			!value.TryGetAsyncProcessing(out bool isAsyncProcessing) || !TryGetChildCount(value, out int childCount))
+			!value.TryGetAsyncProcessing(out bool isAsyncProcessing) || !value.TryGetChildCount(out int childCount))
 		{
 			snapshot = default;
 			return false;
@@ -1019,18 +1043,6 @@ internal sealed class TableClient(
 			new MemoryRecordContentSnapshot(description, expression, text, variableType, script, offsetCount),
 			new MemoryRecordStateSnapshot(currentAddress, isActive, childCount, isAsync, isAsyncProcessing));
 		return true;
-	}
-
-	/// <summary>Reads Cheat Engine's <c>Count</c> property of a record: the number of its immediate children.</summary>
-	/// <remarks>
-	///     CheatEngine.SDK has no child-count getter, and <see cref="MemoryRecord.TryGetChild" /> reports an index
-	///     past the last child and a failed read alike, so <see cref="MemoryRecordStateSnapshot.ChildCount" /> keeps this
-	///     read for its precision (ADR-08). It is the one registered raw property read of the Tables domain in the ADR-01
-	///     ratchet, until the SDK offers the getter.
-	/// </remarks>
-	private static bool TryGetChildCount(MemoryRecord value, out int childCount)
-	{
-		return value.Handle.TryGetProperty<Int32Marshaller, int>("Count"u8, out childCount) && childCount >= 0;
 	}
 
 	private static bool TryBuildHierarchy(ITableHierarchyRecord value, MemoryRecordHierarchyRequest request, int depth,

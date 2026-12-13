@@ -32,12 +32,21 @@ public sealed class PublicApiCharterTests
 	/// </summary>
 	private static readonly string[] FinalApprovedSdkValueTypes =
 	[
+		"CheatEngine.SDK.Engine.AddressList.MemoryRecordDiagnostics",
+		"CheatEngine.SDK.Engine.AddressList.MemoryRecordGrouping",
 		"CheatEngine.SDK.Engine.AddressList.MemoryRecordId",
+		"CheatEngine.SDK.Engine.AddressList.MemoryRecordOffset",
+		"CheatEngine.SDK.Engine.Assembly.DecodedInstruction",
+		"CheatEngine.SDK.Engine.Assembly.EstimatedFunctionRange",
 		"CheatEngine.SDK.Engine.Enums.VariableType",
+		"CheatEngine.SDK.Engine.Inspection.DebuggerObservation",
 		"CheatEngine.SDK.Engine.Inspection.MemoryRegionInfo",
 		"CheatEngine.SDK.Engine.Inspection.ModuleInfo",
+		"CheatEngine.SDK.Engine.Inspection.ModuleMembership",
 		"CheatEngine.SDK.Engine.Inspection.ModuleName",
 		"CheatEngine.SDK.Engine.Inspection.ModuleSectionInfo",
+		"CheatEngine.SDK.Engine.Inspection.RegisteredSymbolInfo",
+		"CheatEngine.SDK.Engine.Inspection.RegisteredSymbolListInfo",
 		"CheatEngine.SDK.Engine.Inspection.SymbolExpression",
 		"CheatEngine.SDK.Engine.Inspection.SymbolInfo",
 		"CheatEngine.SDK.Engine.Inspection.TargetProcessId",
@@ -47,6 +56,7 @@ public sealed class PublicApiCharterTests
 		"CheatEngine.SDK.Engine.Runtime.PointerSize",
 		"CheatEngine.SDK.Engine.Runtime.TargetAbi",
 		"CheatEngine.SDK.Engine.Runtime.TargetBackend",
+		"CheatEngine.SDK.Engine.Tables.TableAttachmentInfo",
 		"CheatEngine.SDK.Engine.Values.Address"
 	];
 

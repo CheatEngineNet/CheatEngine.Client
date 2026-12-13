@@ -1,8 +1,10 @@
 using CheatEngine.SDK.Engine.AddressList;
 using CheatEngine.SDK.Engine.Allocation;
 using CheatEngine.SDK.Engine.Assembly;
+using CheatEngine.SDK.Engine.Debugging;
 using CheatEngine.SDK.Engine.Enums;
 using CheatEngine.SDK.Engine.Errors;
+using CheatEngine.SDK.Engine.Events;
 using CheatEngine.SDK.Engine.Inspection;
 using CheatEngine.SDK.Engine.Memory;
 using CheatEngine.SDK.Engine.Objects;
@@ -18,7 +20,6 @@ using CheatEngine.SDK.Hosting.Diagnostics;
 using CheatEngine.SDK.Hosting.Plugin;
 using CheatEngine.SDK.Hosting.Threading;
 using CheatEngine.SDK.Lua.Calls;
-using CheatEngine.SDK.Lua.Marshalling;
 using CheatEngine.SDK.Lua.Runtime;
 using CheatEngine.SDK.Lua.State;
 
@@ -49,9 +50,11 @@ internal static class SdkApiUsage
 	{
 		_ = list.TryCreateMemoryRecord(out MemoryRecord created);
 		_ = list.TryGetCount(out int count);
+		_ = list.TryGetLoadedTableVersion(out _);
 		_ = list.TryGetMemoryRecord(count, out _);
 		_ = list.TryGetMemoryRecordById(id, out _);
 		_ = list.TryGetSelectedRecord(out _);
+		_ = list.TryReadMemoryRecordById(id, out _);
 		_ = list.TrySetSelectedRecord(created);
 		_ = AddressListAccess.TryGetCurrent(out _);
 		_ = record.TryGetActive(out _);
@@ -59,19 +62,23 @@ internal static class SdkApiUsage
 		_ = record.TryGetAsync(out _);
 		_ = record.TryGetAsyncProcessing(out _);
 		_ = record.TryGetChild(0, out _);
+		_ = record.TryGetChildCount(out _);
 		_ = record.TryGetCurrentAddress(out _);
 		_ = record.TryGetDescription(out _);
+		_ = record.TryGetGroupKind(out _);
 		_ = record.TryGetId(out _);
 		_ = record.TryGetIndex(out _);
 		_ = record.TryGetOffsetCount(out _);
 		_ = record.TryGetScript(out _);
 		_ = record.TryGetValue(out _);
 		_ = record.TryGetVariableType(out _);
+		_ = record.TryReadOffset(0, out _);
+		_ = record.TryReadDiagnostics(out _);
+		_ = record.TryReadScript(128, out _);
 		_ = record.TrySetAddressExpression("expression");
 		_ = record.TrySetDescription("description");
 		_ = record.TrySetValue("value");
 		_ = record.TrySetVariableType(VariableType.Dword);
-		_ = record.Handle;
 		_ = id == otherId;
 		_ = id.Value;
 	}
@@ -90,13 +97,13 @@ internal static class SdkApiUsage
 
 	internal static void TableFileSurface()
 	{
+		_ = CheatTableFiles.TryFindAttachment("notes.txt", out _);
 		_ = CheatTableFiles.TryLoad("table.ct", false);
 		_ = CheatTableFiles.TrySave("table.ct");
 	}
 
-	internal static void ObjectSurface(CEObject handle, Owned<StringList> owner, StringList list)
+	internal static void ObjectSurface(Owned<StringList> owner, StringList list)
 	{
-		_ = handle.TryGetProperty<Int32Marshaller, int>("Count"u8, out _);
 		_ = owner.Value;
 		TargetReleaseOutcome released = owner.ReleaseWithOutcome();
 		_ = released.Status;
@@ -133,6 +140,37 @@ internal static class SdkApiUsage
 		_ = new TargetProcessId(1);
 		_ = processId.Value;
 		_ = processId != otherProcessId;
+	}
+
+	internal static void InspectionDetailsSurface(Address address)
+	{
+		_ = InspectionDetails.TryGetDebuggerObservation(out _);
+		_ = InspectionDetails.TryGetModuleMembership(address, out _);
+		_ = InspectionDetails.TryGetModulePreferences(Span<string>.Empty, out _);
+		_ = InspectionDetails.TryGetRegisteredSymbolLists(Span<RegisteredSymbolListInfo>.Empty, out _);
+		_ = InspectionDetails.TryGetRegisteredSymbols(Span<RegisteredSymbolInfo>.Empty, out _);
+		_ = InspectionDetails.TryGetSymbolsLoaded(out _);
+	}
+
+	internal static void DebuggerSurface(LocalDebuggerSession session)
+	{
+		_ = LocalDebuggerSession.TryStart(session.ProcessId, out _);
+		_ = session.TryGetBreakpoints(Span<Address>.Empty, out _);
+		_ = session.TryGetState(out _);
+		_ = session.TryPause();
+		_ = session.TryResume();
+		_ = session.TryDetach();
+	}
+
+	internal static void SubscriptionSurface(HostSubscription subscription, MemoryRecordId recordId, Action handler)
+	{
+		_ = HostSubscription.TryRegisterHotkey([1], handler, out _);
+		_ = HostSubscription.TryStartTimer(100, handler, out _);
+		_ = HostSubscription.TryWatchRecord(recordId, true, handler, out _);
+		_ = subscription.IsDisposed;
+		_ = subscription.LastCallbackException;
+		_ = subscription.LastCleanupException;
+		subscription.Dispose();
 	}
 
 	internal static void SymbolRegistrySurface(Address address, SymbolRegistrationLease lease)
@@ -306,6 +344,7 @@ internal static class SdkApiUsage
 		_ = address.Value;
 		_ = Address.Zero;
 		_ = address + 1L;
+		_ = address != other;
 		_ = address < other;
 		_ = address <= other;
 		_ = address >= other;
@@ -369,6 +408,12 @@ internal static class SdkApiUsage
 		_ = assembly.Written;
 		_ = assembly.RequiredLength;
 		_ = InstructionDisassembler.TryDisassemble(target, Address.Zero, 1, out _, out _);
+		_ = InstructionDetails.TryDecodeInstruction(target, Address.Zero, 128, out DecodedInstruction decoded);
+		_ = decoded.Address;
+		_ = decoded.Bytes;
+		_ = InstructionDetails.TryDisassembleBytes([0x90], null, 128, out _);
+		_ = InstructionDetails.TryEstimateFunctionRange(target, Address.Zero, out _);
+		_ = InstructionDetails.TryGetHeader(target, Address.Zero, 128, out _);
 		_ = InstructionComments.TryGet(target, Address.Zero, 128, out _, out _);
 		_ = InstructionComments.TrySet(target, Address.Zero, "note", out _);
 		_ = InstructionComments.TryClear(target, Address.Zero, out _);
@@ -384,8 +429,6 @@ internal static class SdkApiUsage
 		LuaError error = LuaError.FromStack(state, status);
 		_ = error.Message;
 		_ = status.IsOk;
-		AddressMarshaller.Push(state, 0);
-		_ = StringMarshaller.TryRead(state, -1, out _);
 		_ = LuaRuntime.TryAcquireOperationWithOutcome(out LuaRuntimeOperation operation);
 		_ = LuaRuntime.ExternalStateResetDetected;
 		_ = operation.State;
@@ -432,6 +475,23 @@ internal static class SdkApiUsage
 		_ = result.Address;
 		_ = result.Value;
 		_ = address > other;
+	}
+
+	internal static void ValueScanDetailsSurface(MemoryScanSession session)
+	{
+		MemoryScanProgress progress = session.GetProgress();
+		_ = progress.CurrentlyScanned;
+		_ = progress.ResultsFound;
+		_ = progress.TotalAddressesToScan;
+		MemoryScanSummary summary = session.GetSummary();
+		_ = summary.FoundCount;
+		_ = summary.LastScanType;
+		_ = summary.LastScanValue;
+		_ = summary.LastScanWasRegionScan;
+		_ = summary.ValueTruncated;
+		_ = MemoryScanSession.IsValidResultName("baseline");
+		_ = session.TrySaveResults("baseline", CancellationToken.None);
+		_ = session.GetSavedResults();
 	}
 
 	internal static void AllocationSurface(TargetAllocationAcquireOutcome outcome, AllocatedRegion region,

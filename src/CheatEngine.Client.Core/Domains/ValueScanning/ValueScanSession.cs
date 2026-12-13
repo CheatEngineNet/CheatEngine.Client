@@ -12,7 +12,7 @@ namespace CheatEngine.Client.Core.Domains.ValueScanning;
 /// <remarks>
 ///     <para>
 ///         Every operation runs on Cheat Engine's main thread through the activation dispatcher and touches the SDK session
-///         only there. A first or next scan starts Cheat Engine's scan and waits for it in the same callback
+///         only there. Unless the caller explicitly requests a split scan, a first or next scan waits in the same callback
 ///         (<c>Start*Cancellable</c>, then <c>WaitForCompletionCancellable</c>), so the results are initialized before the
 ///         call returns. The Client state is the SDK state copied after each operation, so reading it never touches the
 ///         SDK session.
@@ -25,7 +25,7 @@ namespace CheatEngine.Client.Core.Domains.ValueScanning;
 ///         Cheat Engine call, which consumes both owners and leaves the two objects in Cheat Engine.
 ///     </para>
 /// </remarks>
-internal sealed class ValueScanSession : HostResourceLease, IValueScanSession
+internal sealed partial class ValueScanSession : HostResourceLease, IValueScanDetailsSession
 {
 	/// <summary>The public operation name of the release.</summary>
 	internal const string ReleaseOperation = "ValueScans.Release";
@@ -47,14 +47,14 @@ internal sealed class ValueScanSession : HostResourceLease, IValueScanSession
 
 	private const string ScanNotAwaitedMessage =
 		"The operation was cancelled after Cheat Engine started the scan and before the Client waited for it: the " +
-		"session keeps scanning until it is released.";
+		"session keeps scanning until a wait completes or it is released.";
 
 	private readonly SdkMainThreadDispatcher _dispatcher;
 	private readonly IValueScanSessionHandle _handle;
 	private int _invalidation = (int) ValueScanInvalidationKind.None;
 	private int _state = (int) ValueScanSessionState.Created;
 
-	// The value type of the scan whose results are ready, read and written on the main thread only.
+	// The first scan's type, remembered from its successful start until reset, on the main thread only.
 	private ValueScanValueType? _valueType;
 
 	/// <summary>Creates the lease of a created SDK session; the caller registers it.</summary>
@@ -258,31 +258,60 @@ internal sealed class ValueScanSession : HostResourceLease, IValueScanSession
 	}
 
 	private CheatEngineFailure? FirstScanOnMainThread(FirstScanRequest request, ValueScanValueType valueType,
-		CancellationToken cancellationToken)
+		CancellationToken cancellationToken, bool wait = true)
 	{
+		string operation = wait ? FirstScanOperation : StartFirstOperation;
 		try
 		{
 			_handle.StartFirstScan(in request, cancellationToken);
 		}
 		catch (OperationCanceledException)
 		{
-			return ValueScanMapping.Cancelled(FirstScanOperation, _handle.LastCancellationMilestone);
+			return ValueScanMapping.Cancelled(operation, _handle.LastCancellationMilestone);
 		}
 		catch (Exception fault) when (SdkBoundary.IsSdkFault(fault))
 		{
-			return StartFailed(FirstScanOperation, fault);
+			return StartFailed(operation, fault);
 		}
 
-		return WaitForResults(FirstScanOperation, valueType, cancellationToken);
+		_valueType = valueType;
+		return AfterStart(operation, wait, cancellationToken);
 	}
 
 	private CheatEngineFailure? NextScanOnMainThread(ValueScanNextRequest request,
-		CancellationToken cancellationToken)
+		CancellationToken cancellationToken, bool wait = true, string? savedResultName = null)
 	{
-		if (!ValueScanRequests.TryCreateNext(request, _valueType, NextScanOperation, out NextScanRequest sdkRequest,
-				out CheatEngineFailure refusal))
+		string operation = wait ? NextScanOperation : StartNextOperation;
+		if (!ValueScanRequests.TryCreateNext(request, _valueType, operation, out NextScanRequest sdkRequest,
+				out CheatEngineFailure refusal, savedResultName))
 		{
 			return refusal;
+		}
+
+		if (savedResultName is not (null or "FIRST"))
+		{
+			string? canonical;
+			try
+			{
+				canonical = _handle.GetSavedResults()
+					.FirstOrDefault(name => name.Equals(savedResultName, StringComparison.OrdinalIgnoreCase));
+			}
+			catch (Exception fault) when (SdkBoundary.IsSdkFault(fault))
+			{
+				return SdkBoundary.Translate(operation, fault, CheatEngineHostEffect.NotStarted, _dispatcher.Lifetime);
+			}
+
+			if (canonical is null)
+			{
+				return new CheatEngineFailure(CheatEngineFailureKind.NotFound, operation,
+					"The saved comparison is absent from this scan session.", null, CheatEngineHostEffect.NotStarted);
+			}
+
+			if (canonical != savedResultName &&
+				!ValueScanRequests.TryCreateNext(request, _valueType, operation, out sdkRequest, out refusal, canonical))
+			{
+				return refusal;
+			}
 		}
 
 		try
@@ -291,20 +320,30 @@ internal sealed class ValueScanSession : HostResourceLease, IValueScanSession
 		}
 		catch (OperationCanceledException)
 		{
-			return ValueScanMapping.Cancelled(NextScanOperation, _handle.LastCancellationMilestone);
+			return ValueScanMapping.Cancelled(operation, _handle.LastCancellationMilestone);
 		}
 		catch (Exception fault) when (SdkBoundary.IsSdkFault(fault))
 		{
-			return StartFailed(NextScanOperation, fault);
+			return StartFailed(operation, fault);
 		}
 
-		return WaitForResults(NextScanOperation, _valueType ?? request.Value?.ValueType ?? ValueScanValueType.Integer32,
-			cancellationToken);
+		return AfterStart(operation, wait, cancellationToken);
+	}
+
+	private CheatEngineFailure? AfterStart(string operation, bool wait, CancellationToken cancellationToken)
+	{
+		if (wait)
+		{
+			return WaitForResults(operation, cancellationToken);
+		}
+
+		return cancellationToken.IsCancellationRequested
+			? CancellationMapping.BetweenNativeCalls(operation, ScanNotAwaitedMessage)
+			: null;
 	}
 
 	/// <summary>Waits for a started scan; from here on Cheat Engine's scan has started, whatever happens.</summary>
-	private CheatEngineFailure? WaitForResults(string operation, ValueScanValueType valueType,
-		CancellationToken cancellationToken)
+	private CheatEngineFailure? WaitForResults(string operation, CancellationToken cancellationToken)
 	{
 		try
 		{
@@ -320,7 +359,6 @@ internal sealed class ValueScanSession : HostResourceLease, IValueScanSession
 				_dispatcher.Lifetime));
 		}
 
-		_valueType = valueType;
 		return cancellationToken.IsCancellationRequested ? CancellationMapping.AfterNativeCall(operation) : null;
 	}
 

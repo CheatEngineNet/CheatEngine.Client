@@ -806,7 +806,9 @@ public sealed class RuntimeClientTests
 		ClientCapabilityId.ValueScanning, ClientCapabilityId.Inspection, ClientCapabilityId.Tables,
 		ClientCapabilityId.ProtectedLua, ClientCapabilityId.UnsafeLuaExecution, ClientCapabilityId.Allocations,
 		ClientCapabilityId.Assembly, ClientCapabilityId.AutoAssemblerPatches,
-		ClientCapabilityId.AssemblyComments, ClientCapabilityId.HostDiagnostics
+		ClientCapabilityId.AssemblyComments, ClientCapabilityId.HostDiagnostics,
+		ClientCapabilityId.TableDetails, ClientCapabilityId.InspectionDetails, ClientCapabilityId.InstructionDetails,
+		ClientCapabilityId.PluginEvents, ClientCapabilityId.LocalDebugger
 	];
 
 	private static ConsumedSdkIdentity MatchingIdentity()

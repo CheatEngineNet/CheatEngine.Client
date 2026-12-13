@@ -10,6 +10,8 @@ using CheatEngine.Client.Allocations;
 using CheatEngine.Client.Assembly;
 using CheatEngine.Client.Dispatching;
 using CheatEngine.Client.Hosting;
+using CheatEngine.Client.Debugging;
+using CheatEngine.Client.Events;
 using CheatEngine.Client.Inspection;
 using CheatEngine.Client.Lua;
 using CheatEngine.Client.Memory;
@@ -60,7 +62,7 @@ public sealed partial class OperationNameTests
 		["Processes"] = [typeof(IProcessClient)],
 		["Memory"] = [typeof(IMemoryClient)],
 		["Patterns"] = [typeof(IPatternScanner)],
-		["ValueScans"] = [typeof(IValueScanner), typeof(IValueScanSession)],
+		["ValueScans"] = [typeof(IValueScanner), typeof(IValueScanSession), typeof(IValueScanDetailsSession)],
 		["Allocations"] = [typeof(IAllocationClient)],
 		["Inspection"] = [typeof(IInspectionClient)],
 		["Tables"] = [typeof(ITableClient)],
@@ -68,12 +70,18 @@ public sealed partial class OperationNameTests
 		["Assembly"] = [typeof(IAssemblyClient)],
 		["AssemblyComments"] = [typeof(IAssemblyCommentClient)],
 		["HostDiagnostics"] = [typeof(IHostDiagnosticsClient)],
+		["TableDetails"] = [typeof(ITableDetailsClient)],
+		["InspectionDetails"] = [typeof(IInspectionDetailsClient)],
+		["InstructionDetails"] = [typeof(IInstructionDetailsClient)],
+		["PluginEvents"] = [typeof(IPluginEventsClient), typeof(IPluginSubscription)],
+		["LocalDebugger"] = [typeof(ILocalDebuggerClient), typeof(ILocalDebuggerSession)],
 		["UnsafeLua"] = [typeof(IUnsafeLuaClient)],
 		["AutoAssembler"] = [typeof(IAutoAssemblerClient)]
 	};
 
 	/// <summary>The services that only dependency injection registers: no <see cref="ICheatEngineClient" /> property.</summary>
-	private static readonly string[] RegisteredOnly = ["UnsafeLua", "AutoAssembler", "AssemblyComments", "HostDiagnostics"];
+	private static readonly string[] RegisteredOnly = ["UnsafeLua", "AutoAssembler", "AssemblyComments", "HostDiagnostics",
+		"TableDetails", "InspectionDetails", "InstructionDetails", "PluginEvents", "LocalDebugger"];
 
 	/// <summary>
 	///     The operations of the activation itself, reported under <c>Client</c>: its steps, and the plugin member that

@@ -108,7 +108,17 @@ public sealed class CapabilityRatchetTests
 		("AssemblyComments", "CheatEngine.Client.Assembly.IAssemblyCommentClient",
 			"CheatEngine.Client.Core.Domains.Assembly.AssemblyCommentClient"),
 		("HostDiagnostics", "CheatEngine.Client.Inspection.IHostDiagnosticsClient",
-			"CheatEngine.Client.Core.Domains.HostDiagnosticsClient")
+			"CheatEngine.Client.Core.Domains.HostDiagnosticsClient"),
+		("TableDetails", "CheatEngine.Client.Tables.ITableDetailsClient",
+			"CheatEngine.Client.Core.Domains.TableDetailsClient"),
+		("InspectionDetails", "CheatEngine.Client.Inspection.IInspectionDetailsClient",
+			"CheatEngine.Client.Core.Domains.InspectionDetailsClient"),
+		("InstructionDetails", "CheatEngine.Client.Assembly.IInstructionDetailsClient",
+			"CheatEngine.Client.Core.Domains.Assembly.InstructionDetailsClient"),
+		("PluginEvents", "CheatEngine.Client.Events.IPluginEventsClient",
+			"CheatEngine.Client.Core.Domains.PluginEventsClient"),
+		("LocalDebugger", "CheatEngine.Client.Debugging.ILocalDebuggerClient",
+			"CheatEngine.Client.Core.Domains.LocalDebuggerClient")
 	];
 
 	[Fact]

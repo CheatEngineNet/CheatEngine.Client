@@ -63,8 +63,9 @@ host bootstrap run at the actual plugin boundary.
 - Every runtime and target fact is a read-only CheatEngine.SDK 3.0.0 observation: a snapshot never loads a driver, runs
   remote code, changes the target, loads a table or allocates target memory.
 
-The activation provides `IAssemblyCommentClient` for selected-target comments and `IHostDiagnosticsClient` for
-read-only debugger, breakpoint, speed and DBVM queries. The runtime snapshot does not call either adapter.
+The activation provides `IAssemblyCommentClient` and `IHostDiagnosticsClient`, plus typed table, inspection
+and instruction detail services. `IPluginEventsClient` owns callback subscriptions. `ILocalDebuggerClient`
+manages a local Windows debugger session. Runtime snapshots neither register callbacks nor start debugging.
 See the [public contracts](https://github.com/CheatEngineNet/CheatEngine.Client/blob/main/src/CheatEngine.Client.Abstractions/README.md#assembly-comments-and-host-status).
 
 ## Capability status
@@ -92,8 +93,11 @@ dispatch and between Client-managed steps; it never interrupts a Lua primitive t
   blocks Cheat Engine's main thread and cannot be interrupted once started; another target runs the global scan and the
   Client applies the module and range while copying, which does not reduce Cheat Engine's work. `MaximumResults`
   bounds only the copy. `IPatternScanner.ScanDetailed` measures the Cheat Engine scan and the Client copy separately.
-- **Address List snapshots** copy the records up to the caller's limit; the child count of a record is still read
-  through Cheat Engine's `Count` property.
+- **Value scans.** The built-in session implements `IValueScanDetailsSession`. Split scans return before the
+  wait, allowing a progress sample. The wait initializes results. Saved names belong to one scanner.
+- **Address List snapshots.** Core uses the SDK's typed `MemoryRecord.TryGetChildCount` getter. Use
+  `ITableDetailsClient.TryGetScript` when you need to distinguish a missing script from a failed read.
+  The original snapshot's `Script` stays nullable for compatibility.
 
 ## Diagnostics events
 

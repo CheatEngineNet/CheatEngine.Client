@@ -25,19 +25,32 @@ ship.
 
 ### Added
 
+- [Save and compare value scan results](VALUE-SCAN-RESULTS.md). Use `IValueScanDetailsSession` on a
+  session from `client.ValueScans` to sample progress before waiting or read the completed summary.
+  Existing `FirstScan` and `NextScan` calls still wait for results. `CECLIENT5001` still applies.
+- Inject [`ITableDetailsClient`](TABLE-DETAILS.md) for offsets, group type, attachment metadata and script
+  read status. Use `GetDiagnostics(id)` or `TryGetDiagnostics` for `MemoryRecordDiagnostics`.
+- Inject [`IInspectionDetailsClient`](INSPECTION-DETAILS.md) for symbol lists, module membership and debugger
+  observations or [`IInstructionDetailsClient`](INSTRUCTION-DETAILS.md) for byte previews and decoded fields.
+- [Plugin events and local debugging](DEVELOPMENT-TOOLS.md) use separate activation services.
+  `IPluginEventsClient` returns subscriptions. `ILocalDebuggerClient` returns a target-bound session.
+  Release these leases before switching targets or disabling the plugin.
 - Resolve `IAssemblyCommentClient` to read, replace and clear disassembler comments. The selected process
   and address width are checked on each call. Check `HostEffect` after a failed edit.
 - Resolve `IHostDiagnosticsClient` for on-demand debugger state, breakpoint addresses, speed factor and
   DBVM status. Neither service adds required members to your `ICheatEngineClient` implementation.
   Use the matching SDK 3 source revision and rebuild. See [examples and limits](CLIENT-GUIDE.md#edit-a-disassembler-comment).
-- The host harness exercises transient comments in Q49 and read-only status queries in Q50.
-
+- The host harness covers comments and status in Q49–Q50. Q51–Q56 cover table, symbol and instruction
+  details, scan sessions, plugin events and local debugger ownership.
 - The plugin build profile accepts the .NET 11 default, C# 15, when targeting `net11.0`. Use C# 14 to build the same source on both frameworks.
 - The runtime packages and plugin build profile support both `net11.0` and `net10.0`. Keep all
   `CheatEngine.Client*` packages on the same version. Existing .NET 10 projects can keep their target.
 
 ### Changed
 
+- Rebuild Client with its matching SDK 3 source revision. Existing `ICheatEngineClient` implementations
+  need no new members. Record snapshots now read child counts through `MemoryRecord.TryGetChildCount`.
+  The snapshot's nullable `Script` is unchanged. Use `TryGetScript` to distinguish a failed read from no script.
 - Qualification summaries now require every check from every required session. Partial runs, repeated
   observations and mixed package identities cannot establish a pass. Missing runtime evidence names
   the required Q scenarios. No experimental diagnostic has been lifted.
