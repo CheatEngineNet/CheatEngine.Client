@@ -52,6 +52,11 @@ public sealed partial class TemplateInstantiationTests(PackagedClientFeedFixture
 		JsonElement packages = lockFile.RootElement.GetProperty("dependencies").GetProperty("net10.0");
 		JsonElement sdk = packages.GetProperty(PackagedClientFeedFixture.SdkPackageId);
 		JsonElement client = packages.GetProperty(PackagedClientFeedFixture.ClientPackageId);
+		const string ConfigurationJson = "Microsoft.Extensions.Configuration.Json";
+		XDocument project = XDocument.Parse(fixture.Package(PackagedClientFeedFixture.TemplatePackageId)
+			.EntryText(ContentFolder + "CheatEngine.Plugin.csproj"));
+		XElement compatibility = Assert.Single(project.Descendants("PackageReference"),
+			static reference => (string?) reference.Attribute("Update") == ConfigurationJson);
 		// The .NET SDK adds this reference for IsAotCompatible at the version it bundles, so the lock changes with the
 		// SDK: both template READMEs tell plugin authors to pin the SDK or regenerate the lock after an update.
 		JsonElement illink = packages.GetProperty("Microsoft.NET.ILLink.Tasks");
@@ -64,6 +69,8 @@ public sealed partial class TemplateInstantiationTests(PackagedClientFeedFixture
 		Assert.Equal(metadata.RootElement.GetProperty("contentHash").GetString(), contentHash);
 		Assert.Equal("Direct", client.GetProperty("type").GetString());
 		Assert.Equal(fixture.ClientVersion, client.GetProperty("resolved").GetString());
+		Assert.Equal((string?) compatibility.Attribute("Version"),
+			packages.GetProperty(ConfigurationJson).GetProperty("resolved").GetString());
 		Assert.Equal("Direct", illink.GetProperty("type").GetString());
 		if (fixture.UsesPinnedSdk)
 		{

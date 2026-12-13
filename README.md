@@ -123,7 +123,10 @@ Keep all seven Client packages on the same version.
 
 ## Versioning and compatibility
 
-Existing .NET 10 plugins can keep their target. Both targets include XML documentation for IntelliSense.
+Client 2 ships both targets in the same packages. NuGet selects the matching assemblies when you restore.
+New plugins default to .NET 11 with C# 15 and Microsoft.Extensions 11.0.1.
+Existing `net10.0` plugins keep C# 14 and Microsoft.Extensions 10.0.16, even when building with SDK 11.
+Both targets include XML documentation for IntelliSense.
 Review the [compatibility policy](CLIENT-GUIDE.md#versioning-and-compatibility) before implementing an interface.
 
 - **Frozen for all of 2.x:** the *Implementable* interfaces (`ILuaModule`, `ILuaOperation<TResult>`,

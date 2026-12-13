@@ -53,6 +53,11 @@ ship.
 
 ### Deployment
 
+- **Client 2 selects dependencies by plugin target.** The default `net11.0` template uses C# 15 and
+  Microsoft.Extensions 11.0.1. Update direct references to the same patch or a later compatible version.
+  Existing `net10.0` projects keep C# 14 and the 10.0.16 floor. Use `dotnet new ceplugin --framework net10.0`
+  for a .NET 10 host. Recreate your lock file with `dotnet restore --force-evaluate` and review the changes.
+  The template authoring tasks follow the build SDK and stay private to the template package.
 - **Plugin authors** can keep existing calls. The XML docs now explain how to preserve embedded NULs.
   For a length-delimited UTF-16 field, read or write the exact encoded bytes and decode with
   `Encoding.Unicode`. Cheat Engine's text operations can stop at the first NUL.

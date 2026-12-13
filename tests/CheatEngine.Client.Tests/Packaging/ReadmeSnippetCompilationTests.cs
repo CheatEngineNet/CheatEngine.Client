@@ -1,4 +1,5 @@
 using System.Text;
+using System.Text.Json;
 using System.Text.RegularExpressions;
 using System.Xml.Linq;
 
@@ -14,8 +15,8 @@ namespace CheatEngine.Client.Tests.Packaging;
 ///     and warnings as errors. A README that declares a <c>[CheatEnginePlugin]</c> type also runs the Hosting plugin
 ///     profile checks. A <c>csharp nocompile</c> block is skipped only with its written reason
 ///     (<see cref="ReadmeCodeBlocks" />). Every <c>PackageReference</c> a README writes names the version this
-///     project compiles against: the SDK pin, the Microsoft.Extensions.Configuration.Json version the packed template
-///     stamps, and the <c>X.Y.Z</c> placeholder for CheatEngine.Client, which the reader replaces.
+///     project compiles against: the SDK pin, the framework-specific Microsoft.Extensions.Configuration.Json version
+///     from the packed template, and the <c>X.Y.Z</c> placeholder for CheatEngine.Client, which the reader replaces.
 /// </summary>
 [Collection(PackageConsumptionSmokeSerialGroup.Name)]
 [Trait("Category", "PackageConsumption")]
@@ -27,6 +28,7 @@ public sealed partial class ReadmeSnippetCompilationTests(PackagedClientFeedFixt
 
 	private const string TemplateProjectEntry = "content/CheatEngine.Plugin/CheatEngine.Plugin.csproj";
 	private const string ConfigurationJsonPackageId = "Microsoft.Extensions.Configuration.Json";
+	private const string Net10Condition = "'$(TargetFramework)' == 'net10.0'";
 	private const string PluginAttribute = "[CheatEnginePlugin(";
 
 	/// <summary>The placeholder a README writes for the CheatEngine.Client version the reader installs.</summary>
@@ -49,8 +51,12 @@ public sealed partial class ReadmeSnippetCompilationTests(PackagedClientFeedFixt
 
 		ReadmeCodeBlock[] compiled = [.. parsed.Blocks.Where(static block => !block.NoCompile)];
 		int[] skipped = [.. parsed.Blocks.Where(static block => block.NoCompile).Select(static block => block.Line)];
+		// The test runner targets .NET 10 on both SDKs. Use the SDK pin that selected the package build.
+		using JsonDocument pin = JsonDocument.Parse(File.ReadAllText(RepositoryLayout.Combine("global.json")));
+		Version sdk = Version.Parse(pin.RootElement.GetProperty("sdk").GetProperty("version").GetString()!);
+		string framework = sdk.Major == 10 ? "net10.0" : "net11.0";
 		PackagedClientFeedFixture.Evidence(nameof(EveryCSharpBlockCompilesAgainstThePackedClientAsync),
-			$"readme={readme} compiled={string.Join(',', compiled.Select(static block => block.Line))} " +
+			$"readme={readme} framework={framework} compiled={string.Join(',', compiled.Select(static block => block.Line))} " +
 			$"nocompile={string.Join(',', skipped)}");
 		if (compiled.Length == 0)
 		{
@@ -61,7 +67,7 @@ public sealed partial class ReadmeSnippetCompilationTests(PackagedClientFeedFixt
 		string project = Path.Combine(directory, "Readme.Snippets.csproj");
 		bool declaresPlugin =
 			compiled.Any(static block => block.Code.Contains(PluginAttribute, StringComparison.Ordinal));
-		await File.WriteAllTextAsync(project, CreateProject(declaresPlugin), new UTF8Encoding(false),
+		await File.WriteAllTextAsync(project, CreateProject(declaresPlugin, framework), new UTF8Encoding(false),
 			TestContext.Current.CancellationToken);
 		foreach (ReadmeCodeBlock block in compiled)
 		{
@@ -73,12 +79,12 @@ public sealed partial class ReadmeSnippetCompilationTests(PackagedClientFeedFixt
 
 		DotNetProcessResult restore = await fixture.RunAsync(directory, "restore", project, "--configfile",
 			fixture.NuGetConfiguration, "--packages", fixture.PackageCache);
+		Assert.True(restore.ExitCode == 0, restore.ToString());
 		DotNetProcessResult build = await fixture.RunAsync(directory, "build", project, "--configuration", "Release",
 			"--no-restore", "-p:UseSharedCompilation=false");
 
-		Assert.True(restore.ExitCode == 0, restore.ToString());
 		Assert.True(build.ExitCode == 0,
-			$"A C# block of the {readme} README does not compile:{Environment.NewLine}{build}");
+			$"A C# block of the {readme} README does not compile for {framework}:{Environment.NewLine}{build}");
 	}
 
 	[Fact]
@@ -102,14 +108,32 @@ public sealed partial class ReadmeSnippetCompilationTests(PackagedClientFeedFixt
 			$"readme={readme} references=" +
 			string.Join(',', references.Select(static reference => $"{reference.Id}@{reference.Version}")));
 		List<string> offenders = [];
+		bool hasConfigurationJson = false;
 		foreach (DocumentedReference reference in references)
 		{
 			if (!expected.TryGetValue(reference.Id, out string? version))
 			{
 				offenders.Add($"line {reference.Line}: {reference.Id} is not a reference of the documented plugin " +
 							  $"project ({string.Join(", ", expected.Keys)})");
+				continue;
 			}
-			else if (!string.Equals(reference.Version, version, StringComparison.Ordinal))
+
+			if (reference.IsUpdate)
+			{
+				if (!hasConfigurationJson || reference.Id != ConfigurationJsonPackageId || reference.Condition != Net10Condition)
+				{
+					offenders.Add($"line {reference.Line}: only the .NET 10 configuration override may update a prior reference.");
+					continue;
+				}
+
+				version = PackedTemplateVersion("Update");
+			}
+			else if (reference.Id == ConfigurationJsonPackageId)
+			{
+				hasConfigurationJson = true;
+			}
+
+			if (!string.Equals(reference.Version, version, StringComparison.Ordinal))
 			{
 				offenders.Add($"line {reference.Line}: {reference.Id} Version=\"{reference.Version ?? "<none>"}\", " +
 							  $"expected \"{version}\"");
@@ -148,8 +172,9 @@ public sealed partial class ReadmeSnippetCompilationTests(PackagedClientFeedFixt
 			}
 
 			int line = markdown.AsSpan(0, element.Index).Count('\n') + 1;
-			references.Add(new DocumentedReference(attributes.GetValueOrDefault("Include", string.Empty),
-				attributes.GetValueOrDefault("Version"), line));
+			bool isUpdate = attributes.TryGetValue("Update", out string? update);
+			references.Add(new DocumentedReference(update ?? attributes.GetValueOrDefault("Include", string.Empty),
+				attributes.GetValueOrDefault("Version"), line, isUpdate, attributes.GetValueOrDefault("Condition")));
 		}
 
 		return references;
@@ -162,19 +187,23 @@ public sealed partial class ReadmeSnippetCompilationTests(PackagedClientFeedFixt
 		{
 			[PackagedClientFeedFixture.ClientPackageId] = ClientVersionPlaceholder,
 			[PackagedClientFeedFixture.SdkPackageId] = fixture.SdkVersion,
-			[ConfigurationJsonPackageId] = PackedTemplateVersion(ConfigurationJsonPackageId)
+			[ConfigurationJsonPackageId] = PackedTemplateVersion("Include")
 		};
 	}
 
-	/// <summary>The version that the packed template's project gives to <paramref name="packageId" />.</summary>
-	private string PackedTemplateVersion(string packageId)
+	/// <summary>The packed template's default configuration package version or its .NET 10 override.</summary>
+	private string PackedTemplateVersion(string operation)
 	{
-		XDocument template = XDocument.Parse(
-			fixture.Package(PackagedClientFeedFixture.TemplatePackageId).EntryText(TemplateProjectEntry));
-		return (string?) template.Descendants("PackageReference")
-				   .Single(reference => (string?) reference.Attribute("Include") == packageId)
-				   .Attribute("Version")
-			   ?? throw new InvalidOperationException($"The packed template does not version {packageId}.");
+		XElement reference = Assert.Single(PackedTemplate().Descendants("PackageReference"),
+			item => (string?) item.Attribute(operation) == ConfigurationJsonPackageId);
+		Assert.Equal(operation == "Update" ? Net10Condition : null, (string?) reference.Attribute("Condition"));
+		return (string?) reference.Attribute("Version")
+			   ?? throw new InvalidOperationException($"The packed template does not version {ConfigurationJsonPackageId}.");
+	}
+
+	private XDocument PackedTemplate()
+	{
+		return XDocument.Parse(fixture.Package(PackagedClientFeedFixture.TemplatePackageId).EntryText(TemplateProjectEntry));
 	}
 
 	private string ReadReadme(string readme)
@@ -185,18 +214,22 @@ public sealed partial class ReadmeSnippetCompilationTests(PackagedClientFeedFixt
 	}
 
 	/// <summary>The plugin project the READMEs document, with the packed versions.</summary>
-	private string CreateProject(bool declaresPlugin)
+	private string CreateProject(bool declaresPlugin, string framework)
 	{
-		// The template package stamps the Microsoft.Extensions.Configuration.Json version the Client documents.
-		string configurationJson = PackedTemplateVersion(ConfigurationJsonPackageId);
+		// Use the template's actual MSBuild conditions for the language and dependency versions.
+		XDocument template = PackedTemplate();
+		string language = string.Join(Environment.NewLine, template.Descendants("LangVersion"));
+		string configurationJson = string.Join(Environment.NewLine, template.Descendants("PackageReference")
+			.Where(static reference => (string?) reference.Attribute("Include") == ConfigurationJsonPackageId ||
+									   (string?) reference.Attribute("Update") == ConfigurationJsonPackageId));
 		string pluginProject = declaresPlugin ? "true" : "false";
 		const string clientId = PackagedClientFeedFixture.ClientPackageId;
 		const string sdkId = PackagedClientFeedFixture.SdkPackageId;
 		return $"""
 		        <Project Sdk="Microsoft.NET.Sdk">
 		          <PropertyGroup>
-		            <TargetFramework>net10.0</TargetFramework>
-		            <LangVersion>14.0</LangVersion>
+		            <TargetFramework>{framework}</TargetFramework>
+		            {language}
 		            <Nullable>enable</Nullable>
 		            <ImplicitUsings>enable</ImplicitUsings>
 		            <PlatformTarget>x64</PlatformTarget>
@@ -207,7 +240,7 @@ public sealed partial class ReadmeSnippetCompilationTests(PackagedClientFeedFixt
 		          <ItemGroup>
 		            <PackageReference Include="{clientId}" Version="{fixture.ClientVersion}" />
 		            <PackageReference Include="{sdkId}" Version="{fixture.SdkVersion}" />
-		            <PackageReference Include="{ConfigurationJsonPackageId}" Version="{configurationJson}" />
+		            {configurationJson}
 		          </ItemGroup>
 		        </Project>
 		        """;
@@ -223,8 +256,10 @@ public sealed partial class ReadmeSnippetCompilationTests(PackagedClientFeedFixt
 	private static partial Regex XmlAttribute();
 
 	/// <summary>One <c>PackageReference</c> that a README writes.</summary>
-	/// <param name="Id">Its <c>Include</c> attribute.</param>
+	/// <param name="Id">Its <c>Include</c> or <c>Update</c> attribute.</param>
 	/// <param name="Version">Its <c>Version</c> attribute, or <see langword="null" /> without one.</param>
 	/// <param name="Line">The 1-based README line of the element.</param>
-	private sealed record DocumentedReference(string Id, string? Version, int Line);
+	/// <param name="IsUpdate">Whether this overrides a preceding reference.</param>
+	/// <param name="Condition">The condition that scopes this reference to a framework, if any.</param>
+	private sealed record DocumentedReference(string Id, string? Version, int Line, bool IsUpdate, string? Condition);
 }

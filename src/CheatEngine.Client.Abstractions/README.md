@@ -5,7 +5,7 @@
 ## Context
 
 `CheatEngine.Client.Abstractions` is the stable, handle-free vocabulary of the in-process
-`CheatEngine.Client` plugin API. It targets C# 14 on .NET 11 and .NET 10 using
+`CheatEngine.Client` plugin API. It targets .NET 11 and .NET 10 using
 [CheatEngine.SDK](https://www.nuget.org/packages/CheatEngine.SDK), and is valid only for the
 current Cheat Engine plugin activation.
 

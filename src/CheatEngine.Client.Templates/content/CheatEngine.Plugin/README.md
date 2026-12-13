@@ -4,7 +4,7 @@
 
 ## Context
 
-This project was created by `dotnet new ceplugin`. It is a C# 14, x64, managed in-process plugin for Cheat
+This project was created by `dotnet new ceplugin`. It is an x64 managed in-process plugin for Cheat
 Engine, built on the functional `CheatEngine.Client` API surface and hosted by `CheatEngineClientPlugin`.
 
 It is also the canonical executable example for the CheatEngine.Client repository. The repository intentionally keeps
@@ -37,7 +37,7 @@ The project provides a minimal but production-shaped plugin boundary:
 The project references `CheatEngine.Client` **and** `CheatEngine.SDK` directly. The SDK reference must remain direct:
 its plugin generator and native Lua bridge assets are build inputs, not a transitive implementation detail.
 `<CheatEngineClientPluginProject>true</CheatEngineClientPluginProject>` enables the complete Hosting profile: it guards
-both direct references, requires exactly one attributed `CheatEngineClientPlugin`, and checks the selected target framework, C# 14, and an
+both direct references, requires exactly one attributed `CheatEngineClientPlugin`, and checks the selected target framework, language version, and an
 x64 or AnyCPU target. Leave `CheatEngineSdkGenerateEntryPoint` enabled unless you deliberately write the exact SDK
 manual bootstrap and explicitly set `CheatEngineClientManualBootstrap=true`.
 

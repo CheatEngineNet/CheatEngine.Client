@@ -14,6 +14,9 @@ public sealed partial class PackageVersioningTests
 	private const string TemplateManifest =
 		"src/CheatEngine.Client.Templates/content/CheatEngine.Plugin/.template.config/template.json";
 
+	private const string TemplateProject = "src/CheatEngine.Client.Templates/content/CheatEngine.Plugin/CheatEngine.Plugin.csproj";
+	private const string Net10Condition = "'$(TargetFramework)' == 'net10.0'";
+
 	private static readonly string[] RoslynPackages = ["Microsoft.CodeAnalysis.CSharp", "Microsoft.CodeAnalysis.Analyzers"];
 
 	[Fact]
@@ -103,13 +106,14 @@ public sealed partial class PackageVersioningTests
 	[Fact]
 	public void TemplateProjectDefaultsMatchTheCentralVersions()
 	{
-		const string templateProject = "src/CheatEngine.Client.Templates/content/CheatEngine.Plugin/CheatEngine.Plugin.csproj";
-		XDocument template = LoadXml(templateProject);
+		const string configurationJson = "Microsoft.Extensions.Configuration.Json";
+		XDocument template = LoadXml(TemplateProject);
+		XDocument central = LoadXml("Directory.Packages.props");
 		Dictionary<string, string?> expected = new(StringComparer.Ordinal)
 		{
 			["CheatEngine.Client"] = BuildProperty("MinVerMinimumMajorMinor") + ".0",
 			["CheatEngine.SDK"] = SdkPin.Version,
-			["Microsoft.Extensions.Configuration.Json"] = CentralVersion("Microsoft.Extensions.Configuration.Json")
+			[configurationJson] = Assert.Single(central.Descendants("ClientExtensions11Version")).Value.Trim()
 		};
 
 		List<string> offenders = [];
@@ -125,8 +129,35 @@ public sealed partial class PackageVersioningTests
 		}
 
 		Assert.True(offenders.Count == 0,
-			$"{templateProject} keeps readable defaults equal to the MinVer floor, the SDK pin and the central versions; the pack stamps the exact versions (CHEATENGINECLIENT9018):{Environment.NewLine}{string.Join(Environment.NewLine, offenders)}");
-		Assert.Equal(3, template.Descendants("PackageReference").Count());
+			$"{TemplateProject} keeps readable defaults equal to the MinVer floor, the SDK pin and the central versions; the pack stamps the exact versions (CHEATENGINECLIENT9018):{Environment.NewLine}{string.Join(Environment.NewLine, offenders)}");
+
+		// MSBuild applies Update only to items already included. The template must work outside the repository.
+		XElement[] allReferences = template.Descendants("PackageReference").ToArray();
+		Assert.Equal(4, allReferences.Length);
+		XElement include = Assert.Single(allReferences, reference => (string?) reference.Attribute("Include") == configurationJson);
+		Assert.Null(include.Attribute("Condition"));
+		XElement update = Assert.Single(include.ElementsAfterSelf("PackageReference"),
+			reference => (string?) reference.Attribute("Update") == configurationJson);
+		Assert.Equal(Net10Condition, (string?) update.Attribute("Condition"));
+		Assert.Equal(Assert.Single(central.Descendants("ClientExtensions10Version")).Value.Trim(), (string?) update.Attribute("Version"));
+	}
+
+	[Fact]
+	public void TemplateDefaultsToCSharp15AndUsesCSharp14ForNet10()
+	{
+		XDocument template = LoadXml(TemplateProject);
+		Assert.Equal("net11.0", Assert.Single(template.Descendants("TargetFramework")).Value);
+		Assert.Collection(template.Descendants("LangVersion"),
+			version =>
+			{
+				Assert.Null(version.Attribute("Condition"));
+				Assert.Equal("15.0", version.Value);
+			},
+			version =>
+			{
+				Assert.Equal(Net10Condition, (string?) version.Attribute("Condition"));
+				Assert.Equal("14.0", version.Value);
+			});
 	}
 
 	internal static XDocument LoadXml(string repositoryRelativePath)

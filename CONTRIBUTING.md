@@ -585,12 +585,13 @@ SDK majors ([`.github/dependabot.yml`](.github/dependabot.yml)).
 The `Microsoft.Extensions.*` versions of [`Directory.Packages.props`](Directory.Packages.props) are published floors,
 not only build inputs: Extensions.DependencyInjection and Hosting declare the ones they reference as minimum versions
 in their nuspecs, every consumer inherits them, and the packed template takes
-`Microsoft.Extensions.Configuration.Json` from the same file (`CHEATENGINECLIENT9018`). They all follow the latest
-reviewed 10.0.x patch, the .NET major the packages target, and move together only through Dependabot: its grouped
-minor-and-patch pull request or a security update, never a hand edit in an unrelated change. A floor is never lowered,
-and a released one stays in that release's nuspecs; a consumer that needs a later patch references it directly.
-Dependabot also offers `Microsoft.Extensions` majors: take one only together with a move to that .NET major, never as a
-dependency bump.
+`Microsoft.Extensions.Configuration.Json` from the same file (`CHEATENGINECLIENT9018`). The central properties `ClientExtensions11Version` and `ClientExtensions10Version`
+keep all nine versions together per target. SDK 11 builds both dependency groups.
+A `net10.0` consumer keeps the 10.x group regardless of the installed SDK.
+Update each group together, review every shipped minimum version and regenerate the locks for both SDKs.
+The pack step stamps the two Configuration.Json versions into the template.
+The private template authoring tasks follow the exact SDK in the applicable `global.json`.
+Verify both generated projects with `eng/dotnet11/Verify.ps1 -SdkCandidate` before merging a dependency update.
 
 Dependabot does not regenerate every lock file. When `Lock files` fails on a Dependabot pull request, check the branch
 out, run `dotnet restore <project> --force-evaluate` for each affected project, commit `Regenerate lock files after
