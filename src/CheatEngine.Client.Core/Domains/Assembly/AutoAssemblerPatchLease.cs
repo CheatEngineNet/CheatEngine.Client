@@ -93,8 +93,13 @@ internal sealed class AutoAssemblerPatchLease : HostResourceLease, IAutoAssemble
 
 	protected override LeaseReleaseOutcome ReleaseOnMainThread()
 	{
-		// One disable attempt per patch: a consumed owner reports the status of the attempt that consumed it.
-		TargetReleaseStatus status = _patch.IsConsumed ? _patch.LastReleaseStatus : _patch.Release();
+		return ReleaseOwner(_patch);
+	}
+
+	/// <summary>Reuses the recorded outcome if an earlier release consumed the owner.</summary>
+	internal static LeaseReleaseOutcome ReleaseOwner(IAutoAssemblerPatchOwner patch)
+	{
+		TargetReleaseStatus status = patch.IsConsumed ? patch.LastReleaseStatus : patch.Release();
 		return AutoAssemblerMapping.ToReleaseOutcome(status);
 	}
 }

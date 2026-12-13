@@ -122,6 +122,62 @@ internal static partial class QualificationLuaFunctions
 		return QualificationScenarios.Instructions(symbolName);
 	}
 
+	/// <summary>Round trips one temporary disassembler comment on the authorized scratch slot (Q49).</summary>
+	[LuaFunction("cheatengine_client_qualification_assembly_comments")]
+	public static string AssemblyComments(string symbolName)
+	{
+		return QualificationScenarios.AssemblyComments(symbolName);
+	}
+
+	/// <summary>Typed record metadata and table attachments (Q51).</summary>
+	[LuaFunction("cheatengine_client_qualification_table_details")]
+	public static string TableDetails()
+	{
+		return QualificationScenarios.TableDetails();
+	}
+
+	/// <summary>Registered symbols, module classification and debugger state (Q52).</summary>
+	[LuaFunction("cheatengine_client_qualification_inspection_details")]
+	public static string InspectionDetails()
+	{
+		return QualificationScenarios.InspectionDetails();
+	}
+
+	/// <summary>Instruction preview, headers and decoded fields (Q53).</summary>
+	[LuaFunction("cheatengine_client_qualification_instruction_details")]
+	public static string InstructionDetails(string symbolName)
+	{
+		return QualificationScenarios.InstructionDetails(symbolName);
+	}
+
+	/// <summary>Named comparisons, scan progress and summary (Q54).</summary>
+	[LuaFunction("cheatengine_client_qualification_scan_details")]
+	public static string ScanDetails(string symbolName)
+	{
+		return QualificationScenarios.ScanDetails(symbolName);
+	}
+
+	/// <summary>Timer delivery, shortcut registration and record notifications (Q55).</summary>
+	[LuaFunction("cheatengine_client_qualification_plugin_events")]
+	public static string PluginEvents(string step)
+	{
+		return QualificationScenarios.PluginEvents(step);
+	}
+
+	/// <summary>Windows debugger ownership on the disposable local tutorial (Q56).</summary>
+	[LuaFunction("cheatengine_client_qualification_local_debugger")]
+	public static string LocalDebugger()
+	{
+		return QualificationScenarios.LocalDebugger();
+	}
+
+	/// <summary>Reads the idle debugger and passive host status (Q50).</summary>
+	[LuaFunction("cheatengine_client_qualification_host_status")]
+	public static string HostStatus()
+	{
+		return QualificationScenarios.HostStatus();
+	}
+
 	/// <summary>One Auto Assembler patch step, only when the run composed the opt-in (Q35, Q44).</summary>
 	[LuaFunction("cheatengine_client_qualification_aa_patch")]
 	public static string AaPatch(string action, string variant)

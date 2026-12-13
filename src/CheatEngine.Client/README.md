@@ -167,10 +167,17 @@ exist for the scenarios named below.
 | `Client.Tables` | Operational adapter | Available | `client.Tables`: Address List records and trusted table files | Unknown until Client receipts for Q34 exist |
 | `Client.ProtectedLua` | Operational adapter | Available | `client.Lua`: typed Lua operations and generated Lua modules | Unknown until Client receipts for Q05, Q16 and Q19 exist |
 | `Client.UnsafeLuaExecution` | Operational, policy opt-in | Available with `EnableUnsafeLuaExecution()` | `IUnsafeLuaClient`: trusted Lua source, never a Lua state | Stays `Unknown`: no scenario covers arbitrary Lua |
-| `Client.ValueScanning` | Operational adapter, experimental (CECLIENT5001) | Experimental | `client.ValueScans`: first and next scans, bounded pages | Unknown until Client receipts for Q25 and Q26 exist |
+| `Client.ValueScanning` | Operational adapter, experimental (CECLIENT5001) | Experimental | `client.ValueScans` supports saved comparisons, progress, summaries and bounded pages | Unknown until Client receipts for Q25, Q26 and Q54 exist |
 | `Client.Allocations` | Operational adapter, experimental (CECLIENT5002) | Experimental | `client.Allocations`: target allocations owned by leases | Unknown until Client receipts for Q30.a exist |
 | `Client.Assembly` | Operational adapter, experimental (CECLIENT5003) | Experimental | `client.Assembly`: single-instruction assembly and disassembly | Unknown until Client receipts for Q32 exist |
 | `Client.AutoAssemblerPatches` | Operational, policy opt-in, experimental (CECLIENT5004) | Experimental, with `EnableAutoAssemblerPatches()` | `IAutoAssemblerClient`: Auto Assembler patches owned by leases | Unknown until Client receipts for Q35 and Q44 exist |
+| `Client.AssemblyComments` | Operational adapter | Available | `IAssemblyCommentClient` reads, writes and clears host annotations | Unknown until Client receipts for Q49 exist |
+| `Client.HostDiagnostics` | Operational adapter | Available | `IHostDiagnosticsClient` reads debugger, breakpoint, speed and DBVM state | Unknown until Client receipts for Q50 exist |
+| `Client.TableDetails` | Operational adapter | Available | `ITableDetailsClient` reads table format, record details and attachment metadata | Unknown until Client receipts for Q51 exist |
+| `Client.InspectionDetails` | Operational adapter | Available | `IInspectionDetailsClient` reads registered symbols, module membership and debugger observations | Unknown until Client receipts for Q52 exist |
+| `Client.InstructionDetails` | Operational adapter | Available | `IInstructionDetailsClient` previews bytes and reads headers, instruction fields and estimated ranges | Unknown until Client receipts for Q53 exist |
+| `Client.PluginEvents` | Operational adapter | Available | `IPluginEventsClient` owns timer, hotkey and record subscriptions | Unknown until Client receipts for Q55 exist |
+| `Client.LocalDebugger` | Operational adapter | Available | `ILocalDebuggerClient` manages an owned Windows debugger session on a local development target | Unknown until Client receipts for Q56 exist |
 <!-- capability-table:end -->
 
 The activation lifecycle, main-thread dispatch (`client.Dispatcher`), runtime facts (`client.Runtime`), dependency
@@ -179,9 +186,16 @@ injection, options and modules are always available. The
 is the reference for every contract, its failures and its limits, and describes each experimental API under its
 diagnostic id.
 
-Client does not expose timers, hotkeys, debugger controls, breakpoints, the speed hack, hashing, DBVM,
-remote execution, DLL injection or assembly comments. Process creation, suspension, resumption, foreground
-attachment and detachment also have no public Client contract.
+Request the detail services, `IAssemblyCommentClient`, `IHostDiagnosticsClient`, `IPluginEventsClient` or
+`ILocalDebuggerClient` through constructor injection. For scan progress and saved comparisons, use
+`IValueScanDetailsSession` on a session created by `client.ValueScans`.
+The [Client guide](https://github.com/CheatEngineNet/CheatEngine.Client/blob/main/CLIENT-GUIDE.md#choose-a-workflow)
+covers the APIs, copy limits and failure handling.
+
+Client supports debugger observations and a separate, owned Windows debugger session for local development.
+The session can pause, resume and detach from its target. It does not take over a running debugger.
+Breakpoint modification, speed changes, DBVM control, hashing, remote execution, DLL injection,
+process creation, general process suspension and foreground attachment remain outside Client.
 IPC, remote clients, forms, structures, Mono, IL2CPP and advanced ABI hooks are outside the scope of Client.
 
 ## Supported host profile

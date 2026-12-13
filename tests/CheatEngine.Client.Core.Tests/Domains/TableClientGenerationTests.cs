@@ -26,6 +26,11 @@ public sealed class TableClientGenerationTests : IDisposable
 	public static TheoryData<string> IdentifierTakingOperations =>
 	[
 		"GetRecord",
+		"GetChildCount",
+		"GetScript",
+		"GetOffsets",
+		"GetGroupKind",
+		"GetDiagnostics",
 		"Select",
 		"Update",
 		"Delete",
@@ -376,8 +381,15 @@ public sealed class TableClientGenerationTests : IDisposable
 	{
 		MemoryRecordId other = new(99);
 		CancellationToken token = TestContext.Current.CancellationToken;
+		TableDetailsClient details = new(fixture.Client, new SdkTableDetailsPort());
 		return operation switch
 		{
+			"GetChildCount" => (details.TryGetChildCount(HandedOut, out _, out CheatEngineFailure f, token), f),
+			"GetScript" => (details.TryGetScript(HandedOut, 16, out _, out CheatEngineFailure f, token), f),
+			"GetOffsets" => (details.TryGetOffsets(HandedOut, new MemoryRecordCollectionRequest(2), out _,
+				out CheatEngineFailure f, token), f),
+			"GetGroupKind" => (details.TryGetGroupKind(HandedOut, out _, out CheatEngineFailure f, token), f),
+			"GetDiagnostics" => (details.TryGetDiagnostics(HandedOut, out _, out CheatEngineFailure f, token), f),
 			"GetRecord" => (fixture.Client.TryGetRecord(HandedOut, out _, out CheatEngineFailure f, token), f),
 			"Select" => (fixture.Client.TrySelectRecord(HandedOut, out _, out CheatEngineFailure f, token), f),
 			"Update" => (fixture.Client.TryUpdate(HandedOut, new MemoryRecordUpdate("renamed"), out _,

@@ -10,6 +10,8 @@ using CheatEngine.Client.Allocations;
 using CheatEngine.Client.Assembly;
 using CheatEngine.Client.Dispatching;
 using CheatEngine.Client.Hosting;
+using CheatEngine.Client.Debugging;
+using CheatEngine.Client.Events;
 using CheatEngine.Client.Inspection;
 using CheatEngine.Client.Lua;
 using CheatEngine.Client.Memory;
@@ -23,7 +25,7 @@ namespace CheatEngine.Client.Tests.Architecture;
 /// <summary>
 ///     Every failure operation name that a checked Client library writes is <c>&lt;Service&gt;.&lt;Member&gt;</c>, as
 ///     <see cref="Results.CheatEngineFailure.Operation" /> documents: <c>Service</c> is the
-///     <see cref="ICheatEngineClient" /> property that exposes the service (<c>UnsafeLua</c> or <c>AutoAssembler</c> for
+///     <see cref="ICheatEngineClient" /> property that exposes the service (<c>UnsafeLua</c>, <c>AutoAssembler</c>, <c>AssemblyComments</c> or <c>HostDiagnostics</c> for
 ///     the services only dependency injection registers, <c>Client</c> for the activation itself), and <c>Member</c> is
 ///     one of its public methods without <c>Try</c> or <c>Detailed</c>, or <c>Release</c> for a lease.
 /// </summary>
@@ -60,18 +62,26 @@ public sealed partial class OperationNameTests
 		["Processes"] = [typeof(IProcessClient)],
 		["Memory"] = [typeof(IMemoryClient)],
 		["Patterns"] = [typeof(IPatternScanner)],
-		["ValueScans"] = [typeof(IValueScanner), typeof(IValueScanSession)],
+		["ValueScans"] = [typeof(IValueScanner), typeof(IValueScanSession), typeof(IValueScanDetailsSession)],
 		["Allocations"] = [typeof(IAllocationClient)],
 		["Inspection"] = [typeof(IInspectionClient)],
 		["Tables"] = [typeof(ITableClient)],
 		["Lua"] = [typeof(ILuaClient)],
 		["Assembly"] = [typeof(IAssemblyClient)],
+		["AssemblyComments"] = [typeof(IAssemblyCommentClient)],
+		["HostDiagnostics"] = [typeof(IHostDiagnosticsClient)],
+		["TableDetails"] = [typeof(ITableDetailsClient)],
+		["InspectionDetails"] = [typeof(IInspectionDetailsClient)],
+		["InstructionDetails"] = [typeof(IInstructionDetailsClient)],
+		["PluginEvents"] = [typeof(IPluginEventsClient), typeof(IPluginSubscription)],
+		["LocalDebugger"] = [typeof(ILocalDebuggerClient), typeof(ILocalDebuggerSession)],
 		["UnsafeLua"] = [typeof(IUnsafeLuaClient)],
 		["AutoAssembler"] = [typeof(IAutoAssemblerClient)]
 	};
 
 	/// <summary>The services that only dependency injection registers: no <see cref="ICheatEngineClient" /> property.</summary>
-	private static readonly string[] RegisteredOnly = ["UnsafeLua", "AutoAssembler"];
+	private static readonly string[] RegisteredOnly = ["UnsafeLua", "AutoAssembler", "AssemblyComments", "HostDiagnostics",
+		"TableDetails", "InspectionDetails", "InstructionDetails", "PluginEvents", "LocalDebugger"];
 
 	/// <summary>
 	///     The operations of the activation itself, reported under <c>Client</c>: its steps, and the plugin member that

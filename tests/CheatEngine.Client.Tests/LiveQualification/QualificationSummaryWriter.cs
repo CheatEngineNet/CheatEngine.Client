@@ -57,7 +57,21 @@ internal sealed record QualificationTuple(
 	IReadOnlyList<TargetIdentity> Targets,
 	string DotNetRuntime,
 	string OperatingSystemBuild,
-	bool SdkReviewCandidate);
+	bool SdkReviewCandidate)
+{
+	/// <summary>Sessions may add targets, but they must use the same host, sources and packages.</summary>
+	internal bool MatchesRun(QualificationTuple other)
+	{
+		ArgumentNullException.ThrowIfNull(other);
+		QualificationTuple normalized = other with
+		{
+			Targets = Targets,
+			ClientPackages = ClientPackages
+		};
+		return this == normalized && ClientPackages.OrderBy(static package => package.Id, StringComparer.Ordinal)
+			.SequenceEqual(other.ClientPackages.OrderBy(static package => package.Id, StringComparer.Ordinal));
+	}
+}
 
 /// <summary>One session of the run.</summary>
 /// <param name="Session">The session id.</param>
@@ -103,14 +117,18 @@ internal static class QualificationSummaryWriter
 		Indented = true
 	};
 
-	/// <summary>The verdict of every scenario that has receipts, ordinally sorted.</summary>
-	internal static IReadOnlyList<QualificationVerdict> Scenarios(IReadOnlyList<QualificationReceipt> receipts)
+	/// <summary>
+	///     Include required scenarios even before their first session. A partial run must never present the
+	///     first session's observations as a pass for a scenario that spans several sessions.
+	/// </summary>
+	internal static IReadOnlyList<QualificationVerdict> Scenarios(QualificationSummary summary)
 	{
-		ArgumentNullException.ThrowIfNull(receipts);
-		return receipts
-			.GroupBy(static receipt => receipt.Scenario, StringComparer.Ordinal)
-			.OrderBy(static group => group.Key, StringComparer.Ordinal)
-			.Select(static group => Verdict(group.Key, [.. group]))
+		ArgumentNullException.ThrowIfNull(summary);
+		ILookup<string, QualificationReceipt> receipts = summary.Receipts.ToLookup(static receipt => receipt.Scenario, StringComparer.Ordinal);
+		return receipts.Select(static group => group.Key)
+			.Union(summary.CapabilityScenarios.Values.SelectMany(static required => required), StringComparer.Ordinal)
+			.Order(StringComparer.Ordinal)
+			.Select(id => Verdict(summary, id, [.. receipts[id]]))
 			.ToArray();
 	}
 
@@ -157,7 +175,7 @@ internal static class QualificationSummaryWriter
 	{
 		ArgumentNullException.ThrowIfNull(summary);
 		ArgumentNullException.ThrowIfNull(redaction);
-		IReadOnlyList<QualificationVerdict> scenarios = Scenarios(summary.Receipts);
+		IReadOnlyList<QualificationVerdict> scenarios = Scenarios(summary);
 		using MemoryStream buffer = new();
 		using (Utf8JsonWriter json = new(buffer, WriterOptions))
 		{
@@ -199,18 +217,85 @@ internal static class QualificationSummaryWriter
 		File.WriteAllText(path, Serialize(summary, redaction) + "\n", new UTF8Encoding(false));
 	}
 
-	private static QualificationVerdict Verdict(string scenario, QualificationReceipt[] receipts)
+	private static QualificationVerdict Verdict(QualificationSummary summary, string scenario, QualificationReceipt[] receipts)
 	{
 		QualificationReceipt? failed = receipts.FirstOrDefault(static receipt => receipt.Status == ReceiptStatus.Failed);
 		if (failed is not null)
 		{
-			return new QualificationVerdict(scenario, ReceiptStatus.Failed, failed.Check);
+			return new QualificationVerdict(scenario, ReceiptStatus.Failed, $"{failed.Session}/{failed.Check}");
 		}
 
-		QualificationReceipt? open = receipts.FirstOrDefault(static receipt => receipt.Status == ReceiptStatus.NotExecuted);
-		return open is not null
-			? new QualificationVerdict(scenario, ReceiptStatus.NotExecuted, open.Check)
-			: new QualificationVerdict(scenario, ReceiptStatus.Passed, string.Empty);
+		QualificationReceipt? open = receipts.FirstOrDefault(static receipt => receipt.Status != ReceiptStatus.Passed);
+		if (open is not null)
+		{
+			return new QualificationVerdict(scenario, ReceiptStatus.NotExecuted, $"{open.Session}/{open.Check}");
+		}
+
+		// The S0 spike and session hygiene receipts have their own session id instead of a Q number.
+		QualificationScenario? definition = ScenarioCatalog.Scenarios.SingleOrDefault(item => item.Id == scenario);
+		if (definition is null)
+		{
+			return scenario.StartsWith('S') && receipts.Length > 0 && receipts.All(receipt => receipt.Session == scenario)
+				? new QualificationVerdict(scenario, ReceiptStatus.Passed, string.Empty)
+				: new QualificationVerdict(scenario, ReceiptStatus.NotExecuted, "unknown scenario");
+		}
+
+		string? gap = FindSessionGap(summary, definition) ?? FindReceiptGap(summary, definition, receipts);
+		return gap is null
+			? new QualificationVerdict(scenario, ReceiptStatus.Passed, string.Empty)
+			: new QualificationVerdict(scenario, ReceiptStatus.NotExecuted, gap);
+	}
+
+	private static string? FindSessionGap(QualificationSummary summary, QualificationScenario scenario)
+	{
+		foreach (string id in scenario.Sessions)
+		{
+			SessionSummary[] sessions = [.. summary.Sessions.Where(item => item.Session == id)];
+			if (sessions.Length == 0)
+			{
+				return $"missing session {id}";
+			}
+
+			if (sessions.Length != 1)
+			{
+				return $"duplicate session {id}";
+			}
+
+			if (sessions[0].Outcome != SessionOutcome.Completed)
+			{
+				return $"{id} ended with {sessions[0].Outcome}";
+			}
+		}
+
+		return null;
+	}
+
+	private static string? FindReceiptGap(QualificationSummary summary, QualificationScenario scenario,
+		QualificationReceipt[] receipts)
+	{
+		HashSet<(string Session, string Check)> observed = [];
+		foreach (QualificationReceipt receipt in receipts)
+		{
+			if (receipt.RunId != summary.RunId || receipt.Level != scenario.Level)
+			{
+				return $"{receipt.Session}/{receipt.Check} belongs to another run or qualification level";
+			}
+
+			if (!observed.Add((receipt.Session, receipt.Check)))
+			{
+				return $"duplicate receipt for {receipt.Session}/{receipt.Check}";
+			}
+		}
+
+		foreach (QualificationCheck check in ScenarioEvaluators.Checks.Where(check => check.Scenario == scenario.Id))
+		{
+			if (!observed.Remove((check.Session, check.Name)))
+			{
+				return $"missing receipt for {check.Session}/{check.Name}";
+			}
+		}
+
+		return observed.Count == 0 ? null : "unexpected receipt outside the scenario plan";
 	}
 
 	private static void WriteTuple(Utf8JsonWriter json, QualificationTuple tuple)

@@ -13,6 +13,20 @@ namespace CheatEngine.Client.Tests.LiveQualification;
 public sealed class EvaluatorTests
 {
 	[Theory]
+	[InlineData("Q49", "comment-round-trip", "assembly-comments", "{\"ok\":true,\"roundTrip\":true,\"restored\":true}", true)]
+	[InlineData("Q49", "comment-round-trip", "assembly-comments", "{\"ok\":true,\"roundTrip\":true,\"restored\":false}", false)]
+	[InlineData("Q50", "idle-debugger", "host-status", "{\"debuggerIdle\":true,\"noBreakpoints\":true}", true)]
+	[InlineData("Q50", "idle-debugger", "host-status", "{\"noBreakpoints\":true}", false)]
+	[InlineData("Q50", "host-observations", "host-status", "{\"speedRead\":true,\"dbvmRead\":true}", true)]
+	[InlineData("Q50", "host-observations", "host-status", "{\"speedRead\":true}", false)]
+	public void HostFeaturesRequireExplicitEvidence(string scenario, string name, string step, string observation, bool passed)
+	{
+		QualificationCheck check = Check(scenario, "S1", name);
+		Assert.Equal(passed ? ReceiptStatus.Passed : ReceiptStatus.Failed, check.Evaluate(Evidence((step, observation))).Status);
+		Assert.Equal(ReceiptStatus.NotExecuted, check.Evaluate(Evidence()).Status);
+	}
+
+	[Theory]
 	[InlineData("0", true)]
 	[InlineData("4294967295", true)]
 	[InlineData("-1", false)]

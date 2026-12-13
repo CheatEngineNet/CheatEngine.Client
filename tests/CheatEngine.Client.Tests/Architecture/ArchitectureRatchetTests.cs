@@ -39,8 +39,6 @@ public sealed class ArchitectureRatchetTests
 		"ADR-01 exception: register it in the ratchet (tests/CheatEngine.Client.Tests/Architecture) with its reason and " +
 		"the CheatEngine.SDK primitive that is missing, or route the work through the SDK.";
 
-	private const string TableClientType = "CheatEngine.Client.Core.Domains.TableClient";
-
 	private const string UnsafeLuaClientType = "CheatEngine.Client.Core.Domains.UnsafeLuaClient";
 
 	private const string UnsafeLuaReason =
@@ -60,12 +58,6 @@ public sealed class ArchitectureRatchetTests
 	/// </summary>
 	private static readonly FrozenLuaUse[] FrozenLuaUsage =
 	[
-		new(TableClientType,
-			"CheatEngine.SDK.Engine.Objects.CEObject::TryGetProperty``2(System.ReadOnlySpan`1<byte>,!!1&)->boolean",
-			"Record snapshots read Count, which ChildCount keeps for ADR-08 precision (A3): CheatEngine.SDK 2.0.0 only " +
-			"offers MemoryRecord.TryGetChild(int), which conflates out-of-range with failure; every other field is " +
-			"read through the typed MemoryRecord getters",
-			new LuaDebtKind.AwaitingSdkPrimitive("no MemoryRecord child-count getter in CheatEngine.SDK 2.0.0")),
 		new(UnsafeLuaClientType,
 			"CheatEngine.SDK.Lua.Calls.LuaError::FromStack(CheatEngine.SDK.Lua.State.LuaState,CheatEngine.SDK.Lua.Calls.LuaStatus)->CheatEngine.SDK.Lua.Calls.LuaError",
 			UnsafeLuaReason, new LuaDebtKind.Permanent()),

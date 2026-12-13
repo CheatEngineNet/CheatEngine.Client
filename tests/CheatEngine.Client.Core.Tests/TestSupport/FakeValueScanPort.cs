@@ -1,3 +1,4 @@
+using System.Collections.Immutable;
 using System.Diagnostics.CodeAnalysis;
 using System.Reflection;
 using System.Runtime.CompilerServices;
@@ -246,6 +247,57 @@ internal sealed class FakeValueScanSessionHandle : IValueScanSessionHandle
 		private set;
 	}
 
+	private readonly List<string> _savedNames = [];
+
+	public MemoryScanProgress GetProgress()
+	{
+		RequireState(MemoryScanState.Scanning);
+		Begin();
+		try
+		{
+			EnsureContext();
+			return new MemoryScanProgress(100, 75, (ulong) Results.Count);
+		}
+		finally
+		{
+			End();
+		}
+	}
+
+	public MemoryScanSummary GetSummary()
+	{
+		ulong count = ReadResultCount();
+		return new MemoryScanSummary(count, false, LastFirstScan?.Input1, false,
+			LastNextScan is null ? "stFirstScan" : "stNextScan");
+	}
+
+	public ImmutableArray<string> GetSavedResults()
+	{
+		RequireState(MemoryScanState.ResultsReady);
+		Begin();
+		try
+		{
+			EnsureContext();
+			return [.. _savedNames];
+		}
+		finally
+		{
+			End();
+		}
+	}
+
+	public bool TrySaveResults(string name, CancellationToken cancellationToken)
+	{
+		cancellationToken.ThrowIfCancellationRequested();
+		if (GetSavedResults().Contains(name, StringComparer.OrdinalIgnoreCase))
+		{
+			return false;
+		}
+
+		_savedNames.Add(name);
+		return true;
+	}
+
 	public ulong ReadResultCount()
 	{
 		Calls.Add("ResultCount");
@@ -342,6 +394,7 @@ internal sealed class FakeValueScanSessionHandle : IValueScanSessionHandle
 				throw fault;
 			}
 
+			_savedNames.Clear();
 			Complete(MemoryScanState.New);
 			_scanMayBeRunning = false;
 			ObserveCancellation(cancellationToken);

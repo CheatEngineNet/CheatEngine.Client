@@ -182,21 +182,23 @@ internal static class AllocationMapping
 	/// <param name="address">The allocated address.</param>
 	/// <param name="size">The requested size.</param>
 	/// <param name="operation">The public Client operation name.</param>
+	/// <param name="releaseFault">The exception of an unconfirmed release, when one was thrown.</param>
 	/// <returns>
 	///     A <see cref="CheatEngineFailureKind.Cancelled" /> failure: <see cref="CheatEngineHostEffect.Completed" /> when the
 	///     release was confirmed, otherwise <see cref="CheatEngineHostEffect.CleanupUnconfirmed" /> with the address in the
 	///     message.
 	/// </returns>
 	internal static CheatEngineFailure CancelledAfterAllocation(LeaseReleaseOutcome released, Address address, long size,
-		string operation)
+		string operation, Exception? releaseFault = null)
 	{
 		return released.IsComplete
 			? CancellationMapping.AfterNativeCall(operation,
 				"The operation was cancelled after Cheat Engine allocated the memory; the allocation was released and no " +
 				"lease was published.")
-			: Failure(CheatEngineFailureKind.Cancelled, operation, CheatEngineHostEffect.CleanupUnconfirmed,
+			: new CheatEngineFailure(CheatEngineFailureKind.Cancelled, operation,
 				$"The operation was cancelled after Cheat Engine allocated {Describe(address, size)}, and releasing it " +
-				$"ended with {released.Kind}: the allocation may remain in the target.");
+				$"ended with {released.Kind}. The allocation may remain in the target.", releaseFault,
+				CheatEngineHostEffect.CleanupUnconfirmed);
 	}
 
 	/// <summary>Describes an allocation for a failure message: its size and hexadecimal target address.</summary>

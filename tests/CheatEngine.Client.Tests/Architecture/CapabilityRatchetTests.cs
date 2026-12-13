@@ -104,7 +104,21 @@ public sealed class CapabilityRatchetTests
 		("Assembly", "CheatEngine.Client.Assembly.IAssemblyClient",
 			"CheatEngine.Client.Core.Domains.Assembly.AssemblyClient"),
 		("AutoAssemblerPatches", "CheatEngine.Client.Assembly.IAutoAssemblerClient",
-			"CheatEngine.Client.Core.Domains.Assembly.AutoAssemblerClient")
+			"CheatEngine.Client.Core.Domains.Assembly.AutoAssemblerClient"),
+		("AssemblyComments", "CheatEngine.Client.Assembly.IAssemblyCommentClient",
+			"CheatEngine.Client.Core.Domains.Assembly.AssemblyCommentClient"),
+		("HostDiagnostics", "CheatEngine.Client.Inspection.IHostDiagnosticsClient",
+			"CheatEngine.Client.Core.Domains.HostDiagnosticsClient"),
+		("TableDetails", "CheatEngine.Client.Tables.ITableDetailsClient",
+			"CheatEngine.Client.Core.Domains.TableDetailsClient"),
+		("InspectionDetails", "CheatEngine.Client.Inspection.IInspectionDetailsClient",
+			"CheatEngine.Client.Core.Domains.InspectionDetailsClient"),
+		("InstructionDetails", "CheatEngine.Client.Assembly.IInstructionDetailsClient",
+			"CheatEngine.Client.Core.Domains.Assembly.InstructionDetailsClient"),
+		("PluginEvents", "CheatEngine.Client.Events.IPluginEventsClient",
+			"CheatEngine.Client.Core.Domains.PluginEventsClient"),
+		("LocalDebugger", "CheatEngine.Client.Debugging.ILocalDebuggerClient",
+			"CheatEngine.Client.Core.Domains.LocalDebuggerClient")
 	];
 
 	[Fact]

@@ -31,6 +31,9 @@ public sealed class PublicSurfaceInventoryTests
 		[
 			.. ClientAssemblyCatalog.LoadAll()
 				.SelectMany(static assembly => assembly.GetExportedTypes())
+				// The only admitted event surface is the owned plugin subscription pair.
+				.Where(static type => type.FullName is not ("CheatEngine.Client.Events.IPluginEventsClient" or
+					"CheatEngine.Client.Events.IPluginSubscription"))
 				.Where(static type => type.Namespace is { } ns && ForbiddenNamespaces.Any(forbidden =>
 					ns == forbidden || ns.StartsWith(forbidden + ".", StringComparison.Ordinal)))
 				.Select(static type => $"{type.Assembly.GetName().Name}: {type.FullName}")

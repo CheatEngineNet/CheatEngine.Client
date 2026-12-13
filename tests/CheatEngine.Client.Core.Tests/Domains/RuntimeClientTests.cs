@@ -710,9 +710,10 @@ public sealed class RuntimeClientTests
 		{
 			Assert.Equal(ClientCapabilityEvidenceState.Unknown, capability.Evidence.LiveQualification.State);
 			// Arbitrary Lua has no live scenario: its gate says it is never qualified, whatever the evidence.
+			ClientCapabilityDescriptor entry = ClientCapabilityCatalog.Entries.Single(row => row.Id == capability.Capability);
 			Assert.Equal(capability.Capability == ClientCapabilityId.UnsafeLuaExecution
 					? "Client.UnsafeLuaExecution is never host-qualified: no live scenario covers it."
-					: reason,
+					: $"{reason} {capability.Capability.Value} requires {string.Join(", ", entry.RequiredScenarios)}.",
 				capability.Evidence.LiveQualification.Reason);
 		}
 
@@ -804,7 +805,10 @@ public sealed class RuntimeClientTests
 		ClientCapabilityId.ProcessSelection, ClientCapabilityId.TypedMemory, ClientCapabilityId.PatternScanning,
 		ClientCapabilityId.ValueScanning, ClientCapabilityId.Inspection, ClientCapabilityId.Tables,
 		ClientCapabilityId.ProtectedLua, ClientCapabilityId.UnsafeLuaExecution, ClientCapabilityId.Allocations,
-		ClientCapabilityId.Assembly, ClientCapabilityId.AutoAssemblerPatches
+		ClientCapabilityId.Assembly, ClientCapabilityId.AutoAssemblerPatches,
+		ClientCapabilityId.AssemblyComments, ClientCapabilityId.HostDiagnostics,
+		ClientCapabilityId.TableDetails, ClientCapabilityId.InspectionDetails, ClientCapabilityId.InstructionDetails,
+		ClientCapabilityId.PluginEvents, ClientCapabilityId.LocalDebugger
 	];
 
 	private static ConsumedSdkIdentity MatchingIdentity()

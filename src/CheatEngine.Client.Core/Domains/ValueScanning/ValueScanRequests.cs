@@ -16,6 +16,15 @@ namespace CheatEngine.Client.Core.Domains.ValueScanning;
 /// </remarks>
 internal static class ValueScanRequests
 {
+	/// <summary>Bounds a page by both the Client limit and the SDK's last representable row index.</summary>
+	/// <param name="request">A validated read request whose start fits a signed 32-bit index.</param>
+	/// <returns>The maximum number of rows the SDK can copy without wrapping its index.</returns>
+	internal static int GetPageCapacity(ValueScanReadRequest request)
+	{
+		long remaining = (long) int.MaxValue + 1 - request.StartIndex;
+		return (int) Math.Min(remaining, Math.Min(request.MaximumCount, ScanResourceLimits.MaximumValueScanPage));
+	}
+
 	/// <summary>Validates a first-scan request and builds the SDK first-scan request from it.</summary>
 	/// <param name="request">The Client request.</param>
 	/// <returns>The SDK request.</returns>
@@ -98,6 +107,7 @@ internal static class ValueScanRequests
 	/// <param name="operation">The public Client operation name.</param>
 	/// <param name="sdkRequest">The SDK request when the method returns <see langword="true" />.</param>
 	/// <param name="failure">The refusal when the method returns <see langword="false" />.</param>
+	/// <param name="savedResultName">The baseline name, or null for the previous scan.</param>
 	/// <returns>
 	///     <see langword="true" /> unless the request carries a value of another type than the session's.
 	/// </returns>
@@ -106,7 +116,7 @@ internal static class ValueScanRequests
 	///     then refuses the next scan by the session state before any Cheat Engine call.
 	/// </remarks>
 	internal static bool TryCreateNext(ValueScanNextRequest request, ValueScanValueType? valueType, string operation,
-		out NextScanRequest sdkRequest, out CheatEngineFailure failure)
+		out NextScanRequest sdkRequest, out CheatEngineFailure failure, string? savedResultName = null)
 	{
 		sdkRequest = default;
 		if (valueType is { } expected && request.Value is { } value && value.ValueType != expected)
@@ -128,7 +138,8 @@ internal static class ValueScanRequests
 			false,
 			flags.IsUnicodeScan,
 			flags.IsCaseSensitive,
-			false);
+			false,
+			savedResultName);
 		failure = default;
 		return true;
 	}

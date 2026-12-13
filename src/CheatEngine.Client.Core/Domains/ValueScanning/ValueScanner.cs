@@ -111,9 +111,9 @@ internal sealed class ValueScanner : IValueScanner
 			// A handle next to a failed creation is released at once; a release that is not complete leaves the
 			// failure's cleanup unconfirmed, as on every other failure path.
 			CheatEngineFailure failure = ValueScanMapping.FromCreationStatus(status, CreateOperation);
-			if (handle is not null && !ValueScanMapping.FromRelease(handle.Release()).IsComplete)
+			if (handle is not null)
 			{
-				failure = CoreFailureFactory.WithHostEffect(failure, CheatEngineHostEffect.CleanupUnconfirmed);
+				failure = ReleaseUnpublished(handle).Report(failure, "scan session");
 			}
 
 			return new CreateOutcome(null, failure);
@@ -122,12 +122,12 @@ internal sealed class ValueScanner : IValueScanner
 		if (cancellationToken.IsCancellationRequested)
 		{
 			// Nothing is published after a late cancellation: the new objects are released at once.
-			LeaseReleaseOutcome released = ValueScanMapping.FromRelease(handle.Release());
-			return new CreateOutcome(null, released.IsComplete
+			UnpublishedRelease released = ReleaseUnpublished(handle);
+			return new CreateOutcome(null, released.Outcome.IsComplete
 				? CancellationMapping.AfterNativeCall(CreateOperation)
 				: new CheatEngineFailure(CheatEngineFailureKind.Cancelled, CreateOperation,
 					"The operation was cancelled after Cheat Engine created the scan session, and its release ended " +
-					$"with {released.Kind}: a scanner may remain in Cheat Engine.", null,
+					$"with {released.Outcome.Kind}. A scanner may remain in Cheat Engine.", released.Fault,
 					CheatEngineHostEffect.CleanupUnconfirmed));
 		}
 
@@ -146,18 +146,23 @@ internal sealed class ValueScanner : IValueScanner
 		{
 			// The activation or the target selection ended while the session was created: release it here, on the
 			// main thread, since no registry will.
-			LeaseReleaseOutcome released = ValueScanMapping.FromRelease(handle.Release());
+			UnpublishedRelease released = ReleaseUnpublished(handle);
 			if (registration is not (CheatEngineClientException or ObjectDisposedException))
 			{
 				throw;
 			}
 
-			return new CreateOutcome(null, LeaseRegistration.Refused(lifetime, CreateOperation, registration,
-				released, "the new scan session"))
+			return new CreateOutcome(null, released.RegistrationFailed(lifetime, CreateOperation, registration,
+				"the new scan session"))
 			{
 				Binding = binding
 			};
 		}
+	}
+
+	private static UnpublishedRelease ReleaseUnpublished(IValueScanSessionHandle handle)
+	{
+		return UnpublishedRelease.Capture(handle, static session => ValueScanMapping.FromRelease(session.Release()));
 	}
 
 	private readonly record struct CreateOutcome(ValueScanSession? Session, CheatEngineFailure Failure)

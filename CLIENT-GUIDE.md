@@ -12,6 +12,27 @@ The aggregate `ICheatEngineClient` gives an enabled plugin access to runtime fac
 dispatch, process selection, typed memory, AOB scans, inspection, address tables, and protected Lua operations. It
 never exposes a `LuaState`, CE object handle, raw native pointer, or SDK ownership wrapper to plugin code.
 
+### Choose a workflow
+
+These additions are in the source checkout. Build against its matching SDK revision and resolve the service
+from the current plugin activation. Existing `ICheatEngineClient` implementations can stay unchanged.
+
+| Task | Start here |
+| --- | --- |
+| Save a baseline, refine results and sample progress | [Value scan sessions](VALUE-SCAN-RESULTS.md) |
+| Inspect child counts, offsets and script read status | [Table and record details](TABLE-DETAILS.md) |
+| Check symbol readiness, registered names and module membership | [Inspection details](INSPECTION-DETAILS.md) |
+| Preview a byte buffer or read an instruction header | [Instruction details](INSTRUCTION-DETAILS.md) |
+| Manage plugin callbacks or an owned local debugger session | [Development tools](DEVELOPMENT-TOOLS.md) |
+
+For a record's cached readability and processing time, call `ITableDetailsClient.GetDiagnostics(id)`
+or `TryGetDiagnostics`. Both return copied `MemoryRecordDiagnostics` data. The SDK equivalent is
+`MemoryRecord.TryReadDiagnostics`. For script text, use `TryGetScript` to tell absence from a failed read.
+
+Use `IValueScanDetailsSession` on a session from `client.ValueScans`. The other services are available
+through constructor injection. Release subscriptions and target-bound leases before disabling the plugin
+or switching targets. Check the release outcome before assuming cleanup succeeded.
+
 ### Building with an SDK source checkout
 
 Repository builds and tests use the SDK Git submodule pinned at `externals/CheatEngine.SDK`. Clone with
@@ -272,10 +293,17 @@ row.
 | `Client.Tables` | Operational adapter | Available | Snapshots and hierarchy materialization are bounded; table file access requires an allowed root | Unknown until Client receipts for Q34 exist |
 | `Client.ProtectedLua` | Operational adapter | Available | Typed Lua operations and explicit Lua modules; no Lua state crosses the public Client contract | Unknown until Client receipts for Q05, Q16 and Q19 exist |
 | `Client.UnsafeLuaExecution` | Operational, policy opt-in | Available with `EnableUnsafeLuaExecution()`, off by default | Arbitrary trusted Lua source; raw Lua state remains hidden | Stays `Unknown`: no scenario covers arbitrary Lua |
-| `Client.ValueScanning` | Operational adapter, experimental (CECLIENT5001) | Experimental | Sessions over CheatEngine.SDK's owned `MemScan`/`FoundList`: first and next scans, bounded pages of copied results | Unknown until Client receipts for Q25 and Q26 exist |
+| `Client.ValueScanning` | Operational adapter, experimental (CECLIENT5001) | Experimental | Owned sessions with progress samples, saved comparisons, summaries and bounded pages | Unknown until Client receipts for Q25, Q26 and Q54 exist |
 | `Client.Allocations` | Operational adapter, experimental (CECLIENT5002) | Experimental | Leases over CheatEngine.SDK's `AllocatedRegion`, freed only in the process that made them; executable memory needs no opt-in | Unknown until Client receipts for Q30.a exist |
 | `Client.Assembly` | Operational adapter, experimental (CECLIENT5003) | Experimental | One profile-checked instruction per call, bytes read from target memory, nothing written to the target | Unknown until Client receipts for Q32 exist |
 | `Client.AutoAssemblerPatches` | Operational, policy opt-in, experimental (CECLIENT5004) | Experimental, with `EnableAutoAssemblerPatches()` | A lease owns the disable information Cheat Engine returned | Unknown until Client receipts for Q35 and Q44 exist |
+| `Client.AssemblyComments` | Operational adapter | Available | Per-address host annotations, bounded UTF-8 | Unknown until Client receipts for Q49 exist |
+| `Client.HostDiagnostics` | Operational adapter | Available | Explicit, read-only host observations | Unknown until Client receipts for Q50 exist |
+| `Client.TableDetails` | Operational adapter | Available | `ITableDetailsClient` reads table format, record details and attachment metadata | Unknown until Client receipts for Q51 exist |
+| `Client.InspectionDetails` | Operational adapter | Available | `IInspectionDetailsClient` reads registered symbols, module membership and debugger observations | Unknown until Client receipts for Q52 exist |
+| `Client.InstructionDetails` | Operational adapter | Available | `IInstructionDetailsClient` previews bytes and reads headers, instruction fields and estimated ranges | Unknown until Client receipts for Q53 exist |
+| `Client.PluginEvents` | Operational adapter | Available | `IPluginEventsClient` owns timer, hotkey and record subscriptions | Unknown until Client receipts for Q55 exist |
+| `Client.LocalDebugger` | Operational adapter | Available | `ILocalDebuggerClient` manages an owned Windows debugger session on a local development target | Unknown until Client receipts for Q56 exist |
 <!-- capability-table:end -->
 
 The activation lifecycle, main-thread dispatch, runtime facts, dependency injection, options and modules are always
@@ -284,13 +312,101 @@ placeholder public API. The capability table above is the current public-surface
 [Abstractions README](src/CheatEngine.Client.Abstractions/README.md#capability-boundary) states the runtime evidence of
 each capability.
 
+### Edit a disassembler comment
+
+Request `IAssemblyCommentClient` from the plugin's activation services. A comment belongs to Cheat Engine's
+disassembler view. It can outlive an activation. Use an address in the selected process and check the existing
+text before replacing it. The limit is the smaller of `MemoryResourceLimits.MaximumStringBytes` and 65,536
+UTF-8 bytes. Input cannot contain NUL or malformed UTF-16.
+
+```csharp
+using CheatEngine.Client.Assembly;
+using CheatEngine.SDK.Engine.Values;
+
+public sealed class Notes(IAssemblyCommentClient comments)
+{
+    public bool AddToEmptySlot(Address address, string text)
+    {
+        if (string.IsNullOrEmpty(text) || comments.GetComment(address).Length != 0)
+            return false;
+
+        comments.SetComment(address, text);
+        return comments.GetComment(address) == text;
+    }
+}
+```
+
+A successful read returns an empty string when the slot is empty. `ClearComment(address)` removes a comment.
+Reads and edits are separate operations. Another editor can change a slot between them. The SDK checks selection
+on each call. If `TrySetComment` or `TryClearComment` fails with `HostEffect.Unknown`, inspect the current
+selection and comment before retrying. An edit may have reached the host.
+
+### Inspect the debugger and host settings
+
+Inject `IHostDiagnosticsClient` when you want to show the host state in a plugin. Each method performs one
+read on demand. Resolving the service or taking a runtime snapshot makes none of these calls.
+
+```csharp
+using CheatEngine.Client.Inspection;
+
+public sealed class DebuggerPanel(IHostDiagnosticsClient host)
+{
+    public string Describe()
+    {
+        if (!host.TryGetDebuggerStarted(out bool started, out var failure))
+            return failure.Kind.ToString();
+        if (!started)
+            return "Debugger idle";
+
+        return host.TryGetBreakpoints(new InspectionCollectionRequest(256), out var points, out failure)
+            ? $"{points.Length} breakpoints"
+            : failure.Kind.ToString();
+    }
+}
+```
+
+| Call | What the result means |
+| --- | --- |
+| `GetDebuggerStarted()`, `GetDebuggerPaused()` | The state when the host answered that individual query. |
+| `GetBreakpoints(request)` | A copy in host order. Specify 1 to 65,536 entries. An oversized result fails without returning a partial list. A missing debugger can return `NotFound`. |
+| `GetSpeedFactor()` | The last factor the host reports. A factor of 1 alone cannot tell you whether speed control is active. |
+| `GetDbvmInitialized()` | Whether the host reports DBVM already initialized. The query never initializes it. |
+
+Use the corresponding `Try` methods when a binding may be absent. Read the output only on success.
+`CapabilityUnavailable` means the binding is missing. A failed query leaves the actual setting unknown.
+Results describe Cheat Engine at different instants and carry no process identity.
+
+### Read the qualification results
+
+`client.Runtime.GetClientCapability(id).Evidence.LiveQualification.Reason` lists the required Q numbers
+when no release evidence is embedded. The runner checks each named observation in every required session.
+
+| Capability | Checks | Evidence required |
+| --- | --- | --- |
+| Value scanning | Q25, Q26, Q54 | S1 checks marker and decimal comparisons, saved baselines, progress, summary, reset and release. S3 checks a target switch. |
+| Allocations | Q30.a | S1 checks the lease. S3 checks target changes. Q30.b separately observes process ID reuse when it occurs. |
+| Assembly | Q32 | S1 and S4 check x64 and x86 profiles. S3 checks selection changes and file targets. |
+| Auto Assembler patches | Q35, Q44 | S1 and S3 cover patch lifetime and refusal. S2 verifies the opt-in policy. |
+| Assembly comments | Q49 | S1 writes and reads a temporary Unicode comment in an empty scratch slot and verifies cleanup. |
+| Host diagnostics | Q50 | S1 observes an idle debugger, its breakpoint list, the speed factor and DBVM status. |
+| Table details | Q51 | S1 reads a disposable record's structure, script status, table format and attachment metadata. |
+| Inspection details | Q52 | S1 checks registered symbols and lists, module membership and debugger observations. |
+| Instruction details | Q53 | S1 previews bytes and checks a header, an estimated range and decoded fields. |
+| Plugin events | Q55 | S1 checks timer delivery, hotkey registration, record notifications and cleanup. |
+| Local debugger | Q56 | S1 checks a Windows debugger session, breakpoint inspection, pause, resume and detach on the disposable tutorial. |
+
+A partial run stays `NotExecuted` for missing checks. A failed observation takes precedence.
+A local SDK candidate is useful for review. Only committed evidence for the reviewed signed SDK can satisfy
+the release gate. Keep the four experimental diagnostics enabled until that evidence is recorded.
+
 <a id="not-offered-in-10"></a>
 
 ### Outside the Client API
 
-Client does not expose timers, hotkeys, debugger controls, breakpoints, the speed hack, hashing, DBVM,
-remote execution, DLL injection or assembly comments. Process creation, suspension, resumption, foreground
-attachment and detachment also have no public Client contract.
+Client supports debugger observations and a separate, owned Windows debugger session for local development.
+The session can pause, resume and detach from its target. It does not take over a running debugger.
+Breakpoint modification, speed changes, DBVM control, hashing, remote execution, DLL injection,
+process creation, general process suspension and foreground attachment remain outside Client.
 
 CheatEngine.SDK 3.0.0 also resolves addresses in Cheat Engine's own process (`EngineInspection.ResolveHostAddress`)
 and registers symbol lists (`SymbolLists`). Use the SDK directly for those operations. `IInspectionClient` resolves in the

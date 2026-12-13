@@ -691,7 +691,8 @@ internal static partial class QualificationScenarios
 					 ClientCapabilityId.ProcessSelection, ClientCapabilityId.TypedMemory, ClientCapabilityId.PatternScanning,
 					 ClientCapabilityId.ValueScanning, ClientCapabilityId.Inspection, ClientCapabilityId.Tables,
 					 ClientCapabilityId.ProtectedLua, ClientCapabilityId.UnsafeLuaExecution, ClientCapabilityId.Allocations,
-					 ClientCapabilityId.Assembly, ClientCapabilityId.AutoAssemblerPatches
+					 ClientCapabilityId.Assembly, ClientCapabilityId.AutoAssemblerPatches,
+					 ClientCapabilityId.AssemblyComments, ClientCapabilityId.HostDiagnostics
 				 ])
 		{
 			observation.BeginItem().String("capability", capability.Value);

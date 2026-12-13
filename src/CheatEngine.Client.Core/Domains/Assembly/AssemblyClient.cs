@@ -9,6 +9,7 @@ using CheatEngine.Client.Memory;
 using CheatEngine.Client.Results;
 using CheatEngine.SDK.Engine.Assembly;
 using CheatEngine.SDK.Engine.Memory;
+using CheatEngine.SDK.Engine.Runtime;
 using CheatEngine.SDK.Engine.Values;
 
 namespace CheatEngine.Client.Core.Domains.Assembly;
@@ -305,6 +306,14 @@ internal sealed class AssemblyClient : IAssemblyClient
 				InstructionMapping.ResultExceedsLimit(DisassembleOperation, length, _limits.MaximumReadBytes));
 		}
 
+		// The profile admission checked the first byte. Check the last byte without wrapping the address.
+		ulong maximumAddress = profile.AddressWidth == PointerSize.Bit32 ? uint.MaxValue : ulong.MaxValue;
+		if ((ulong) (length - 1) > maximumAddress - address.Value)
+		{
+			return Fail<AssemblyInstructionSnapshot>(InstructionMapping.InvalidResult(DisassembleOperation,
+				"The instruction extends beyond the address width of the selected target."));
+		}
+
 		// The byte read and the disassembly follow the length query, which already called Cheat Engine: a step refused
 		// before its own call is Completed, never NotStarted.
 		byte[] bytes = new byte[length];
@@ -314,6 +323,12 @@ internal sealed class AssemblyClient : IAssemblyClient
 			int confirmed = written > 0 && written < length ? written : 0;
 			return Fail<AssemblyInstructionSnapshot>(InstructionMapping.AfterEarlierCall(
 				MemoryAccessFailureMapping.ToByteReadFailure(DisassembleOperation, readFailure, confirmed, length)));
+		}
+
+		if (written != length || readFailure != MemoryAccessFailure.None)
+		{
+			return Fail<AssemblyInstructionSnapshot>(InstructionMapping.InvalidResult(DisassembleOperation,
+				"The successful byte read did not confirm the entire instruction."));
 		}
 
 		status = _port.Disassemble(profile, address, _limits.MaximumStringBytes,

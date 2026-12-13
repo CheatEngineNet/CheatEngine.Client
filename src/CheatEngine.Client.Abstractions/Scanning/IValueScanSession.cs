@@ -32,9 +32,10 @@ namespace CheatEngine.Client.Scanning;
 ///         <b>Cancellation.</b> The token is observed before each Cheat Engine call and never interrupts one. A scan
 ///         cancelled after Cheat Engine started it and before the Client waits for it reports
 ///         <see cref="CheatEngineFailureKind.Cancelled" /> with <see cref="CheatEngineHostEffect.Started" />: the session
-///         stays <see cref="ValueScanSessionState.Scanning" /> and accepts only its release, which asks Cheat Engine to
-///         stop the scan and waits for it for up to five seconds. A cancellation observed after Cheat Engine finished
-///         reports <see cref="CheatEngineHostEffect.Completed" /> and publishes nothing.
+///         stays <see cref="ValueScanSessionState.Scanning" />. Release asks CE to stop the scan. A session that
+///         implements <see cref="IValueScanDetailsSession" /> also supports sampling progress and finishing the wait.
+///         Cancellation observed after Cheat Engine finished reports <see cref="CheatEngineHostEffect.Completed" />
+///         and publishes nothing.
 ///     </para>
 ///     <para>
 ///         <b>Failures.</b> When a scan fails after Cheat Engine began it, the failure message ends with Cheat Engine's own

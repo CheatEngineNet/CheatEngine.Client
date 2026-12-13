@@ -99,6 +99,8 @@ state and runs only behind the gate and the target check (`QualificationScenario
 | `logs()`                                                 | no                        | Q46                | Captured templates and event ids, and the sensitive-data hit count; never a formatted message        |
 | `value_scan(action, symbolName, value)`                  | yes, except `state`       | Q25, Q26           | Session state, result count and whether the scratch marker is found; the decimal tolerance cases     |
 | `allocation(action, name, size)`                         | yes, except `state`       | Q30.a, Q30.b       | The lease, its region through the inspection API, and every release outcome                          |
+| `assembly_comments(symbolName)` | yes | Q49 | Edit only an empty scratch annotation, check Unicode and restore the slot. The receipt contains no text. |
+| `host_status()` | no | Q50 | Query the idle debugger and breakpoint list, speed factor and DBVM status. Only the query outcomes are recorded. |
 | `instructions(symbolName)`                               | yes                       | Q32                | Assembled bytes of a fixed list and both jump encodings, and a disassembly round trip in the scratch |
 | `aa_patch(action, variant)`                              | yes, except `state`       | Q35, Q44           | Check result, the patch lease or the failure, whether its symbol resolves, and its release outcome   |
 | `worker_admission(action)`                               | `start`                   | Q19                | `"pending":true`, then the marshalled call and the refused direct registration from the worker      |

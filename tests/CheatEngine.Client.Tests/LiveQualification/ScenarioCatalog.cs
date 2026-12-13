@@ -66,7 +66,15 @@ internal static class ScenarioCatalog
 		new("Q43", "C3", "A disable runs every cleanup stage and aggregates the failures", ["S2"]),
 		new("Q44", "C3", "An opt-in capability is refused without its opt-in", ["S2"]),
 		new("Q45", "C3", "A probe changes no byte, process or module", ["S1"]),
-		new("Q46", "C3", "Logs and debug output carry no scenario data", ["S1", "S2"])
+		new("Q46", "C3", "Logs and debug output carry no scenario data", ["S1", "S2"]),
+		new("Q49", "C3", "A temporary disassembler comment round trips and the original state is restored", ["S1"]),
+		new("Q50", "C3", "Explicit debugger, speed and DBVM observations without starting a debugger", ["S1"]),
+		new("Q51", "C3", "Typed record metadata and table attachments", ["S1"]),
+		new("Q52", "C3", "Registered symbols, module classification and debugger state", ["S1"]),
+		new("Q53", "C3", "Instruction preview, headers and decoded fields", ["S1"]),
+		new("Q54", "C3", "Named comparisons, scan progress and summary", ["S1"]),
+		new("Q55", "C3", "Timer delivery, shortcut registration and record notifications", ["S1"]),
+		new("Q56", "C3", "Windows debugger ownership on the disposable local tutorial", ["S1"])
 	];
 
 	/// <summary>The release gate on the host (plan L24): these scenarios must pass, or carry a dated waiver.</summary>
@@ -87,14 +95,21 @@ internal static class ScenarioCatalog
 		["Client.ProcessSelection"] = ["Q30.a", "Q31", "Q32"],
 		["Client.TypedMemory"] = ["Q20", "Q21", "Q33"],
 		["Client.PatternScanning"] = ["Q27", "Q28", "Q29"],
-		["Client.ValueScanning"] = ["Q25", "Q26"],
+		["Client.ValueScanning"] = ["Q25", "Q26", "Q54"],
 		["Client.Inspection"] = ["Q16.b", "Q28"],
 		["Client.Tables"] = ["Q34"],
 		["Client.ProtectedLua"] = ["Q05", "Q16", "Q19"],
 		["Client.UnsafeLuaExecution"] = [],
 		["Client.Allocations"] = ["Q30.a"],
 		["Client.Assembly"] = ["Q32"],
-		["Client.AutoAssemblerPatches"] = ["Q35", "Q44"]
+		["Client.AutoAssemblerPatches"] = ["Q35", "Q44"],
+		["Client.AssemblyComments"] = ["Q49"],
+		["Client.HostDiagnostics"] = ["Q50"],
+		["Client.TableDetails"] = ["Q51"],
+		["Client.InspectionDetails"] = ["Q52"],
+		["Client.InstructionDetails"] = ["Q53"],
+		["Client.PluginEvents"] = ["Q55"],
+		["Client.LocalDebugger"] = ["Q56"]
 	};
 
 	/// <summary>Whether <paramref name="id" /> names a scenario of the catalog.</summary>

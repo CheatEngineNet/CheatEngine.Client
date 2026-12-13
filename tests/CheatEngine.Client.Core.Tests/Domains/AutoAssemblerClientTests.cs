@@ -252,6 +252,47 @@ public sealed class AutoAssemblerClientTests : IDisposable
 	}
 
 	[Fact]
+	[Trait("Qualification", "Q35")]
+	public void AReleaseFaultDuringRegistrationPreservesTheTargetChangeAndBothExceptions()
+	{
+		AutoAssemblerClient client = new(_dispatcher, new CoreClientPolicy([], false, true), _lifetime,
+			new StaleSelectionBinder(), _port);
+		InvalidOperationException fault = new("release failed");
+		_port.Owner!.ReleaseFault = fault;
+
+		bool succeeded = client.TryApplyPatch(new AutoAssemblerScript(Script), out IAutoAssemblerPatchLease? lease,
+			out CheatEngineFailure failure, Token);
+
+		Assert.False(succeeded);
+		Assert.Null(lease);
+		Assert.Equal(CheatEngineFailureKind.TargetChanged, failure.Kind);
+		Assert.Equal(CheatEngineHostEffect.CleanupUnconfirmed, failure.HostEffect);
+		AggregateException both = Assert.IsType<AggregateException>(failure.Exception);
+		Assert.Collection(both.InnerExceptions,
+			static primary => Assert.IsType<CheatEngineInvalidStateException>(primary),
+			cleanup => Assert.Same(fault, cleanup));
+		Assert.Equal([true], _port.Owner.ReleasedOnMainThread);
+	}
+
+	[Fact]
+	[Trait("Qualification", "Q35")]
+	public void ARejectedPatchKeepsTheRejectionWhenItsStrayOwnerCannotBeReleased()
+	{
+		AutoAssemblerClient client = CreateClient();
+		InvalidOperationException fault = new("release failed");
+		_port.Owner!.ReleaseFault = fault;
+		_port.ApplyFacts = Facts(AutoAssemblerApplyOutcomeKind.Rejected);
+
+		Assert.False(client.TryApplyPatch(new AutoAssemblerScript(Script), out IAutoAssemblerPatchLease? lease,
+			out CheatEngineFailure failure, Token));
+		Assert.Null(lease);
+		Assert.Equal(CheatEngineFailureKind.OperationRejected, failure.Kind);
+		Assert.Equal(CheatEngineHostEffect.CleanupUnconfirmed, failure.HostEffect);
+		Assert.Same(fault, failure.Exception);
+		Assert.Equal(1, _port.Owner.ReleaseCalls);
+	}
+
+	[Fact]
 	public void AnOwnerNextToAFailureIsReleasedAndAnAppliedOutcomeWithoutAnOwnerIsIndeterminate()
 	{
 		AutoAssemblerClient client = CreateClient();

@@ -26,14 +26,15 @@ public sealed partial class SessionPlanTests
 				 "roundtrip-utf8-multibyte roundtrip-utf16-text roundtrip-utf16-with-nul " +
 				 "roundtrip-int32-minus-one roundtrip-uint32-max " +
 				 "roundtrip-int64-limits roundtrip-address-above-4gib batch-partial pointer-size-4 runtime-pointer-4 " +
-				 "pointer-width-refusal pointer-size-8 runtime-pointer-8 instructions aob-known aob-absent aob-module " +
+				 "pointer-width-refusal pointer-size-8 runtime-pointer-8 assembly-comments host-status instruction-details inspection-details instructions aob-known aob-absent aob-module " +
 				 "aob-module-absent aob-limit aob-cancel value-scan-first value-scan-next value-scan-reset value-scan-release " +
-				 "value-scan-decimals allocation-allocate allocation-state allocation-release aa-check aa-apply aa-release " +
+				 "value-scan-decimals scan-details allocation-allocate allocation-state allocation-release aa-check aa-apply aa-release " +
 				 "aa-apply-failing table-create table-destroy-record table-probe-destroyed table-create-again table-save " +
 				 "table-mark-unsaved table-load table-probe-loaded table-verify-restored table-save-outside " +
+				 "table-details-setup table-details table-details-cleanup plugin-events-start plugin-events-change plugin-events plugin-events-removed " +
 				 "symbol-register symbol-state-registered symbol-release " +
 				 "symbol-state-released worker-start worker-result worker-probe-global integer-exact integer-float-below " +
-				 "integer-float-2p53 address-exact address-float-2p53 logs settings-probe clear-address-list",
+				 "integer-float-2p53 address-exact address-float-2p53 local-debugger logs settings-probe clear-address-list",
 		["S2"] = "main-form open-process opened-process load-plugin harness-ready status capabilities-policy " +
 				 "aa-apply-refused keep-function toggle-disable kept-function-after-disable toggle-enable " +
 				 "status-after-reenable write-configure-fault toggle-disable-for-fault toggle-enable-faulted " +
@@ -64,7 +65,8 @@ public sealed partial class SessionPlanTests
 	private static readonly Dictionary<string, string> SetupSteps = new(StringComparer.Ordinal)
 	{
 		["S1"] = "main-form open-process opened-process scratch-allocation load-plugin harness-ready target-declare " +
-				 "pointer-size-4 pointer-size-8 table-create table-destroy-record table-create-again worker-start " +
+				 "pointer-size-4 pointer-size-8 table-create table-destroy-record table-create-again table-details-setup " +
+				 "table-details-cleanup plugin-events-start plugin-events-change worker-start " +
 				 "settings-probe clear-address-list",
 		["S2"] = "main-form open-process opened-process load-plugin harness-ready status write-configure-fault " +
 				 "restore-disabling-fault clear-address-list",

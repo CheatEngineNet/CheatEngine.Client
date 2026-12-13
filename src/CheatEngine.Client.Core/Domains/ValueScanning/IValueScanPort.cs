@@ -1,3 +1,4 @@
+using System.Collections.Immutable;
 using System.Diagnostics.CodeAnalysis;
 
 using CheatEngine.SDK.Engine.Scanning.Values;
@@ -60,6 +61,18 @@ internal interface IValueScanSessionHandle
 
 	/// <summary>Waits for the running scan and initializes its results (<c>WaitForCompletionCancellable</c>).</summary>
 	public void WaitForCompletion(CancellationToken cancellationToken);
+
+	/// <summary>Copies three progress counters without waiting.</summary>
+	public MemoryScanProgress GetProgress();
+
+	/// <summary>Copies scanner metadata, without its result rows.</summary>
+	public MemoryScanSummary GetSummary();
+
+	/// <summary>Copies the scanner's saved comparison names.</summary>
+	public ImmutableArray<string> GetSavedResults();
+
+	/// <summary>Saves under a new name. False means a duplicate.</summary>
+	public bool TrySaveResults(string name, CancellationToken cancellationToken);
 
 	/// <summary>Clears the results (<c>ResetCancellable</c>).</summary>
 	public void Reset(CancellationToken cancellationToken);

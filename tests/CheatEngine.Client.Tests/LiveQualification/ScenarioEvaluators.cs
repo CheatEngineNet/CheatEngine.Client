@@ -45,13 +45,13 @@ internal sealed record QualificationCheck(
 [SupportedOSPlatform("windows")]
 internal static class ScenarioEvaluators
 {
-	/// <summary>Every check, by scenario then session.</summary>
 	/// <summary>The start of the identification line in the debug output (SDK <c>DebugOutputLogSink</c> and <c>LoadIdentification</c>).</summary>
 	internal const string IdentificationPrefix = "[CheatEngine.SDK.Hosting] Information: CheatEngineSdkIdentification: ";
 
 	private const string NoDisable = "the lifecycle sink records no disabled enable: no fixture toggle ran, and what " +
 									 "closeCE disables is a fact the S0 spike records";
 
+	/// <summary>Every check, by scenario then session.</summary>
 	internal static IReadOnlyList<QualificationCheck> Checks
 	{
 		get;
@@ -64,6 +64,16 @@ internal static class ScenarioEvaluators
 		void Add(string scenario, string session, string name, string expectation, Func<SessionEvidence, CheckResult> evaluate)
 		{
 			checks.Add(new QualificationCheck(scenario, session, name, expectation, evaluate));
+		}
+
+		void AddObservedFields(string scenario, string step, params (string Name, string Field)[] fields)
+		{
+			string title = ScenarioCatalog.Scenarios.Single(item => item.Id == scenario).Title;
+			foreach ((string name, string field) in fields)
+			{
+				Add(scenario, "S1", name, $"{title} ({field})",
+					evidence => evidence.Observe(step, observed => observed.Is(field), field));
+			}
 		}
 
 		// Q05: the plugin identity and its activation epochs.
@@ -525,6 +535,37 @@ internal static class ScenarioEvaluators
 			Add("Q46", session, "debug-output-clean", "the Cheat Engine debug output carries none of the scenario values",
 				static evidence => evidence.FromFact(SessionFacts.DebugOutputSensitiveHits, static value => value == "0"));
 		}
+
+		Add("Q49", "S1", "comment-round-trip", "a disposable comment round trips and its originally empty slot is restored",
+			static evidence => evidence.Observe("assembly-comments",
+				static observed => observed.Is("ok") && observed.Is("roundTrip") && observed.Is("restored"),
+				"roundTrip", "restored"));
+		Add("Q50", "S1", "idle-debugger", "reading the breakpoint list leaves the debugger idle",
+			static evidence => evidence.Observe("host-status",
+				static observed => observed.Is("debuggerIdle") && observed.Is("noBreakpoints"),
+				"debuggerIdle", "noBreakpoints"));
+		Add("Q50", "S1", "host-observations", "the host reports a finite speed factor and a boolean DBVM state",
+			static evidence => evidence.Observe("host-status",
+				static observed => observed.Is("speedRead") && observed.Is("dbvmRead"),
+				"speedRead", "dbvmRead"));
+
+		AddObservedFields("Q51", "table-details",
+			("child-count", "childCount"), ("script-status", "scriptStatus"), ("table-version", "tableVersion"),
+			("offsets", "offsets"), ("group-kind", "groupKind"), ("record-status", "recordStatus"), ("attachment", "attachment"));
+		AddObservedFields("Q52", "inspection-details",
+			("symbols", "symbols"), ("membership", "membership"), ("lists", "lists"), ("debugger", "debugger"));
+		AddObservedFields("Q53", "instruction-details",
+			("buffer", "buffer"), ("header", "header"), ("range", "range"), ("decoded", "decoded"));
+		AddObservedFields("Q54", "scan-details",
+			("progress", "progress"), ("summary", "summary"), ("saved", "saved"),
+			("compared", "compared"), ("reset", "reset"), ("released", "released"));
+		AddObservedFields("Q55", "plugin-events",
+			("timer", "timer"), ("hotkey", "hotkey"), ("record", "record"), ("released", "released"));
+		Add("Q55", "S1", "handler-removed", "the disposable record no longer has the plugin callback after release",
+			static evidence => evidence.Value("plugin-events-removed", static value => value == "true"));
+		AddObservedFields("Q56", "local-debugger",
+			("started", "started"), ("breakpoints", "breakpoints"), ("paused", "paused"),
+			("resumed", "resumed"), ("detached", "detached"));
 
 		return checks;
 	}

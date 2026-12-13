@@ -10,11 +10,12 @@ namespace CheatEngine.Client.Scanning;
 ///         last operation; it is a copy that no Lua handle backs.
 ///     </para>
 ///     <para>
-///         <see cref="Scanning" /> is observed only when a scan was started and the Client could not wait for it (a
-///         cancellation between the two steps): the session then accepts nothing but its release, which asks Cheat Engine
-///         to stop the scan. <see cref="Invalidated" /> means a Cheat Engine call began and did not establish a safe next
-///         state (see <see cref="IValueScanSession.Invalidation" />): reset the session, or release it when the reset is
-///         refused. A value this version does not define reads like <see cref="Unknown" />.
+///         <see cref="Scanning" /> applies between starting and waiting on <see cref="IValueScanDetailsSession" />,
+///         including when cancellation occurs between those calls. Sample progress, wait for results or release
+///         the session to ask Cheat Engine to stop the scan. <see cref="Invalidated" /> means a Cheat Engine call
+///         began and did not establish a safe next state (see <see cref="IValueScanSession.Invalidation" />).
+///         Reset the session, or release it when the reset is refused. A value this version does not define reads
+///         like <see cref="Unknown" />.
 ///     </para>
 /// </remarks>
 [Experimental(ClientExperimentalDiagnostics.ValueScans, UrlFormat = ClientExperimentalDiagnostics.UrlFormat)]
@@ -26,7 +27,7 @@ public enum ValueScanSessionState
 	/// <summary>The session has no scan result: it accepts a first scan.</summary>
 	Created = 1,
 
-	/// <summary>A scan was started and has not completed; only the release is accepted.</summary>
+	/// <summary>A scan was started and its results have not yet been initialized.</summary>
 	Scanning = 2,
 
 	/// <summary>The last scan completed: its results can be counted and read, and a next scan or a reset is accepted.</summary>

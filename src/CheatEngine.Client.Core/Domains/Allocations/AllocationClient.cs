@@ -6,6 +6,7 @@ using CheatEngine.Client.Core.Dispatching;
 using CheatEngine.Client.Core.Infrastructure;
 using CheatEngine.Client.Results;
 using CheatEngine.SDK.Engine.Allocation;
+using CheatEngine.SDK.Engine.Objects;
 
 namespace CheatEngine.Client.Core.Domains.Allocations;
 
@@ -114,12 +115,24 @@ internal sealed class AllocationClient : IAllocationClient
 				AllocationMapping.FromUnpublishedAllocation(attempt, request.Size, AllocateOperation));
 		}
 
+		// An owner alone does not establish that the address is valid or the allocation is still held.
+		if (attempt.Kind != TargetMemoryOperationOutcomeKind.Succeeded ||
+			attempt.Effect != EngineEffectState.Applied || attempt.Address.IsZero || attempt.Compensation is not null)
+		{
+			UnpublishedRelease released = ReleaseUnpublished(region);
+			CheatEngineFailure malformed = new(CheatEngineFailureKind.InvalidHostResult, AllocateOperation,
+				"CheatEngine.SDK returned an allocation owner with inconsistent allocation details.", null,
+				CheatEngineHostEffect.Completed);
+			return new AllocateOutcome(null,
+				released.Report(malformed, AllocationMapping.Describe(attempt.Address, request.Size)));
+		}
+
 		if (cancellationToken.IsCancellationRequested)
 		{
 			// Nothing is published after a late cancellation: the new allocation is released at once.
-			LeaseReleaseOutcome released = SdkReleaseOutcomes.FromTarget(region.Release());
-			return new AllocateOutcome(null,
-				AllocationMapping.CancelledAfterAllocation(released, attempt.Address, request.Size, AllocateOperation));
+			UnpublishedRelease released = ReleaseUnpublished(region);
+			return new AllocateOutcome(null, AllocationMapping.CancelledAfterAllocation(released.Outcome,
+				attempt.Address, request.Size, AllocateOperation, released.Fault));
 		}
 
 		TargetSelectionBinding binding = default;
@@ -137,18 +150,23 @@ internal sealed class AllocationClient : IAllocationClient
 		{
 			// The activation or the target selection ended while the allocation was made: release it here, on the main
 			// thread, since no registry will.
-			LeaseReleaseOutcome released = SdkReleaseOutcomes.FromTarget(region.Release());
+			UnpublishedRelease released = ReleaseUnpublished(region);
 			if (registration is not (CheatEngineClientException or ObjectDisposedException))
 			{
 				throw;
 			}
 
-			return new AllocateOutcome(null, LeaseRegistration.Refused(lifetime, AllocateOperation, registration,
-				released, AllocationMapping.Describe(attempt.Address, request.Size)))
+			return new AllocateOutcome(null, released.RegistrationFailed(lifetime, AllocateOperation, registration,
+				AllocationMapping.Describe(attempt.Address, request.Size)))
 			{
 				Binding = binding
 			};
 		}
+	}
+
+	private static UnpublishedRelease ReleaseUnpublished(IAllocatedRegionHandle region)
+	{
+		return UnpublishedRelease.Capture(region, static owner => SdkReleaseOutcomes.FromTarget(owner.Release()));
 	}
 
 	private readonly record struct AllocateOutcome(TargetMemoryLease? Lease, CheatEngineFailure Failure)

@@ -15,14 +15,21 @@ public sealed partial class ClientCapabilityCatalogTests
 		[ClientCapabilityId.ProcessSelection.Value] = ["Q30.a", "Q31", "Q32"],
 		[ClientCapabilityId.TypedMemory.Value] = ["Q20", "Q21", "Q33"],
 		[ClientCapabilityId.PatternScanning.Value] = ["Q27", "Q28", "Q29"],
-		[ClientCapabilityId.ValueScanning.Value] = ["Q25", "Q26"],
+		[ClientCapabilityId.ValueScanning.Value] = ["Q25", "Q26", "Q54"],
 		[ClientCapabilityId.Inspection.Value] = ["Q16.b", "Q28"],
 		[ClientCapabilityId.Tables.Value] = ["Q34"],
 		[ClientCapabilityId.ProtectedLua.Value] = ["Q05", "Q16", "Q19"],
 		[ClientCapabilityId.UnsafeLuaExecution.Value] = [],
 		[ClientCapabilityId.Allocations.Value] = ["Q30.a"],
 		[ClientCapabilityId.Assembly.Value] = ["Q32"],
-		[ClientCapabilityId.AutoAssemblerPatches.Value] = ["Q35", "Q44"]
+		[ClientCapabilityId.AutoAssemblerPatches.Value] = ["Q35", "Q44"],
+		[ClientCapabilityId.AssemblyComments.Value] = ["Q49"],
+		[ClientCapabilityId.HostDiagnostics.Value] = ["Q50"],
+		[ClientCapabilityId.TableDetails.Value] = ["Q51"],
+		[ClientCapabilityId.InspectionDetails.Value] = ["Q52"],
+		[ClientCapabilityId.InstructionDetails.Value] = ["Q53"],
+		[ClientCapabilityId.PluginEvents.Value] = ["Q55"],
+		[ClientCapabilityId.LocalDebugger.Value] = ["Q56"]
 	};
 
 	[Fact]
