@@ -21,7 +21,7 @@ charter.
 A plugin references [`CheatEngine.Client`](https://www.nuget.org/packages/CheatEngine.Client), which brings this
 package at exactly its own version. The
 [CheatEngine.Client README](https://github.com/CheatEngineNet/CheatEngine.Client/blob/main/src/CheatEngine.Client/README.md)
-gives the plugin project, the requirements (`net11.0` by default or `net10.0`, C# 14, Cheat Engine 7.7 or later
+gives the plugin project, the requirements (`net11.0` by default or `net10.0`, C# 14 or C# 15 on .NET 11, Cheat Engine 7.7 or later
 on Windows x64, a direct `CheatEngine.SDK` reference in `[3.0.0, 4.0.0)`), a minimal plugin and the reference host profile.
 
 Reference `CheatEngine.Client.Abstractions` on its own only for code that depends on the contracts without an
@@ -295,7 +295,9 @@ exact host profile of the release; the documentation link of each diagnostic poi
 - **Exit:** the attribute is removed once the live scenarios Q35 (a benign patch applied then disabled, and a failing
   variant) and Q44 (the policy refusal without the opt-in) succeed on the exact host tuple the Client supports.
 
-### Not offered in 1.0
+<a id="not-offered-in-10"></a>
+
+### Outside the Client API
 
 These Cheat Engine features have no public Client contract, not even a gated placeholder:
 
@@ -312,7 +314,7 @@ These Cheat Engine features have no public Client contract, not even a gated pla
 No CheatEngine.SDK primitive backs these yet; they may arrive in a 2.x minor release once the SDK provides an owner.
 
 CheatEngine.SDK 3.0.0 also resolves addresses in Cheat Engine's own process (`EngineInspection.ResolveHostAddress`)
-and registers symbol lists (`SymbolLists`). Neither is a 1.0 goal of the Client: `IInspectionClient` resolves in the
+and registers symbol lists (`SymbolLists`). Use the SDK directly for those operations. `IInspectionClient` resolves in the
 target process only (`TryResolveAddress` with an `AddressResolutionMode`) and registers one symbol per lease.
 
 ### AOB scan semantics and limits
@@ -323,7 +325,7 @@ target process only (`TryResolveAddress` with an `AddressResolutionMode`) and re
 | Route (`PatternScanScope`)        | When (`PatternScanRouteReason`)                                                     | Answer                                                                          | Cheat Engine work and cost                                                                                                                         |
 |-----------------------------------|-------------------------------------------------------------------------------------|---------------------------------------------------------------------------------|----------------------------------------------------------------------------------------------------------------------------------------------------|
 | `GlobalHostScan`                  | No module and no range (`UnscopedRequest`)                                          | Exact matches; zero matches are `IndeterminateHostResult`                       | One global `AOBScan` over the whole target                                                                                                         |
-| `HostBoundedRange`                | A module and/or range, on a qualified local target (`ScopedRequestOnQualifiedTarget`) | Exact matches; zero matches are a factual empty result when the error text was read | An exhaustive MemScan limited to the module intersected with the range; blocks Cheat Engine's main thread and cannot be interrupted once started in 1.0 |
+| `HostBoundedRange`                | A module and/or range, on a qualified local target (`ScopedRequestOnQualifiedTarget`) | Exact matches; zero matches are a factual empty result when the error text was read | An exhaustive MemScan limited to the module intersected with the range; blocks Cheat Engine's main thread and cannot be interrupted once started |
 | `GlobalHostScanWithManagedFilter` | A module and/or range whose bounded route cannot run (`TargetIdentityNotQualified`) | Exact matches inside the module and range; a list without such a match is an empty success; a `nil` list is `IndeterminateHostResult` | One global `AOBScan` over the whole target, after the bounded scan when that scan had run; Core applies the module and range while copying |
 
 The bounded route runs when `TargetSelection.ObserveCurrent` qualifies Cheat Engine's selected target as a local process

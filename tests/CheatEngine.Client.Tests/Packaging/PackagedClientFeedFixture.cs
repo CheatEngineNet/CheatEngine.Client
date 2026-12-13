@@ -109,7 +109,7 @@ public sealed class PackagedClientFeedFixture : IAsyncLifetime
 	private static readonly JsonDocument PinnedSdkIdentity = JsonDocument.Parse("""
 		{
 		  "version": "3.0.0",
-		  "contentHashSha512": "nilxRwU9fmdBjlzmk+YA96kqK+OR56o3LzG0UyN0XuC/6nESFRy2K76t/n9TtNdod0Fx+ejoGhgQ1ZwFz2roqA==",
+		  "contentHashSha512": "xSPsFakLdqrsRofRUlw6smwBtarxeGzp6yg8rGXZWnZWlcs/V8eV1dKhzJ3lHHEKMfDJ14yCI/rdog6hUqrHTA==",
 		  "nugetOrgSignedSha512": null,
 		  "nativeBridge": { "sha256": "889dc4c231d182f9b7baa9e29880555aad949f42023dde232fe327542c3c5387" }
 		}

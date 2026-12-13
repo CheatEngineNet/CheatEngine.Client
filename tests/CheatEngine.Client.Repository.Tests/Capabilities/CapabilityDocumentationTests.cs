@@ -9,7 +9,7 @@ namespace CheatEngine.Client.Repository.Tests.Capabilities;
 ///     The documentation states what the Client build reports (audit CLI-DOC-1, A00-04, A10-05, A21-13, A21-21, A21-30):
 ///     every capability table lists each <c>ClientCapabilityId</c> once as the operational adapter that
 ///     <c>ClientCapabilityCatalog</c> declares and <c>RuntimeClient</c> composes, with its experimental id and the live
-///     scenarios its qualification gate requires, and a table with a "1.0 status" column calls exactly the experimental
+///     scenarios its qualification gate requires, and a table with an "API status" column calls exactly the experimental
 ///     APIs Experimental; the install guides state the supported host profile with its identities.
 /// </summary>
 /// <remarks>
@@ -28,8 +28,8 @@ public sealed partial class CapabilityDocumentationTests
 	private const string CoreLockFile = "src/CheatEngine.Client.Core/packages.lock.json";
 	private const string QualificationColumn = "Qualification";
 
-	/// <summary>The optional column of a plugin-author table that says what 1.0 offers for each capability.</summary>
-	private const string StatusColumn = "1.0 status";
+	/// <summary>The optional column of a plugin-author table that says what Client offers for each capability.</summary>
+	private const string StatusColumn = "API status";
 
 	private const string AvailableStatus = "Available";
 	private const string ExperimentalStatus = "Experimental";

@@ -113,6 +113,44 @@ public sealed class CheatEngineClientPluginTests
 		Assert.Throws<CheatEngineInvalidStateException>(plugin.GetRequiredClientForTest);
 	}
 
+	[Fact]
+	public void RollbackDuringIdentificationDisposesServicesWithoutStartingModulesAndAllowsRetry()
+	{
+		using CancellationTokenSource shutdown = new();
+		List<string> events = [];
+		FakeClient client = new(42);
+		RecordingCleanup cleanup = new(events);
+		DisposableModuleState state = new();
+		CapturingLoggerProvider logs = new(entry =>
+		{
+			if (entry.EventId == 20)
+			{
+				shutdown.Cancel();
+			}
+		});
+		TestPlugin plugin = CreatePlugin(events, client, cleanup, builder =>
+		{
+			builder.Logging.SetMinimumLevel(LogLevel.Trace).AddProvider(logs);
+			AddDisposableModule(builder, state);
+			builder.Client.AddModule<ResourceCleanupModule>();
+		});
+
+		Assert.Throws<CheatEngineInvalidStateException>(() => plugin.EnableForHostingTest(shutdown.Token));
+
+		Assert.Equal(["configure", "cleanup.enter", "cleanup.drain", "cleanup.exit"], events);
+		Assert.Empty(state.EnabledModuleIds);
+		Assert.Equal(0, state.ModuleDisableCount);
+		Assert.Equal(1, state.ModuleDisposeCount);
+		Assert.Equal(1, state.ProviderSingletonDisposeCount);
+		Assert.Throws<CheatEngineInvalidStateException>(plugin.GetRequiredClientForTest);
+
+		plugin.EnableForTest();
+		Assert.Single(state.EnabledModuleIds);
+		plugin.DisableForTest();
+		Assert.Equal(1, state.ModuleDisableCount);
+		Assert.Equal(2, state.ProviderSingletonDisposeCount);
+	}
+
 	[Theory]
 	[InlineData(false)]
 	[InlineData(true)]

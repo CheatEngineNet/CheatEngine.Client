@@ -6,7 +6,7 @@ plugin directory can leave a class overriding a lifecycle method that no longer 
 | Your code | What to change |
 | --- | --- |
 | A plugin derived from `CheatEngineClientPlugin` | Keep `Configure`, `OnClientEnabled` and `OnClientDisabling`. Upgrade both packages and rebuild. Hosting implements the two new SDK callbacks for you. |
-| A plugin derived directly from `CheatEnginePlugin` | Add `PluginContext context` to **both** overrides. Follow the [SDK migration guide](https://github.com/CheatEngineNet/CheatEngine.SDK/blob/1eb5bf4dff406b6539c486008c183db144567cc9/MIGRATION.md). Client remains optional. |
+| A plugin derived directly from `CheatEnginePlugin` | Add `PluginContext context` to **both** overrides. Follow the [SDK migration guide](https://github.com/CheatEngineNet/CheatEngine.SDK/blob/06acec9ec6fd3ff3c9cc01b5863f445195fd4394/MIGRATION.md). Client remains optional. |
 | A module or a service | Keep your constructor and module signatures. Check that shutdown tolerates partial initialization and that the next enable gets fresh services. |
 | An existing .NET 10 project | Keep `net10.0` for a .NET 10 host. New templates default to `net11.0`. Use `--framework net10.0` to opt in to the earlier target. |
 
@@ -71,8 +71,8 @@ Use Hosting to supply the current SDK context.
 
 - On enable, Client starts modules in registration order. A name collision fails registration by default.
 - On failed enable, Client stops the partial activation. A module whose `OnEnabled` started can be asked to
-  clean up even if it threw. Check which resources were acquired. A rollback request also aborts startup
-  when a callback returns normally.
+  clean up even if it threw. Check which resources were acquired. A rollback request prevents later modules and the plugin hook from starting
+  even when the callback returns normally.
 - On disable, stop background work when `Stopping` is cancelled. Modules shut down in reverse order.
   Client releases the registration only while it still owns the global in the same Lua state.
   A later enable receives a fresh client. Calls through the previous activation are rejected.

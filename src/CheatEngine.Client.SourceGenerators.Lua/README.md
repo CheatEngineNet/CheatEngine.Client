@@ -119,7 +119,7 @@ requires both outputs to compile together. Two CheatEngine.SDK 3.0.0 behaviours 
   form returns `false`; the generated operation reports both as a `LuaError` failure, with the SDK exception attached
   for the throwing form, and never lets the exception escape `TryExecute`. These forms cannot tell such a refusal from
   an unresolved global; the SDK Outcome form (`LuaOperationStatus`) could, but `[CheatEngineLuaOperation]` does not
-  support it in 1.0.
+  support it.
 
 `LuaOptional<T>` inputs and trailing `out` results use the Client-owned `CheatEngine.Client.Lua.LuaOptional<T>` contract. Its three
 states stay distinct: `LuaOptional.Omitted<T>()` passes no argument or represents no result, `LuaOptional.Nil<T>()`

@@ -144,7 +144,9 @@ path. Never keep the client, a lease or a target-bound value after `OnDisabling`
 The [repository README](https://github.com/CheatEngineNet/CheatEngine.Client/blob/main/README.md#the-plugin-lifecycle)
 describes the lifecycle.
 
-## What 1.0 offers
+<a id="what-10-offers"></a>
+
+## Client capabilities
 
 **Available** means a stable 2.x API with an operational implementation. **Experimental** APIs are operational too, but
 they carry an `[Experimental("CECLIENT500x")]` diagnostic and can change in a minor release until their live scenarios
@@ -153,7 +155,7 @@ capability with its evidence, and none reports the runtime state `Available` bef
 exist for the scenarios named below.
 
 <!-- capability-table:start -->
-| Capability id | Implementation | 1.0 status | What you get | Qualification |
+| Capability id | Implementation | API status | What you get | Qualification |
 |---|---|---|---|---|
 | `Client.ProcessSelection` | Operational adapter | Available | `client.Processes`: the selected target, attach, the local process catalog | Unknown until Client receipts for Q30.a, Q31 and Q32 exist |
 | `Client.TypedMemory` | Operational adapter | Available | `client.Memory`: primitives, codecs, bytes, strings, pointer chains, batches | Unknown until Client receipts for Q20, Q21 and Q33 exist |
@@ -174,11 +176,10 @@ injection, options and modules are always available. The
 is the reference for every contract, its failures and its limits, and describes each experimental API under its
 diagnostic id.
 
-**Not offered in 1.0**, not even as a gated placeholder: timers and hotkeys; the debugger and breakpoints; the speed
-hack; target-memory and file hashing; DBVM; remote execution and DLL injection; pausing, resuming or creating a process,
-and attaching to the foreground process; assembly comments; and detaching from a process. No CheatEngine.SDK primitive
-backs these yet; they may arrive in a 2.x minor release once the SDK provides an owner. IPC and remote clients, UI and
-forms, structures, Mono and IL2CPP, and advanced ABI hooks are outside the scope of 1.0 and have no public API either.
+Client does not expose timers, hotkeys, debugger controls, breakpoints, the speed hack, hashing, DBVM,
+remote execution, DLL injection or assembly comments. Process creation, suspension, resumption, foreground
+attachment and detachment also have no public Client contract.
+IPC, remote clients, forms, structures, Mono, IL2CPP and advanced ABI hooks are outside the scope of Client.
 
 ## Supported host profile
 
@@ -192,7 +193,7 @@ the scenarios the receipt records.
 | Host executable | `cheatengine-x86_64.exe` 7.7.0.10621, machine AMD64, SHA-256 `9727076da50924e4a097b49a02155e4b34759269c3017ff31375364b8826eb4d`; not the `Cheat Engine.exe` launcher and not the `cheatengine-x86_64-SSE4-AVX2.exe` variant |
 | Load profile | `managed-hostfxr`: the plugin is a framework-dependent .NET component started by Cheat Engine's nethost/hostfxr route |
 | Runtime configuration | The qualification host's `ce.runtimeconfig.json` (`net10.0`), SHA-256 `68f5d81c0a17cc5bdac40bb3d5d88a624f4d31b414f7195ad847d57b0126ac2b`, is a local modification, not an installer baseline |
-| Consumed SDK package | `CheatEngine.SDK` 3.0.0, local candidate from the SDK submodule, NuGet content hash (SHA-512, base64) `nilxRwU9fmdBjlzmk+YA96kqK+OR56o3LzG0UyN0XuC/6nESFRy2K76t/n9TtNdod0Fx+ejoGhgQ1ZwFz2roqA==` |
+| Consumed SDK package | `CheatEngine.SDK` 3.0.0, local candidate from the SDK submodule, NuGet content hash (SHA-512, base64) `xSPsFakLdqrsRofRUlw6smwBtarxeGzp6yg8rGXZWnZWlcs/V8eV1dKhzJ3lHHEKMfDJ14yCI/rdog6hUqrHTA==` |
 | SDK native bridge | `build/native/cheatengine-sdk-lua-bridge.dll`, SHA-256 `889dc4c231d182f9b7baa9e29880555aad949f42023dde232fe327542c3c5387` |
 | Client qualification | `NotExecuted` for this Client tuple until Client qualification receipts exist for it (there is no separate qualification documentation tree; receipts, when they exist, are test-owned data under the relevant `*.Repository.Tests` project) |
 
@@ -213,7 +214,7 @@ protects. Reference `CheatEngine.Client` and let it bring the others; a Client p
 same version. `CheatEngine.Client.Core` is not a standalone package: it has no public API and is published only as a
 dependency of `CheatEngine.Client.Extensions.DependencyInjection`.
 
-- **Patch releases (1.0.x)** fix behavior and documentation without changing the public API.
+- **Patch releases (2.0.x)** fix behavior and documentation without changing the public API.
 - **Minor releases (2.x)** add API without breaking code compiled against an earlier 2.x:
   - new types, members, overloads and namespaces;
   - new members on a **call-only** interface. The documentation of every public interface says whether it is

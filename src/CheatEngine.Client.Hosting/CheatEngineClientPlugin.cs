@@ -142,22 +142,18 @@ public abstract class CheatEngineClientPlugin : CheatEnginePlugin
 		try
 		{
 			Configure(builder);
+			ClientActivationLifecycle.ThrowIfRollbackRequested(shutdownToken);
 			activation = startup.Build();
+			ClientActivationLifecycle.ThrowIfRollbackRequested(shutdownToken);
 			Volatile.Write(ref _activation, activation);
 
+			// A logger or module can request SDK rollback and return normally. Stop before entering
+			// another callback. Only callbacks that actually ran should receive a matching disable.
 			LogIdentification(activation, GetType());
-			activation.Lifecycle.Enable(OnClientEnabled);
-			if (!shutdownToken.IsCancellationRequested)
-			{
-				SafeLog(activation, static (logger, epoch) => ClientHostingLog.ActivationEnabled(logger, epoch));
-			}
-
-			// A callback (including a logger) can request SDK rollback and return normally. The SDK
-			// skips OnDisable for a failed enable, so release the activation while Lua is still attached.
-			if (shutdownToken.IsCancellationRequested)
-			{
-				throw ClientExceptions.InvalidState("Client.Activate", "Rollback was requested during activation.");
-			}
+			activation.Lifecycle.Enable(OnClientEnabled, shutdownToken);
+			ClientActivationLifecycle.ThrowIfRollbackRequested(shutdownToken);
+			SafeLog(activation, static (logger, epoch) => ClientHostingLog.ActivationEnabled(logger, epoch));
+			ClientActivationLifecycle.ThrowIfRollbackRequested(shutdownToken);
 		}
 		catch (Exception enableFailure)
 		{

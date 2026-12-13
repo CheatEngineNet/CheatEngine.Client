@@ -40,7 +40,7 @@ body:
     attributes:
       label: CheatEngine.SDK contentHash
       description: The `contentHash` of the same CheatEngine.SDK entry, copied from packages.lock.json (not recomputed).
-      placeholder: nilxRwU9...qA==
+      placeholder: xSPsFakL...TA==
     validations:
       required: true
   - type: input

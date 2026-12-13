@@ -89,7 +89,7 @@ result.
 | Host executable | `cheatengine-x86_64.exe` 7.7.0.10621, machine AMD64, SHA-256 `9727076da50924e4a097b49a02155e4b34759269c3017ff31375364b8826eb4d`; not the `Cheat Engine.exe` launcher and not the `cheatengine-x86_64-SSE4-AVX2.exe` variant |
 | Load profile | `managed-hostfxr`: the plugin is a framework-dependent .NET component started by Cheat Engine's nethost/hostfxr route |
 | Runtime configuration | The qualification host's `ce.runtimeconfig.json` (`net10.0`), SHA-256 `68f5d81c0a17cc5bdac40bb3d5d88a624f4d31b414f7195ad847d57b0126ac2b`, is a local modification, not an installer baseline |
-| Consumed SDK package | `CheatEngine.SDK` 3.0.0, local candidate from the SDK submodule, NuGet content hash (SHA-512, base64) `nilxRwU9fmdBjlzmk+YA96kqK+OR56o3LzG0UyN0XuC/6nESFRy2K76t/n9TtNdod0Fx+ejoGhgQ1ZwFz2roqA==` |
+| Consumed SDK package | `CheatEngine.SDK` 3.0.0, local candidate from the SDK submodule, NuGet content hash (SHA-512, base64) `xSPsFakLdqrsRofRUlw6smwBtarxeGzp6yg8rGXZWnZWlcs/V8eV1dKhzJ3lHHEKMfDJ14yCI/rdog6hUqrHTA==` |
 | SDK native bridge | `build/native/cheatengine-sdk-lua-bridge.dll`, SHA-256 `889dc4c231d182f9b7baa9e29880555aad949f42023dde232fe327542c3c5387` |
 | Client qualification | `NotExecuted` for this Client tuple until Client qualification receipts exist for it (there is no separate qualification documentation tree; receipts, when they exist, are test-owned data under the relevant `*.Repository.Tests` project) |
 

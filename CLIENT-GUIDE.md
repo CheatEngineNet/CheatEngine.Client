@@ -241,7 +241,7 @@ public contracts ─────────────────────
 |-------------------------------------------------------------------------------------------------------------------------|-------------------------------------------------------------------|--------------------------------------------------------|
 | [`CheatEngine.Client`](src/CheatEngine.Client/README.md)                                                                | Umbrella package for the high-level fluent and hosting experience | Building a normal plugin                               |
 | [`CheatEngine.Client.Hosting`](src/CheatEngine.Client.Hosting/README.md)                                               | `CheatEngineClientPlugin` and one-provider-per-activation host    | Hosting a plugin (the supported composition root)      |
-| [`CheatEngine.Client.Extensions.DependencyInjection`](src/CheatEngine.Client.Extensions.DependencyInjection/README.md) | Hosting's composition layer: DI registrations and options         | Only through Hosting in 1.0 (standalone unsupported)   |
+| [`CheatEngine.Client.Extensions.DependencyInjection`](src/CheatEngine.Client.Extensions.DependencyInjection/README.md) | Hosting's composition layer: DI registrations and options         | Through Hosting only   |
 | [`CheatEngine.Client.Fluent`](src/CheatEngine.Client.Fluent/README.md)                                                 | Immutable fluent memory and AOB builders                          | Depending only on fluent request construction          |
 | [`CheatEngine.Client.Abstractions`](src/CheatEngine.Client.Abstractions/README.md)                                     | Contracts, requests, failures, and value vocabulary               | Referencing contracts without an implementation        |
 | [`CheatEngine.Client.Core`](src/CheatEngine.Client.Core/README.md)                                                     | SDK-facing implementation                                         | Normally composed through DI, not called directly      |
@@ -260,7 +260,7 @@ time no capability reports the state `Available` before Client qualification rec
 row.
 
 <!-- capability-table:start -->
-| Capability id | Implementation | 1.0 status | Boundary | Qualification |
+| Capability id | Implementation | API status | Boundary | Qualification |
 |---|---|---|---|---|
 | `Client.ProcessSelection` | Operational adapter | Available | Snapshot and attachment state are re-read through the active host | Unknown until Client receipts for Q30.a, Q31 and Q32 exist |
 | `Client.TypedMemory` | Operational adapter | Available | Built-in primitives (8- to 64-bit integers, float, double, Address) plus codecs passed with each request; strings and byte ranges are bounded | Unknown until Client receipts for Q20, Q21 and Q33 exist |
@@ -276,21 +276,21 @@ row.
 <!-- capability-table:end -->
 
 The activation lifecycle, main-thread dispatch, runtime facts, dependency injection, options and modules are always
-available. IPC, remote clients, UI/forms, structures, Mono/IL2CPP, and advanced ABI hooks remain outside 1.0 and have no
+available. IPC, remote clients, UI/forms, structures, Mono/IL2CPP, and advanced ABI hooks remain outside Client and have no
 placeholder public API. The capability table above is the current public-surface contract; the
 [Abstractions README](src/CheatEngine.Client.Abstractions/README.md#capability-boundary) states the runtime evidence of
 each capability.
 
-### Not offered in 1.0
+<a id="not-offered-in-10"></a>
 
-These Cheat Engine features have no public Client contract, not even a gated placeholder: timers and hotkeys; the
-debugger and breakpoints; the speed hack; target-memory and file hashing; DBVM; remote execution and DLL injection;
-pausing, resuming or creating a process, and attaching to the foreground process; assembly comments; and detaching from
-a process. No CheatEngine.SDK primitive backs these yet; they may arrive in a 2.x minor release once the SDK provides
-an owner.
+### Outside the Client API
+
+Client does not expose timers, hotkeys, debugger controls, breakpoints, the speed hack, hashing, DBVM,
+remote execution, DLL injection or assembly comments. Process creation, suspension, resumption, foreground
+attachment and detachment also have no public Client contract.
 
 CheatEngine.SDK 3.0.0 also resolves addresses in Cheat Engine's own process (`EngineInspection.ResolveHostAddress`)
-and registers symbol lists (`SymbolLists`). Neither is a 1.0 goal of the Client: `IInspectionClient` resolves in the
+and registers symbol lists (`SymbolLists`). Use the SDK directly for those operations. `IInspectionClient` resolves in the
 target process only and registers one symbol per lease.
 
 ## Versioning and compatibility
@@ -310,7 +310,7 @@ The .NET 11 update retains the .NET 10 target and adds no deprecation warnings. 
 documentation for IntelliSense. Keep existing plugins on `net10.0` while their host uses .NET 10. When moving
 to .NET 11, update the host and the project target together and restore all Client packages at the same version.
 
-- **Patch releases (1.0.x)** fix behavior and documentation without changing the public API.
+- **Patch releases (2.0.x)** fix behavior and documentation without changing the public API.
 - **Minor releases (2.x)** add API without breaking code compiled against an earlier 2.x:
   - new types, members, overloads and namespaces;
   - new members on a **call-only** interface. The documentation of every public interface says whether it is

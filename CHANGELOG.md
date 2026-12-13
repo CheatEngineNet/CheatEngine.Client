@@ -38,7 +38,8 @@ ship.
   and `OnClientDisabling` in Client plugins. Plugins derived directly from `CheatEnginePlugin` must add
   `PluginContext context` to both overrides.
 - Each enable owns a fresh service provider and scope. Client services retain that enable's context.
-  A rollback request during startup cancels the activation even when the callback returns normally.
+  A rollback request during startup prevents the next module or plugin hook from starting,
+  even when the callback that requested rollback returns normally.
   Discard services after disable and make cleanup safe for partially started modules.
 - The source-built `ceplugin` template defaults to .NET 11. For a .NET 10 host, run
   `dotnet new ceplugin --name MyPlugin --framework net10.0`. The published 1.2.0 template targets .NET 10.
