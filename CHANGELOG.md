@@ -25,17 +25,32 @@ ship.
 
 ### Added
 
-- Client packages include .NET 11 and .NET 10 assemblies. The plugin profile accepts both targets.
+- The runtime packages and plugin build profile support both `net11.0` and `net10.0`. Keep all
+  `CheatEngine.Client*` packages on the same version. Existing .NET 10 projects can keep their target.
 
 ### Changed
 
-- Runtime projects now live under `src/`, alongside the Client facade.
-
-- New `ceplugin` projects default to `net11.0`. Use `--framework net10.0` for a host configured for .NET 10.
+- The source-built `ceplugin` template defaults to .NET 11. For a .NET 10 host, run
+  `dotnet new ceplugin --name MyPlugin --framework net10.0`. The published 1.2.0 template targets .NET 10.
+  Follow the [quick start](README.md#quick-start) to build the .NET 11 template and use the local feed.
+- Module shutdown now uses one reverse traversal for each cleanup phase. The callback contracts and order
+  stay the same. A module whose enable callback started can receive cleanup callbacks even if it threw.
+  Make sure cleanup tolerates partial initialization.
 
 ### Security
 
 ### Deployment
+
+- **NuGet consumers** can keep their existing package references and namespaces. The SDK package dependency
+  remains at 2.0.2. The SDK submodule revision applies to source builds.
+- **Source builds** now use `src/` for all runtime projects. Change direct paths such as
+  `libs/CheatEngine.Client.Core/CheatEngine.Client.Core.csproj` to
+  [`src/CheatEngine.Client.Core/CheatEngine.Client.Core.csproj`](src/CheatEngine.Client.Core/CheatEngine.Client.Core.csproj).
+  Update scripts and solution filters that still refer to `libs/`.
+- Run `git submodule update --init --recursive` and `dotnet restore CheatEngine.Client.slnx --locked-mode`
+  from the checkout root with .NET SDK `11.0.101`. If you override `CheatEngineSdkSourceRoot`, point it at
+  the SDK checkout root. Client detects both the new `src/` layout and the previous `libs/` layout.
+  See the [Client guide](CLIENT-GUIDE.md) for separate .NET 10 and .NET 11 source lock directories.
 
 ## [1.2.0] - 2026-12-10
 

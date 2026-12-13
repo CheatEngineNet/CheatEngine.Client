@@ -209,8 +209,10 @@ not pinned to a full commit SHA with a version comment, a checkout that keeps cr
 reserved list.
 
 These workflows are advisory, never required: CodeQL, OpenSSF Scorecard, the online zizmor audits and the NuGet
-dependency snapshot submission (`Dependency submission`, which runs the GitHub Component Detection action against the
-locked restore).
+dependency snapshot submission (`Dependency submission`). After a locked restore, a read-only job runs the same
+checksum-verified Microsoft Component Detection tool used by the SDK. It maps NuGet packages and dependency edges,
+keeping .NET SDK and target framework labels out of the package list. A separate job verifies the snapshot's
+commit, ref and correlator before submitting it.
 
 ### Static analysis with Sonda
 

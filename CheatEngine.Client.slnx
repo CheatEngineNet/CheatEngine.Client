@@ -21,6 +21,7 @@
   <Folder Name="/eng/">
     <File Path="eng/CheatEngineSdk.props" />
     <File Path="eng/Convert-SondaCoverage.ps1" />
+    <File Path="eng/New-DependencySnapshot.ps1" />
     <File Path="eng/SdkSourcePlugin.props" />
     <File Path="eng/Shipping.props" />
     <File Path="eng/SourceSdkIdentity.targets" />
