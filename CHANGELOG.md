@@ -42,6 +42,12 @@ ship.
 
 ### Deployment
 
+- **Plugin authors** can keep existing calls. The XML docs now explain how to preserve embedded NULs.
+  For a length-delimited UTF-16 field, read or write the exact encoded bytes and decode with
+  `Encoding.Unicode`. Cheat Engine's text operations can stop at the first NUL.
+- **Maintainers** can run S2 and both S5 sessions without manually toggling plugins. Start with an empty
+  plugin list on a disposable qualification profile. The driver requires observed state changes and
+  restores the saved settings. See the [live test guide](tests/CheatEngine.Client.Tests/README.md#live-qualification).
 - **Generator and template projects** now sit beside the runtime projects. Change project paths from
   `source-generators/CheatEngine.Client.SourceGenerators.Lua/` to
   [`src/CheatEngine.Client.SourceGenerators.Lua/`](https://github.com/CheatEngineNet/CheatEngine.Client/tree/main/src/CheatEngine.Client.SourceGenerators.Lua) and from

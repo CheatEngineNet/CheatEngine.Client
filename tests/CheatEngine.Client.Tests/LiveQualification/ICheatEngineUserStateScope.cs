@@ -9,6 +9,9 @@ internal interface ICheatEngineUserStateScope : IDisposable
 		get;
 	}
 
+	/// <summary>Stages only the session's disabled fixture rows inside the backed-up settings scope.</summary>
+	public void StageDisabledPlugins(string session, IReadOnlyList<string> paths);
+
 	/// <summary>Restores the backup and verifies it; throws when the restored state differs.</summary>
 	public void Restore();
 }

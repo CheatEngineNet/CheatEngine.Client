@@ -1,5 +1,6 @@
 using System.Collections.Immutable;
 using System.Diagnostics.CodeAnalysis;
+using System.Text;
 
 using CheatEngine.Client.Core.Domains;
 using CheatEngine.Client.Core.Tests.TestSupport;
@@ -129,6 +130,21 @@ public sealed class MemoryClientTests
 			Assert.Equal(CheatEngineFailureKind.OperationRejected, failure.Kind);
 			Assert.Equal(CheatEngineHostEffect.NotStarted, failure.HostEffect);
 		}
+	}
+
+	[Fact]
+	[Trait("Qualification", "Q20")]
+	public void ExactByteReadPreservesUtf16TextBeyondAnEmbeddedNul()
+	{
+		// A length-delimited UTF-16LE field followed by data belonging to the next field.
+		ByteReadPort port = new([0x41, 0x00, 0x00, 0x00, 0x42, 0x00, 0xE9, 0x00, 0xFF], MemoryAccessFailure.None);
+
+		bool succeeded = CreateClient(port).TryReadBytes(new MemoryBytesReadRequest(0x406000, 8),
+			out ImmutableArray<byte> bytes, out CheatEngineFailure failure, TestContext.Current.CancellationToken);
+
+		Assert.True(succeeded);
+		Assert.Equal(default, failure);
+		Assert.Equal("A\0Bé", Encoding.Unicode.GetString(bytes.AsSpan()));
 	}
 
 	[Fact]

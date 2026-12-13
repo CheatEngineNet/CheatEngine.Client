@@ -137,8 +137,20 @@ internal static partial class LiveSandboxSession
 			}
 
 			CheatEngineInstallation.CopyTo(inputs.CheatEngineDirectory, layout.CheatEngineDirectory, profile, PortableExecutableInspector.Instance);
+			// CE Share replaces loadTable and can perform account operations. Exercise CE's file API
+			// in S1 only after verifying the copy, without running the optional sharing integration.
+			string share = Path.Combine(layout.CheatEngineDirectory, CheatEngineInstallation.AutorunFolder, "ceshare.lua");
+			if (plan.Setup.TableRoot && File.Exists(share))
+			{
+				File.Move(share, Path.Combine(sessionDirectory, "ceshare.lua"));
+			}
+
 			TemplateBundle? template = await BuildBundlesAsync(plan.Setup, feed, Path.Combine(sessionDirectory, "plugins"), bundles);
 			RecordBundleFacts(feed, bundles, template, facts);
+			if (plan.Checklist.Count > 0)
+			{
+				scope.StageDisabledPlugins(plan.Session, plan.Checklist.Select(bundle => bundles[bundle].EntryAssemblyPath).ToArray());
+			}
 
 			Dictionary<string, LaunchedTarget> targets = new(StringComparer.Ordinal);
 			Process? host = null;
@@ -364,6 +376,19 @@ internal static partial class LiveSandboxSession
 		TemplateBundle? template)
 	{
 		string module = plan.Setup.Targets.Count > 0 ? plan.Setup.Targets[0].Executable : string.Empty;
+		// WOW64 can enumerate the tutorial executable twice. Use a uniquely named x86 image that
+		// the tutorial already imports. Never choose between duplicate rows or load another module.
+		string moduleDirectory = layout.CheatEngineDirectory;
+		if (module == CheatEngineProfile.Target32)
+		{
+			module = "kernel32.dll";
+			moduleDirectory = Environment.GetFolderPath(Environment.SpecialFolder.SystemX86);
+			if (string.IsNullOrEmpty(moduleDirectory) || !targets["A"].ModulesAtStart.Contains(module, StringComparer.Ordinal))
+			{
+				throw new InvalidOperationException("The WOW64 tutorial's x86 module fixture is unavailable.");
+			}
+		}
+
 		string? fileAsProcess = null;
 		if (plan.Setup.FileAsProcessCopy)
 		{
@@ -376,7 +401,7 @@ internal static partial class LiveSandboxSession
 			targets.ToDictionary(static pair => pair.Key, static pair => pair.Value.ProcessId, StringComparer.Ordinal),
 			bundles.ToDictionary(static pair => pair.Key, static pair => pair.Value.EntryAssemblyPath),
 			module,
-			module.Length == 0 ? string.Empty : HeaderPattern(Path.Combine(layout.CheatEngineDirectory, module)),
+			module.Length == 0 ? string.Empty : HeaderPattern(Path.Combine(moduleDirectory, module)),
 			RandomPattern(),
 			RandomNumberGenerator.GetInt32(0x1000_0000, int.MaxValue),
 			RandomNumberGenerator.GetInt32(0x1000_0000, int.MaxValue),

@@ -29,6 +29,7 @@ public sealed class EvaluatorTests
 	[Theory]
 	[InlineData("bytes-with-nul", true)]
 	[InlineData("utf8-multibyte", false)]
+	[InlineData("utf16-text", false)]
 	[InlineData("utf16-with-nul", false)]
 	public void OnlyByteRoundTripsCanOmitTextEquality(string kind, bool expected)
 	{
@@ -37,6 +38,24 @@ public sealed class EvaluatorTests
 
 		Assert.Equal(expected ? ReceiptStatus.Passed : ReceiptStatus.Failed,
 			check.Evaluate(Evidence(("roundtrip-" + kind, MissingText))).Status);
+	}
+
+	[Theory]
+	[InlineData("utf8-multibyte", "HostString", true, true)]
+	[InlineData("utf16-text", "HostString", true, true)]
+	[InlineData("utf16-text", "Utf16Bytes", true, false)]
+	[InlineData("utf16-with-nul", "Utf16Bytes", true, true)]
+	[InlineData("utf16-with-nul", "HostString", true, false)]
+	[InlineData("utf16-with-nul", "Utf16Bytes", false, false)]
+	public void TextRoundTripsRequireTheDeclaredSourceAndExactText(string kind, string source, bool textEqual,
+		bool expected)
+	{
+		QualificationCheck check = Check("Q20", "S1", kind);
+		string result = """{"ok":true,"bytesEqual":true,"originalRestored":true,"textRead":true""" +
+						$$""","textSource":"{{source}}","textEqual":{{(textEqual ? "true" : "false")}}}""";
+
+		Assert.Equal(expected ? ReceiptStatus.Passed : ReceiptStatus.Failed,
+			check.Evaluate(Evidence(("roundtrip-" + kind, result))).Status);
 	}
 
 	[Fact]
@@ -206,22 +225,26 @@ public sealed class EvaluatorTests
 	}
 
 	[Fact]
-	public void AnOperatorStepTheDriverDidNotSeeDoneKeepsItsCheckNotExecuted()
+	public void AToggleMustRecordTheObservedTransitionAndErrorsFail()
 	{
 		QualificationCheck check = Check("Q16", "S2", "kept-function-dies");
 
 		CheckResult skipped = check.Evaluate(Evidence(("toggle-disable", "skipped by the operator: Operator: untick it"),
 			("kept-function-after-disable", """{"ok":true}"""), notExecuted: ["toggle-disable"]));
-		CheckResult failedPrompt = check.Evaluate(Evidence(("toggle-disable", "attempt to call a nil value"),
+		CheckResult failedToggle = check.Evaluate(Evidence(("toggle-disable", "attempt to call a nil value"),
 			("kept-function-after-disable", """{"ok":true}"""), errors: ["toggle-disable"]));
-		CheckResult ran = check.Evaluate(Evidence(("toggle-disable", "disabled"), ("kept-function-after-disable", "dead activation"),
-			errors: ["kept-function-after-disable"]));
+		CheckResult wrongError = check.Evaluate(Evidence([("toggle-disable", "disabled"), ("keep-function", "kept"),
+			("kept-function-after-disable", "attempt to call a nil value")], ["kept-function-after-disable"], [], [], null));
+		CheckResult ran = check.Evaluate(Evidence([("toggle-disable", "disabled"), ("keep-function", "kept"),
+			("kept-function-after-disable", "Lua function registration has expired")],
+			["kept-function-after-disable"], [], [], null));
 
 		Assert.Equal(ReceiptStatus.NotExecuted, skipped.Status);
-		Assert.Contains("toggle-disable was not performed (NotExecuted: skipped by the operator", skipped.Observation,
+		Assert.Contains("toggle-disable: skipped by the operator", skipped.Observation,
 			StringComparison.Ordinal);
-		Assert.Equal(ReceiptStatus.NotExecuted, failedPrompt.Status);
-		Assert.Contains("toggle-disable was not performed (Error:", failedPrompt.Observation, StringComparison.Ordinal);
+		Assert.Equal(ReceiptStatus.Failed, failedToggle.Status);
+		Assert.Contains("toggle-disable: error", failedToggle.Observation, StringComparison.Ordinal);
+		Assert.Equal(ReceiptStatus.Failed, wrongError.Status);
 		Assert.Equal(ReceiptStatus.Passed, ran.Status);
 	}
 
@@ -232,16 +255,37 @@ public sealed class EvaluatorTests
 		const string Reported = """{"ok":true,"plugin":{"active":true},"ledger":["#2 configure fault=Configure reason=Selected","#2 configure.threw InvalidOperationException"]}""";
 		(string Step, string Value)[] steps =
 		[
-			("toggle-disable-for-fault", "disabled"), ("toggle-enable-faulted", "confirmed by the operator"),
+			("toggle-disable-for-fault", "disabled"), ("toggle-enable-faulted", "enable-failed"),
 			("toggle-enable-after-fault", "enabled"), ("status-after-fault", Reported)
 		];
 
 		Assert.Equal(ReceiptStatus.Passed, check.Evaluate(Evidence(steps)).Status);
 		Assert.Equal(ReceiptStatus.NotExecuted, check.Evaluate(Evidence([.. steps.Skip(1)])).Status);
+		Assert.Equal(ReceiptStatus.Failed, check.Evaluate(Evidence([steps[0], ("toggle-enable-faulted", "enabled"), .. steps[2..]])).Status);
 		Assert.Equal(ReceiptStatus.NotExecuted,
 			check.Evaluate(Evidence(steps, [], ["toggle-enable-after-fault"], [], null)).Status);
 		Assert.Equal(ReceiptStatus.Failed, check.Evaluate(Evidence([.. steps[..3], ("status-after-fault",
 			Reported.Replace("configure.threw", "configure", StringComparison.Ordinal))])).Status);
+	}
+
+	[Fact]
+	public void FileSelectionRequiresBothIndependentObservationsAndAnExactHeaderFallback()
+	{
+		QualificationCheck backend = Check("Q32", "S3", "file-as-process-backend");
+		const string File = """{"failure":{"kind":"TargetIdentityUnavailable","hostEffect":"Completed"},"runtime":{"backend":"FileAsProcess"}}""";
+		Assert.Equal(ReceiptStatus.Passed, backend.Evaluate(Evidence(("runtime-file-as-process", File))).Status);
+		Assert.Equal(ReceiptStatus.Failed, backend.Evaluate(Evidence(("runtime-file-as-process",
+			File.Replace("Completed", "NotStarted", StringComparison.Ordinal)))).Status);
+		Assert.Equal(ReceiptStatus.Failed, backend.Evaluate(Evidence(("runtime-file-as-process",
+			File.Replace("FileAsProcess", "Unknown", StringComparison.Ordinal)))).Status);
+
+		QualificationCheck fallback = Check("Q28", "S3", "file-as-process-fallback");
+		const string Result = """
+			{"request":{"fileHeader":true},"checks":{"onlyFileHeader":true},"route":{"scope":"GlobalHostScanWithManagedFilter","reason":"TargetIdentityNotQualified","targetIdentityVerified":false}}
+			""";
+		Assert.Equal(ReceiptStatus.Passed, fallback.Evaluate(Evidence(("aob-range-unidentified", Result))).Status);
+		Assert.Equal(ReceiptStatus.Failed, fallback.Evaluate(Evidence(("aob-range-unidentified",
+			Result.Replace("onlyFileHeader", "missing", StringComparison.Ordinal)))).Status);
 	}
 
 	[Fact]
@@ -318,6 +362,23 @@ public sealed class EvaluatorTests
 		Assert.Equal(ReceiptStatus.Failed, check.Evaluate(Evidence([("status", Status(Hosting + "," +
 			Core.Replace("1.0.0", "1.0.0-rc.1", StringComparison.Ordinal)))], [], [], [], facts)).Status);
 		Assert.Equal(ReceiptStatus.NotExecuted, check.Evaluate(Evidence(("status", Status(Hosting + "," + Core)))).Status);
+	}
+
+	[Theory]
+	[InlineData("true", "true", "true", true)]
+	[InlineData("false", "true", "true", false)]
+	[InlineData("true", "false", "true", false)]
+	[InlineData("true", "true", "false", false)]
+	public void TrustedLoadMustReplaceTheUnsavedRecordChange(string marked, string loaded, string restored, bool passes)
+	{
+		QualificationCheck check = Check("Q34", "S1", "table-file-round-trip");
+		SessionEvidence evidence = Evidence(
+			("table-save", """{"saved":true,"fileExists":true}"""),
+			("table-mark-unsaved", marked),
+			("table-load", "{\"loaded\":" + loaded + "}"),
+			("table-verify-restored", restored));
+
+		Assert.Equal(passes ? ReceiptStatus.Passed : ReceiptStatus.Failed, check.Evaluate(evidence).Status);
 	}
 
 	[Fact]

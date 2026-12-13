@@ -10,7 +10,7 @@ namespace CheatEngine.Client.Tests.LiveQualification;
 
 /// <summary>
 ///     The session plans S1 to S6 as reviewed data: each driver renders with valid, unique steps in the reviewed order,
-///     calls only functions the harness declares, never attempts an unproven plugin toggle, and names every step its
+///     calls only functions the harness declares, toggles only staged fixture plugins, and names every step its
 ///     checks read, and each session's setup matches what its scenarios need.
 /// </summary>
 [SupportedOSPlatform("windows")]
@@ -23,13 +23,15 @@ public sealed partial class SessionPlanTests
 	{
 		["S1"] = "main-form open-process opened-process scratch-allocation load-plugin harness-ready status runtime " +
 				 "scratch-digest-before capabilities-probe scratch-digest-after target-declare roundtrip-bytes-with-nul " +
-				 "roundtrip-utf8-multibyte roundtrip-utf16-with-nul roundtrip-int32-minus-one roundtrip-uint32-max " +
+				 "roundtrip-utf8-multibyte roundtrip-utf16-text roundtrip-utf16-with-nul " +
+				 "roundtrip-int32-minus-one roundtrip-uint32-max " +
 				 "roundtrip-int64-limits roundtrip-address-above-4gib batch-partial pointer-size-4 runtime-pointer-4 " +
 				 "pointer-width-refusal pointer-size-8 runtime-pointer-8 instructions aob-known aob-absent aob-module " +
 				 "aob-module-absent aob-limit aob-cancel value-scan-first value-scan-next value-scan-reset value-scan-release " +
 				 "value-scan-decimals allocation-allocate allocation-state allocation-release aa-check aa-apply aa-release " +
 				 "aa-apply-failing table-create table-destroy-record table-probe-destroyed table-create-again table-save " +
-				 "table-load table-probe-loaded table-save-outside symbol-register symbol-state-registered symbol-release " +
+				 "table-mark-unsaved table-load table-probe-loaded table-verify-restored table-save-outside " +
+				 "symbol-register symbol-state-registered symbol-release " +
 				 "symbol-state-released worker-start worker-result worker-probe-global integer-exact integer-float-below " +
 				 "integer-float-2p53 address-exact address-float-2p53 logs settings-probe clear-address-list",
 		["S2"] = "main-form open-process opened-process load-plugin harness-ready status capabilities-policy " +
@@ -41,7 +43,7 @@ public sealed partial class SessionPlanTests
 				 "allocation-state-on-b allocation-release-on-b value-scan-state-on-b value-scan-release-on-b aa-state-on-b " +
 				 "aa-release-on-b open-process-a-again opened-process-a-again runtime-back-on-a allocation-state-back-on-a " +
 				 "allocation-allocate-new allocation-release-new open-file-as-process runtime-file-as-process " +
-				 "allocation-unidentified value-scan-unidentified aob-module-unidentified clear-address-list",
+				 "allocation-unidentified value-scan-unidentified aob-range-unidentified clear-address-list",
 		["S4"] = "main-form open-process opened-process scratch-allocation load-plugin harness-ready target-declare runtime " +
 				 "roundtrip-int64-limits roundtrip-address-above-4gib aob-module aob-module-absent instructions " +
 				 "clear-address-list",
@@ -64,7 +66,7 @@ public sealed partial class SessionPlanTests
 		["S1"] = "main-form open-process opened-process scratch-allocation load-plugin harness-ready target-declare " +
 				 "pointer-size-4 pointer-size-8 table-create table-destroy-record table-create-again worker-start " +
 				 "settings-probe clear-address-list",
-		["S2"] = "main-form open-process opened-process load-plugin harness-ready status keep-function write-configure-fault " +
+		["S2"] = "main-form open-process opened-process load-plugin harness-ready status write-configure-fault " +
 				 "restore-disabling-fault clear-address-list",
 		["S3"] = "main-form open-process-a scratch-allocation load-plugin harness-ready target-declare allocation-allocate " +
 				 "value-scan-first aa-apply open-process-b open-process-a-again allocation-allocate-new open-file-as-process " +
@@ -111,25 +113,38 @@ public sealed partial class SessionPlanTests
 	}
 
 	[Fact]
-	public void PluginTogglesAreOperatorStepsNeverAttempted()
+	public void SettingsActionsUseOnlyStagedFixturesAndRequireAnObservedExportChange()
 	{
 		foreach (QualificationSessionPlan plan in SessionPlans.All)
 		{
 			IReadOnlyList<LuaDriverStep> steps = plan.Driver(Context(plan));
-			Assert.All(steps.Where(static step => step.Name.StartsWith("toggle-", StringComparison.Ordinal)), static step =>
-			{
-				Assert.Equal(LuaDriverStepKind.Operator, step.Kind);
-				Assert.StartsWith("Operator: in Edit > Settings > Plugins, ", step.Prompt, StringComparison.Ordinal);
-				Assert.Equal(LuaDriverScript.OperatorAttempts, step.Attempts);
-			});
-			Assert.All(steps.Where(static step => step.Kind == LuaDriverStepKind.Operator),
-				static step => Assert.StartsWith("toggle-", step.Name, StringComparison.Ordinal));
+			Assert.DoesNotContain(steps, static step => step.Kind == LuaDriverStepKind.Operator);
 			string rendered = LuaDriverScript.RenderSteps(plan.Session, TranscriptPath, steps);
-			Assert.DoesNotContain("Checked", rendered, StringComparison.Ordinal);
-			Assert.DoesNotContain("ModalResult", rendered, StringComparison.Ordinal);
-			Assert.DoesNotContain("getSettingsForm", string.Concat(steps.Where(static step => step.Kind == LuaDriverStepKind.Operator)
-				.Select(static step => step.Body)), StringComparison.Ordinal);
+			if (plan.Checklist.Count == 0)
+			{
+				Assert.DoesNotContain("changeFixture(", rendered, StringComparison.Ordinal);
+				continue;
+			}
+
+			if (plan == SessionPlans.S2)
+			{
+				Assert.Contains("local id = loadPlugin(", rendered, StringComparison.Ordinal);
+				Assert.Contains("id == nil and _G[exported] == nil", rendered, StringComparison.Ordinal);
+			}
+			Assert.Contains("fixture export survived disable", rendered, StringComparison.Ordinal);
+			Assert.Contains("duplicate fixture row", rendered, StringComparison.Ordinal);
+			foreach (SessionBundle bundle in plan.Checklist)
+			{
+				string file = PluginChecklist.FileName(bundle);
+				Assert.Contains(steps, step => step.Body.Contains(file, StringComparison.Ordinal) &&
+											   step.Body.EndsWith("\"enable\")", StringComparison.Ordinal));
+				Assert.Contains(steps, step => step.Body.Contains(file, StringComparison.Ordinal) &&
+											   step.Body.EndsWith("\"disable\")", StringComparison.Ordinal));
+			}
 		}
+
+		Assert.Throws<ArgumentOutOfRangeException>(() => PluginChecklist.FileName(SessionBundle.SdkNeighbour));
+		Assert.Throws<ArgumentOutOfRangeException>(() => PluginChecklist.FileName(SessionBundle.PluginCollision));
 	}
 
 	[Fact]
@@ -279,7 +294,14 @@ public sealed partial class SessionPlanTests
 		StringBuilder transcript = new();
 		foreach (string step in steps.Where(step => step != without))
 		{
-			transcript.Append("R\t").Append(step).Append("\tok\t\"{}\"\n");
+			string value = step switch
+			{
+				"toggle-enable-faulted" => "enable-failed",
+				"toggle-enable" or "toggle-enable-after-fault" => "enabled",
+				_ when step.StartsWith("toggle-disable", StringComparison.Ordinal) => "disabled",
+				_ => "{}"
+			};
+			transcript.Append("R\t").Append(step).Append("\tok\t\"").Append(value).Append("\"\n");
 		}
 
 		SessionEvidence evidence = new(TranscriptParser.Parse(Encoding.UTF8.GetBytes(transcript.Append("DONE\n").ToString())),

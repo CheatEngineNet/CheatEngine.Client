@@ -157,8 +157,8 @@ One session runs in this order:
    - it takes a recursive snapshot of `HKCU\Software\Cheat Engine` (every value name, type and raw data, every subkey)
      into `<run>/hkcu-backup.json`, reads it back, and copies `%APPDATA%\Cheat Engine` to `<run>/appdata-backup/` with
      its listing in `<run>/appdata-backup.json`; a value type it cannot restore exactly stops the session;
-   - it writes the crash marker `<run root>/registry-restore-pending.json`, naming those backups, and only then
-     neutralizes the operator's plugin list for the session;
+   - it writes the crash marker `<run root>/registry-restore-pending.json`, naming those backups, before staging
+     any temporary settings. S2 and S5 refuse a populated plugin list;
    - after the session it deletes the key tree, recreates it from the snapshot and proves it equal, does the same for
      the folder, and removes the marker only after both are verified;
    - a marker found when a session begins means a previous run crashed: the guard restores and verifies that run's
@@ -170,7 +170,8 @@ One session runs in this order:
    `<run>/ce` and verified again.
 4. `PluginBundleBuilder` compiles the harness sources in an isolated consumer outside any repository, against the
    packed `CheatEngine.Client` of `CHEATENGINE_CLIENT_PACKAGE_SOURCE` and `CheatEngine.SDK` from nuget.org
-   (`PackagedClientFeedFixture`), and deploys the complete closure to `<run>/plugins/<name>`.
+   (`PackagedClientFeedFixture`), and deploys the complete closure under `<run>/sessions/<session>/plugins/`
+   for the recorded sessions.
 5. `TargetLauncher` starts the sandbox's gtutorial after checking its hash, and records its process id, start time and
    modules; no `speedhack`, `allochook`, `luaclient`, `vehdebug` or `dbk` module may appear in it (Q45).
 6. `AuthorizationManifestWriter` writes the `ce77-live-probe-v1` manifest: the pinned host, the target's process id and
@@ -179,13 +180,9 @@ One session runs in this order:
    writes `liveprobe.fault.json` next to the plugin.
 7. `LuaDriverScript` generates `<run>/ce/autorun/zz_cheatengine_client_qualification.lua`: a `createTimer` state machine
    on the main thread, one step per tick, each under `pcall`. It waits for the main form, opens the target, loads the
-   plugin, waits for the harness functions, calls them, inspects the settings form read-only, clears the address list,
-   writes `DONE` and calls `closeCE()`. Each step appends `R<TAB>step<TAB>ok|error|notexecuted<TAB>%q` to the transcript.
-   Until the spike proves that `getSettingsForm()` can perform them, the plugin toggles through Settings > Plugins are
-   operator steps (plan A12): a window that leaves Cheat Engine usable shows the prompt, and the driver waits up to 90
-   seconds for the plugin's function to disappear after a disable or come back after an enable, or, for the enable that
-   must fail, for the operator's Done. The observed effect is recorded `ok`; Skip, closing the window or no action in
-   time is recorded `notexecuted`.
+   plugin and waits for its exports. Each step appends `R<TAB>step<TAB>ok|error|notexecuted<TAB>%q` to the transcript.
+   S2 and S5 drive their own plugin transitions. Only the S0 spike prompts for manual changes, with a 90-second
+   timeout. At the end the driver clears the test address list, writes `DONE` and calls `closeCE()`.
 8. `DebugOutputCapture` owns the DBWIN objects (4096-byte section, `DBWIN_BUFFER_READY` and `DBWIN_DATA_READY`) and keeps
    only the Cheat Engine process's messages (`DebugOutputBuffer`).
 9. `HostProcessGuard` starts `<run>/ce/cheatengine-x86_64.exe` directly, never the launcher, with an environment
@@ -212,12 +209,14 @@ requires a new run.
 
 `LiveSandboxSpikeTests` (`Session=S0`) is the spike: it loads the harness on gtutorial-x86_64, calls `status`, `runtime`
 and `capabilities(1)`, inspects the settings form, asks the operator to disable and enable the harness, and closes Cheat
-Engine, then requires the user state restored, the source installation unchanged and no process left. The facts the spike establishes are still pending and will be
-recorded here: the registry values of the plugin list, whether the settings toggle is feasible, the dialogs Cheat Engine
-shows, what disable does at `closeCE`, what `loadPlugin` enables, whether elevation is needed, whether hostfxr needs
-`DOTNET_ROOT` once `DOTNET_*` is removed, and the exact behaviour of the driver's `openFileAsProcess` call. Until the
-plugin-list values are known, the guard neutralizes none of them, so the operator's own Cheat Engine plugins would load in
-the sandbox too; the guard still restores whatever the session changes. Spike receipts are never committed.
+Engine, then requires the user state restored, the source installation unchanged and no process left.
+S0 remains a separate manual experiment. Spike receipts are never committed.
+
+Use a dedicated qualification profile with an empty plugin list. For S2 and S5 the guard first backs up
+the registry and roaming settings. It stages disabled `Plugins64` rows only for the expected DLLs under
+that session's deployment directory and refuses to replace an existing list. The private CE driver matches
+each DLL to exactly one row, applies the change in Settings and checks the exported Lua function.
+The guard restores the profile when the session ends.
 
 Each session has a test class from [LiveSessionS1Tests](LiveQualification/LiveSessionS1Tests.cs) to
 [LiveSessionS6Tests](LiveQualification/LiveSessionS6Tests.cs) and shares the [session runner](LiveQualification/LiveSessions.cs).
@@ -229,22 +228,25 @@ and `ScenarioEvaluators` provides one C# evaluator per check.
   the lifecycle sink: identity (Q05), bundle identity (Q40), the capability probe (Q45), round trips (Q20, Q21), the
   partial batch (Q33), `setPointerSize(4)` then 8 (Q31), target facts and instructions (Q32), AOB scans (Q27–Q29), value
   scans (Q25, Q26), an allocation (Q30.a), Auto Assembler patches (Q35), tables (Q34), a symbol lease (Q16.b), worker
-  admission (Q19), the 2^53 marshalling rule (Q21) and logs (Q46).
+  admission (Q19), the 2^53 marshalling rule (Q21) and logs (Q46). After verifying the private copy, S1 moves
+  its optional `ceshare.lua` out of autorun to isolate the native table loader. Q34 changes an unsaved description,
+  reloads the file and verifies that the saved description returns. CE Share integration is outside this check.
 - **S2**, lifecycle and faults, without the Auto Assembler opt-in and with the `ModuleOnDisabling` fault: the policy
-  refusal (Q44), the operator toggles of Q05, Q06 and the kept-function check of Q16, and the last disable read from
-  the lifecycle sink (Q43), the one at `closeCE` or else the operator's last. The `Configure` fault of Q06 is written
-  for one enable only; the switch then selects `ModuleOnDisabling` again, so every later enable keeps the fault Q43
-  reads.
+  refusal (Q44), reactivation epochs (Q05), expiration of a retained function (Q16) and cleanup (Q43).
+  For Q06 the driver disables the harness and uses `loadPlugin` for one failed enable. It requires a nil
+  result, no active export and a `configure.threw` ledger entry after recovery. This avoids an error dialog.
+  The driver restores the disabling fault before reactivation.
 - **S3**, target identity on two gtutorial-x86_64 instances: an allocation, a scan session and a patch on A, then
   `openProcess(B)` (each lease has ended with a `RefusedTargetChanged` release that requires manual recovery, and a
   release attempt on B returns that refusal again without any Cheat Engine call), back on A (the refused leases stay
   ended; a new allocation releases), and a copy opened as a file (no allocation or scan session,
-  `TargetIdentityUnavailable`; the AOB fallback route). Each process Cheat Engine selects is the one the Client reports
+  `TargetIdentityUnavailable`, a `FileAsProcess` runtime snapshot and a range-filtered file header at offset zero). Each process Cheat Engine selects is the one the Client reports
   next, with a later selection epoch (Q26, Q28, Q30.a, Q32, Q35). Q30.b, the reuse of a process id, cannot be produced
   on demand and stays NotExecuted (waivable, plan A12). A test proves that every driver step is read by a check or is
   reviewed setup.
 - **S4**, the x86 target gtutorial-i386: bitness 4, an address above 4 GiB refused, the x86 module scan and instruction
-  profile (Q21, Q28, Q32).
+  profile (Q21, Q28, Q32). WOW64 can report the executable twice. The fixture uses the already loaded x86
+  `kernel32.dll` and its matching on-disk header so module resolution must still be unambiguous.
 - **S5a** and **S5b**, coexistence in two load orders (A, then the SDK 1.x neighbour, then B; and the neighbour, A, B):
   Q09, Q10 and Q16. The neighbour is a plain CheatEngine.SDK 1.x plugin generated in a temporary consumer
   (`NeighbourPluginSource`) that reports its identity as booleans only.
@@ -256,10 +258,9 @@ remaining count. The `clear-address-list` receipt requires an observed count of 
 or nonempty list fails that check even if the driver writes `DONE`.
 
 The release gate is Q09, Q10, Q40, Q43, Q44, Q45 and Q46 on the host, plus Q48 in CI (`SdkConsumerContractTests`). The
-sessions share one run directory, one `receipts.jsonl` and one `summary.json`, rewritten after each session. Run S2 and
-S5 with the operator at the keyboard: a check that needs a plugin toggle through Settings > Plugins is NotExecuted
-unless the driver saw that toggle done, and the Q43 checks are NotExecuted when no enable was disabled, neither by the
-operator nor at `closeCE` (a spike fact). The Q05 identification check reads the `CheatEngineSdkIdentification` line
+sessions share one run directory, one `receipts.jsonl` and one `summary.json`, rewritten after each session. Stay at the workstation during live runs.
+A missing toggle stays NotExecuted. A driver error or the wrong observed state fails the check. Q43 requires
+the lifecycle sink to show a disable. The Q05 identification check reads the `CheatEngineSdkIdentification` line
 that CheatEngine.SDK 2.0.0 writes through its debug output sink. A live fact fails when a check fails or the workstation
 is not left as it was; a NotExecuted check is recorded, never turned into a pass. Run one session with the opt-in above
 and `--filter-trait Session=S1` (up to `S6`). Run all the recorded sessions with
@@ -295,7 +296,7 @@ writes), `LuaDriverScriptTests` (the reviewed driver text), `TranscriptParserTes
 `LiveSandboxSessionTests` (the S0 receipts derived from a transcript and the workstation checks), `ScenarioCatalogTests`
 (every scenario has checks in the sessions it names, the release gate and the capability map are covered, each live
 fact carries its scenario traits), `SessionPlanTests` (the reviewed step order of every session, harness calls only,
-operator toggles never attempted, every step a check reads exists), `EvaluatorTests` (every kind of check on canned
+only staged fixture rows toggled, every step a check reads exists), `EvaluatorTests` (every kind of check on canned
 evidence, passing and failing), `NeighbourPluginSourceTests` (the generated SDK 1.x neighbour, compared by hand once
 with the SDK's published 1.x quick start and never read from the SDK repository), and the serial
 `RegistrySnapshotTests` and `RegistryRecoveryTests`. The last two write the registry, but only a test-owned scratch key

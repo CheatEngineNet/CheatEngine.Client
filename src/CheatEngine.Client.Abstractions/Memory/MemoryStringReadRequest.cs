@@ -4,9 +4,15 @@ namespace CheatEngine.Client.Memory;
 
 /// <summary>A bounded target-string read with an explicit target encoding.</summary>
 /// <remarks>
-///     <see cref="MaximumLength" /> is passed unchanged as Cheat Engine's <c>readString</c> <c>maxlength</c> argument.
-///     Cheat Engine 7.7 does not document whether that argument counts bytes or characters, so treat it as a host-side
-///     bound, not as a character or byte count (evidence level: ToQualify, to be confirmed on a C3 host).
+///     <para>
+///         Cheat Engine can stop at the first NUL. For length-delimited text that may contain NULs, read the exact
+///         encoded byte count with <see cref="MemoryBytesReadRequest" /> and decode the returned bytes.
+///     </para>
+///     <para>
+///         <see cref="MaximumLength" /> is passed unchanged as Cheat Engine's <c>readString</c> <c>maxlength</c> argument.
+///         Cheat Engine 7.7 does not document whether that argument counts bytes or characters, so treat it as a host-side
+///         bound, not as a character or byte count (evidence level: ToQualify, to be confirmed on a C3 host).
+///     </para>
 /// </remarks>
 public readonly record struct MemoryStringReadRequest
 {

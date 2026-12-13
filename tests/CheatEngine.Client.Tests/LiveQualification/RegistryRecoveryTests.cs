@@ -49,6 +49,38 @@ public sealed class RegistryRecoveryTests : IDisposable
 	}
 
 	[Fact]
+	public void OnlyTheSessionsOwnDisabledFixturesAreStagedAndRestored()
+	{
+		string before = RegistryText();
+		SandboxLayout layout = NewRun();
+		string root = Directory.CreateDirectory(Path.Combine(layout.SessionDirectory("S5a"), "plugins")).FullName;
+		string[] paths = [.. SessionPlans.S5a.Checklist.Select(bundle => Path.Combine(root, PluginChecklist.FileName(bundle)))];
+		foreach (string path in paths)
+		{
+			File.WriteAllBytes(path, []);
+		}
+
+		using ICheatEngineUserStateScope scope = _guard.Begin(layout);
+		Assert.Throws<ArgumentException>(() => scope.StageDisabledPlugins("S5a", [paths[0]]));
+		Assert.Throws<ArgumentException>(() => scope.StageDisabledPlugins("S5b", paths));
+		Assert.Throws<ArgumentException>(() => scope.StageDisabledPlugins("S5a", [paths[1], paths[0]]));
+		scope.StageDisabledPlugins("S5a", paths);
+		using (RegistryKey key = _scratch.Create("Plugins64"))
+		{
+			Assert.Equal(4, key.ValueCount);
+			Assert.Equal(paths[0], key.GetValue("00000000 A"));
+			Assert.Equal(0, key.GetValue("00000000 B"));
+			Assert.Equal(paths[1], key.GetValue("00000001 A"));
+			Assert.Equal(0, key.GetValue("00000001 B"));
+		}
+
+		Assert.Throws<InvalidOperationException>(() => scope.StageDisabledPlugins("S5a", paths));
+		scope.Restore();
+		Assert.Throws<InvalidOperationException>(() => scope.StageDisabledPlugins("S5a", paths));
+		Assert.Equal(before, RegistryText());
+	}
+
+	[Fact]
 	public void TheSessionSeesTheNeutralizedStateAndTheRestoreBringsBackEverything()
 	{
 		string registryBefore = RegistryText();

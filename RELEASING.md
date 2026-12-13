@@ -158,8 +158,9 @@ Remove-Item Env:CHEATENGINE_CLIENT_LIVE_QUALIFICATION
 ```
 
 The command runs the sessions S1 to S6 and leaves out the S0 spike (`Session=S0`), whose receipts are never committed.
-The operator stays at the workstation for the Settings > Plugins toggles the runner asks for. A first run finds the
-defects; after their fixes, a second run on the committed, clean tree is the one recorded. Its redacted receipts, its
+Stay at the workstation and use a qualification profile with an empty plugin list. S2 and S5 stage disabled
+test plugins after the settings backup and drive the toggles automatically. The failed enable must be
+confirmed by the harness ledger on recovery. Fix any failures and record a new run on a clean, committed tree. Its redacted receipts, its
 summary and any dated waiver are committed under `tests/CheatEngine.Client.Tests/LiveQualification/Evidence/`. The
 summary binds them to the shipping sources through `QualifiedSourceDigest`, so a change to any digest input after that
 run requires a new run. The receipts cover the rehearsal build, whose sources have the same digest as the release

@@ -65,10 +65,10 @@ observation, not a portable hosting claim.
 The live qualification runner of `CheatEngine.Client.Tests` prepares the bundles: its session S5 (two load orders,
 S5a and S5b) compiles each fixture's sources again in an isolated consumer against the exact packed Client packages and
 CheatEngine.SDK 2.0.2 from nuget.org (`PluginBundleBuilder`), deploys each complete closure to its own folder, adds a
-plain CheatEngine.SDK 1.x neighbour generated at run time, and drives the steps below that need no plugin toggle; it
-records the toggle steps as operator steps until its spike proves that the driver can perform them (see
-[Live qualification](../CheatEngine.Client.Tests/README.md#live-qualification)). Do not infer that a receipt exists
-from this document.
+plain CheatEngine.SDK 1.x neighbour generated at run time and stages A and B as disabled Settings rows.
+The driver enables each fixture in the selected order, disables A, checks that B and the replacement function
+still answer, then disables B. Each transition requires an observed change to the plugin's exports.
+See [Live qualification](../CheatEngine.Client.Tests/README.md#live-qualification) for the run and evidence requirements.
 
 Different requested package versions only make a side-by-side live run eligible. The receipt's assembly identities,
 package content hashes, full closures, and host transcript must still establish what the exact Cheat Engine loader did.

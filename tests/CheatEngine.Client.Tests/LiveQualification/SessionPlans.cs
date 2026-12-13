@@ -107,15 +107,21 @@ internal sealed record QualificationSessionPlan(
 
 	/// <summary>The value of the <c>Session</c> trait of the live fact that runs this session.</summary>
 	internal string Trait => Session[..2];
+
+	/// <summary>Only these fixtures need disabled Settings rows before the isolated host starts.</summary>
+	internal IReadOnlyList<SessionBundle> Checklist => Session switch
+	{
+		"S2" => [SessionBundle.Harness],
+		"S5a" or "S5b" => [SessionBundle.PluginA, SessionBundle.PluginB],
+		_ => []
+	};
 }
 
 /// <summary>
 ///     The sessions S1 to S6 of the live qualification (runner specification). Every Cheat Engine-level setup (opening
 ///     a target, allocating the scratch region, changing the pointer size, opening a file as a process, loading a
-///     plugin) is a reviewed driver step; the Client work runs in the plugins. A plugin toggle through Settings &gt;
-///     Plugins is an operator step until the S0 spike proves that the driver can perform it (plan A12): the driver
-///     prompts the operator and waits for the plugin's functions to disappear or come back, and a toggle the operator
-///     skips is recorded <c>notexecuted</c>, so every check that needs it stays NotExecuted instead of guessing.
+///     plugin) is a reviewed driver step; the Client work runs in the plugins. S2 and S5 apply Settings changes to private
+///     fixture rows and verify the corresponding exported functions before recording a successful transition.
 /// </summary>
 [SupportedOSPlatform("windows")]
 internal static class SessionPlans
@@ -139,14 +145,8 @@ internal static class SessionPlans
 
 	internal const string OutsideTableFile = LuaDriverScript.HarnessFunctionPrefix + "table_outside.CT";
 
-	/// <summary>The harness's Plugin display name.</summary>
-	internal const string HarnessDisplayName = LiveSandboxSession.HarnessDisplayName;
-
 	/// <summary>The harness function whose presence tells the driver that the harness is enabled.</summary>
 	internal const string HarnessStatus = LuaDriverScript.HarnessFunctionPrefix + "status";
-
-	internal const string PluginADisplayName = "CheatEngine.Client Coexistence Plugin A";
-	internal const string PluginBDisplayName = "CheatEngine.Client Coexistence Plugin B";
 
 	/// <summary>The coexistence globals the S5 steps call.</summary>
 	internal const string AIdentity = "cheatengine_client_coexistence_a_identity";
@@ -175,7 +175,7 @@ internal static class SessionPlans
 			LuaDriverSteps.Call("capabilities-probe", "capabilities", LuaLiteral.Integer(1)),
 			ScratchDigest("scratch-digest-after"),
 			LuaDriverSteps.Call("target-declare", "target_declare", LuaLiteral.String(ScratchSymbol)),
-			.. RoundTrips("bytes-with-nul", "utf8-multibyte", "utf16-with-nul", "int32-minus-one", "uint32-max",
+			.. RoundTrips("bytes-with-nul", "utf8-multibyte", "utf16-text", "utf16-with-nul", "int32-minus-one", "uint32-max",
 				"int64-limits", "address-above-4gib"),
 			LuaDriverSteps.Call("batch-partial", "memory_batch_partial", LuaLiteral.String(ScratchSymbol),
 				LuaLiteral.Integer(0x10)),
@@ -214,8 +214,21 @@ internal static class SessionPlans
 			LuaDriverSteps.Call("table-probe-destroyed", "table_probe"),
 			LuaDriverSteps.Call("table-create-again", "table_create", LuaLiteral.String(ScratchSymbol)),
 			LuaDriverSteps.Call("table-save", "table_save", LuaLiteral.String(TableFile), LuaLiteral.Integer(0)),
+			// Leave the old id live, but make a no-op load distinguishable from a real replacement.
+			LuaDriverSteps.Lua("table-mark-unsaved", """
+				local list = assert(getAddressList())
+				assert(list.Count == 1, "unexpected test address list size")
+				local record = assert(list.getMemoryRecord(0))
+				assert(record.Description == "cheatengine_client_qualification_record", "unexpected test record")
+				record.Description = "cheatengine_client_qualification_unsaved"
+				return record.Description == "cheatengine_client_qualification_unsaved"
+				"""),
 			LuaDriverSteps.Call("table-load", "table_load", LuaLiteral.String(TableFile)),
 			LuaDriverSteps.Call("table-probe-loaded", "table_probe"),
+			LuaDriverSteps.Lua("table-verify-restored", """
+				local list = assert(getAddressList())
+				return list.Count == 1 and list.getMemoryRecord(0).Description == "cheatengine_client_qualification_record"
+				"""),
 			LuaDriverSteps.Call("table-save-outside", "table_save", LuaLiteral.String(OutsideTableFile),
 				LuaLiteral.Integer(1)),
 			LuaDriverSteps.Call("symbol-register", "symbol_register", LuaLiteral.String(LeasedSymbol),
@@ -252,23 +265,22 @@ internal static class SessionPlans
 		[
 			LuaDriverSteps.MainForm(),
 			.. LuaDriverSteps.OpenProcess("open-process", context.ProcessId("A")),
-			.. LoadHarness(context),
+			PluginChecklist.Enable("load-plugin", SessionBundle.Harness, HarnessStatus),
+			LuaDriverSteps.GlobalReady("harness-ready", HarnessStatus),
 			LuaDriverSteps.Call("status", "status"),
 			LuaDriverSteps.Call("capabilities-policy", "capabilities", LuaLiteral.Integer(0)),
 			Patch("aa-apply-refused", "apply", "benign"),
 			LuaDriverSteps.Lua("keep-function",
-				$"{KeptFunctionGlobal} = _G[\"cheatengine_client_qualification_status\"]\nreturn \"kept\""),
-			LuaDriverSteps.Toggle("toggle-disable", false, HarnessDisplayName, HarnessStatus),
+				$"{KeptFunctionGlobal} = assert(_G[\"cheatengine_client_qualification_status\"])\nreturn \"kept\""),
+			PluginChecklist.Disable("toggle-disable", SessionBundle.Harness, HarnessStatus),
 			LuaDriverSteps.Lua("kept-function-after-disable", $"return {KeptFunctionGlobal}()"),
-			LuaDriverSteps.Toggle("toggle-enable", true, HarnessDisplayName, HarnessStatus),
+			PluginChecklist.Enable("toggle-enable", SessionBundle.Harness, HarnessStatus),
 			LuaDriverSteps.Call("status-after-reenable", "status"),
 			LuaDriverSteps.Lua("write-configure-fault", WriteFaultSwitch(context, FaultStage.Configure)),
-			LuaDriverSteps.Toggle("toggle-disable-for-fault", false, HarnessDisplayName, HarnessStatus),
-			LuaDriverSteps.ConfirmedToggle("toggle-enable-faulted", true, HarnessDisplayName,
-				"This enable must fail, because the harness's Configure throws: close the error Cheat Engine shows."),
+			PluginChecklist.Disable("toggle-disable-for-fault", SessionBundle.Harness, HarnessStatus),
+			PluginChecklist.FailEnable("toggle-enable-faulted", context.PluginPath(SessionBundle.Harness), HarnessStatus),
 			LuaDriverSteps.Lua("restore-disabling-fault", WriteFaultSwitch(context, FaultStage.ModuleOnDisabling)),
-			LuaDriverSteps.Toggle("toggle-enable-after-fault", true, HarnessDisplayName, HarnessStatus,
-				"If it is still ticked after the failed enable, untick it and press OK first."),
+			PluginChecklist.Enable("toggle-enable-after-fault", SessionBundle.Harness, HarnessStatus),
 			LuaDriverSteps.Call("status-after-fault", "status"),
 			LuaDriverSteps.Call("logs", "logs"),
 			LuaDriverSteps.ClearAddressList()
@@ -318,8 +330,8 @@ internal static class SessionPlans
 			Allocation("allocation-unidentified", "allocate-unidentified", AllocationName + "_file", 16),
 			LuaDriverSteps.Call("value-scan-unidentified", "value_scan", LuaLiteral.String("create-unidentified"),
 				LuaLiteral.String(""), LuaLiteral.Integer(0)),
-			LuaDriverSteps.Call("aob-module-unidentified", "aob", LuaLiteral.String(context.ModuleHeaderPattern),
-				LuaLiteral.String(context.TargetModule), LuaLiteral.Integer(100_000), LuaLiteral.Integer(0)),
+			LuaDriverSteps.Call("aob-range-unidentified", "aob", LuaLiteral.String(context.ModuleHeaderPattern),
+				LuaLiteral.String("@file-header"), LuaLiteral.Integer(100_000), LuaLiteral.Integer(0)),
 			LuaDriverSteps.ClearAddressList()
 		]);
 
@@ -481,7 +493,7 @@ internal static class SessionPlans
 		];
 		LuaDriverStep[] pluginA =
 		[
-			LuaDriverSteps.LoadPlugin("load-plugin-a", context.PluginPath(SessionBundle.PluginA)),
+			PluginChecklist.Enable("load-plugin-a", SessionBundle.PluginA, AIdentity),
 			LuaDriverSteps.GlobalReady("a-ready", AIdentity)
 		];
 		return
@@ -489,7 +501,7 @@ internal static class SessionPlans
 			LuaDriverSteps.MainForm(),
 			.. neighbourFirst ? neighbour : pluginA,
 			.. neighbourFirst ? pluginA : neighbour,
-			LuaDriverSteps.LoadPlugin("load-plugin-b", context.PluginPath(SessionBundle.PluginB)),
+			PluginChecklist.Enable("load-plugin-b", SessionBundle.PluginB, BIdentity),
 			LuaDriverSteps.GlobalReady("b-ready", BIdentity),
 			LuaDriverSteps.CallGlobal("a-identity", AIdentity),
 			LuaDriverSteps.CallGlobal("b-identity", BIdentity),
@@ -504,12 +516,12 @@ internal static class SessionPlans
 				{{APing}} = cheatengine_client_coexistence_q16_third_party
 				return "replaced"
 				"""),
-			LuaDriverSteps.Toggle("toggle-disable-a", false, PluginADisplayName, AIdentity),
+			PluginChecklist.Disable("toggle-disable-a", SessionBundle.PluginA, AIdentity),
 			LuaDriverSteps.Lua("third-party-survives", $$"""
 				return tostring({{APing}} == cheatengine_client_coexistence_q16_third_party and {{AIdentity}} == nil and type({{BIdentity}}) == "function")
 				"""),
 			LuaDriverSteps.CallGlobal("b-ping-after-a-disabled", BPing),
-			LuaDriverSteps.Toggle("toggle-disable-b", false, PluginBDisplayName, BIdentity),
+			PluginChecklist.Disable("toggle-disable-b", SessionBundle.PluginB, BIdentity),
 			LuaDriverSteps.ClearAddressList()
 		];
 	}

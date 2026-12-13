@@ -158,7 +158,7 @@ internal static partial class QualificationScenarios
 					 [
 						 ("nop", "nop", InstructionEncodingPreference.None),
 						 ("ret", "ret", InstructionEncodingPreference.None),
-						 ("int3", "int3", InstructionEncodingPreference.None),
+						 ("int3", "int 3", InstructionEncodingPreference.None),
 						 ("mov-eax-1", "mov eax,1", InstructionEncodingPreference.None),
 						 ("push-frame-pointer", "push " + framePointer, InstructionEncodingPreference.None),
 						 ("jmp-short", "jmp " + jumpTarget, InstructionEncodingPreference.Short),

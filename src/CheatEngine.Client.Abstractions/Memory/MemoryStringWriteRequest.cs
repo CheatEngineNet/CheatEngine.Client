@@ -3,6 +3,11 @@ using CheatEngine.SDK.Engine.Values;
 namespace CheatEngine.Client.Memory;
 
 /// <summary>A copied string to write to target memory, with an explicit target encoding and encoded-length bound.</summary>
+/// <remarks>
+///     Cheat Engine's <c>writeString</c> can report success without preserving text after an embedded NUL.
+///     For length-delimited text that may contain NULs, encode the complete value and write the resulting bytes
+///     with <see cref="MemoryBytesWriteRequest" />.
+/// </remarks>
 public readonly record struct MemoryStringWriteRequest
 {
 	/// <summary>Creates a text write with an explicit maximum encoded length and target encoding.</summary>

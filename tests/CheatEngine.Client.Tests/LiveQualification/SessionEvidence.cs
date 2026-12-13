@@ -140,40 +140,37 @@ internal sealed record SessionEvidence(
 	}
 
 	/// <summary>A driver step that must raise a Lua error (a refused marshalling, a call of a dead function).</summary>
-	internal CheckResult ExpectError(string step)
+	internal CheckResult ExpectError(string step, string? expected = null)
 	{
 		TranscriptRecord? record = Transcript.Find(step);
 		return record switch
 		{
 			null => CheckResult.NotExecuted($"{step}: not reached"),
 			{ Status: TranscriptStatus.NotExecuted } => CheckResult.NotExecuted($"{step}: {Shorten(record.Value)}"),
-			{ Status: TranscriptStatus.Error } => CheckResult.Passed($"{step}: raised {Shorten(record.Value)}"),
+			{ Status: TranscriptStatus.Error } => CheckResult.From(expected is null || record.Value == expected,
+				$"{step}: raised {Shorten(record.Value)}"),
 			_ => CheckResult.Failed($"{step}: returned {Shorten(record.Value)}")
 		};
 	}
 
-	/// <summary>
-	///     A check that needs operator steps first (plugin toggles through Settings &gt; Plugins, plan A12):
-	///     <paramref name="then" /> only when the driver recorded each of them <c>ok</c>, that is when it observed the
-	///     toggle's effect or the operator confirmed a toggle whose effect it cannot observe; otherwise NotExecuted, with
-	///     what the driver recorded (skipped, no action in time, or a prompt that failed).
-	/// </summary>
-	internal CheckResult AfterOperator(IReadOnlyList<string> operatorSteps, Func<CheckResult> then)
+	/// <summary>Requires the driver's observed Settings transitions before evaluating the dependent check.</summary>
+	internal CheckResult AfterToggles(IReadOnlyList<string> steps, Func<CheckResult> then)
 	{
-		ArgumentNullException.ThrowIfNull(operatorSteps);
+		ArgumentNullException.ThrowIfNull(steps);
 		ArgumentNullException.ThrowIfNull(then);
-		foreach (string operatorStep in operatorSteps)
+		foreach (string step in steps)
 		{
-			TranscriptRecord? record = Transcript.Find(operatorStep);
-			if (record is null)
+			string expected = step switch
 			{
-				return CheckResult.NotExecuted($"{operatorStep}: not reached");
-			}
-
-			if (record.Status != TranscriptStatus.Ok)
+				"toggle-enable-faulted" => "enable-failed",
+				"toggle-enable" or "toggle-enable-after-fault" => "enabled",
+				"toggle-disable" or "toggle-disable-for-fault" or "toggle-disable-a" or "toggle-disable-b" => "disabled",
+				_ => throw new ArgumentOutOfRangeException(nameof(steps), step, "Unknown fixture transition.")
+			};
+			CheckResult transition = Value(step, value => value == expected);
+			if (transition.Status != ReceiptStatus.Passed)
 			{
-				return CheckResult.NotExecuted($"{operatorStep} was not performed ({record.Status}: " +
-											   $"{Shorten(record.Value)}); the Settings > Plugins toggle is operator work");
+				return transition;
 			}
 		}
 
