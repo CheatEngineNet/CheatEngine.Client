@@ -30,6 +30,15 @@ jobs:
           submodules: recursive
       - name: Install pinned .NET SDK
         uses: ./.github/actions/setup-dotnet
+      - name: Use the pinned SDK until its signed package is recorded
+        run: |
+          $fixture = Get-Content tests/CheatEngine.Client.Tests/Packaging/PackagedClientFeedFixture.cs -Raw
+          if ($fixture -match '"nugetOrgSignedSha512"\s*:\s*null') {
+            $review = Join-Path $env:RUNNER_TEMP 'sdk-review'
+            ./eng/dotnet11/New-SdkCandidate.ps1 -OutputDirectory $review -PackageOnly
+            "RestoreConfigFile=$review/NuGet.Config" >> $env:GITHUB_ENV
+            "NUGET_PACKAGES=$review/cache" >> $env:GITHUB_ENV
+          }
       - name: Sync the plugin template and regenerate locks
         run: ./eng/Update-NuGetLocks.ps1
 
@@ -41,7 +50,20 @@ jobs:
         id: patch
         run: |
           $path = Join-Path $env:RUNNER_TEMP 'nuget-lockfiles.patch'
-          git diff --binary --no-ext-diff "--output=$path" -- ':(glob)**/packages.lock.json' ':(glob)eng/locks/**/*.lock.json' 'src/CheatEngine.Client.Templates/content/CheatEngine.Plugin/CheatEngine.Plugin.csproj'
+          $ignore = @()
+          if ($env:RestoreConfigFile) {
+            # A local pack has a different archive hash on every runner. Omit only hunks that
+            # replace the reviewed SDK hash with this run's hash. Other graph changes stay visible.
+            $lock = 'src/CheatEngine.Client.Core/packages.lock.json'
+            $before = git show "HEAD:$lock" | ConvertFrom-Json -AsHashtable
+            $after = Get-Content $lock -Raw | ConvertFrom-Json -AsHashtable
+            foreach ($graph in @($before, $after)) {
+              $hash = $graph.dependencies['net10.0']['CheatEngine.SDK'].contentHash
+              if ($hash -cnotmatch '^[A-Za-z0-9+/]{86}==$') { throw 'Expected a locked SDK SHA-512.' }
+              $ignore += '-I"contentHash": "' + $hash.Replace('+', '[+]') + '"'
+            }
+          }
+          git diff @ignore --binary --no-ext-diff "--output=$path" -- ':(glob)**/packages.lock.json' ':(glob)eng/locks/**/*.lock.json' 'src/CheatEngine.Client.Templates/content/CheatEngine.Plugin/CheatEngine.Plugin.csproj'
           if ($LASTEXITCODE -ne 0) { throw 'Could not generate the lockfile patch.' }
           if ((Test-Path -LiteralPath $path) -and (Get-Item -LiteralPath $path).Length -gt 0) {
             'available=true' >> $env:GITHUB_OUTPUT

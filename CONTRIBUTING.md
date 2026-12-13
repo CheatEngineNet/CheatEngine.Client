@@ -133,6 +133,20 @@ when a committed `packages.lock.json` no longer matches its project graph, and d
 version.
 
 For SDK or package updates, run `pwsh -File eng/Update-NuGetLocks.ps1` from the repository root on Windows.
+While the signed SDK identity is pending, create the private SDK feed once with SDK 11 and reuse it for both restores.
+Run the following in a fresh PowerShell session before running the lock script.
+
+```powershell
+$review = [IO.Directory]::CreateTempSubdirectory('SdkReview-').FullName
+./eng/dotnet11/New-SdkCandidate.ps1 -OutputDirectory $review -PackageOnly
+$env:RestoreConfigFile = "$review/NuGet.Config"
+$env:NUGET_PACKAGES = "$review/cache"
+```
+
+Local packages have per-build hashes. The workflow excludes changes that only replace one local SDK hash with
+another from its suggested patch. For a deliberate SDK change, review the new hash and update the identity checks
+and package documentation together. Start a fresh session to restore the public packages once the SDK ships.
+
 The **Generate NuGet lockfile patch** workflow runs on changes to dependency manifests or SDK pins.
 It also keeps the standalone plugin template's `Microsoft.Extensions.Configuration.Json` version in sync with the central pin.
 If the run produces a `nuget-lockfiles` artifact, review `nuget-lockfiles.patch`, apply it to the same checkout with
