@@ -1,4 +1,5 @@
 using System.Collections.Immutable;
+using System.Reflection;
 
 using Microsoft.CodeAnalysis;
 
@@ -12,8 +13,10 @@ internal static class CheatEngineLuaDiagnostics
 {
 	internal const string Category = "CheatEngine.Client.Lua";
 
-	internal const string HelpLinkUri =
-		"https://github.com/CheatEngineNet/CheatEngine.Client/blob/main/src/CheatEngine.Client.SourceGenerators.Lua/README.md#diagnostics";
+	// Read the generator's own build metadata once, independently of the consuming plugin.
+	internal static readonly string HelpLinkUri = typeof(CheatEngineLuaDiagnostics).Assembly
+		.GetCustomAttributes<AssemblyMetadataAttribute>()
+		.FirstOrDefault(static attribute => attribute.Key == nameof(HelpLinkUri))?.Value ?? string.Empty;
 
 	public static readonly DiagnosticDescriptor InvalidModuleShape = new(
 		"CECLUA1001", "Lua module must be a non-static partial class",

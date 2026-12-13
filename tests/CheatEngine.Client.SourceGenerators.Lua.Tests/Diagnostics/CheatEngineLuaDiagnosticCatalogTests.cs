@@ -43,7 +43,11 @@ public sealed partial class CheatEngineLuaDiagnosticCatalogTests
 			Assert.Equal(CheatEngineLuaDiagnostics.HelpLinkUri, descriptor.HelpLinkUri);
 		}
 
-		Assert.EndsWith("/README.md#diagnostics", CheatEngineLuaDiagnostics.HelpLinkUri, StringComparison.Ordinal);
+		Assert.True(Uri.TryCreate(CheatEngineLuaDiagnostics.HelpLinkUri, UriKind.Absolute, out Uri? helpLink));
+		Assert.Equal(Uri.UriSchemeHttps, helpLink.Scheme);
+		Assert.Equal("github.com", helpLink.Host);
+		Assert.Equal("/CheatEngineNet/CheatEngine.Client/blob/main/src/CheatEngine.Client.SourceGenerators.Lua/README.md", helpLink.AbsolutePath);
+		Assert.Equal("#diagnostics", helpLink.Fragment);
 	}
 
 	[Fact]
