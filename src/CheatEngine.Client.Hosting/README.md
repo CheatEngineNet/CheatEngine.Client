@@ -216,6 +216,22 @@ the Lua module generator this package carries (`CECLUA...`) in its
 
 ## Managed deployment folder
 
+### Read-only output doctor
+
+After building a Client plugin, inspect its existing managed output before installing it into Cheat Engine:
+
+```powershell
+dotnet msbuild .\MyPlugin.csproj -t:CheatEngineClientDoctor -p:Configuration=Release
+```
+
+This opt-in target checks the project's enabled plugin profile, the six required deployment files and plugin assembly
+metadata without loading the assembly. It uses the same prerequisite diagnostics as deployment, but does not restore,
+build, stage, write deployment files, launch Cheat Engine or inspect its installed runtime configuration. It is not a
+full dependency integrity or live compatibility test. Check the [host setup guide](https://cheatenginenet.github.io/docs/compatibility/#check-the-host)
+separately. If a file is missing, rebuild the intended output and rerun the doctor.
+
+### Prepare a deployment
+
 Set `CheatEnginePluginOutputPath` only when a build should prepare a local managed deployment folder:
 
 ```powershell
