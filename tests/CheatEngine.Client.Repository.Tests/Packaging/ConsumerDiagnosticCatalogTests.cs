@@ -143,8 +143,12 @@ public sealed partial class ConsumerDiagnosticCatalogTests
 			string name = (string) usingTask.Attribute("TaskName")!;
 			XElement parameter = Assert.Single(usingTask.Descendants("ParameterGroup").Elements("HelpLink"));
 			Assert.Equal("true", (string?) parameter.Attribute("Required"));
-			XElement invocation = Assert.Single(targets.Descendants(name));
-			Assert.Equal(HelpLinkReference, (string?) invocation.Attribute("HelpLink"));
+			XElement[] invocations = [.. targets.Descendants(name)];
+			Assert.NotEmpty(invocations);
+			foreach (XElement invocation in invocations)
+			{
+				Assert.Equal(HelpLinkReference, (string?) invocation.Attribute("HelpLink"));
+			}
 		}
 
 		Assert.True(tasks > 0, $"{TargetsPath} has no inline task that logs a CECLIENT diagnostic.");
