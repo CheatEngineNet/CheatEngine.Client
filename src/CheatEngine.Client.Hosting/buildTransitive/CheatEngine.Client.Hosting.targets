@@ -142,10 +142,10 @@
       <HelpLink ParameterType="System.String" Required="true"/>
     </ParameterGroup>
     <Task>
-      <Reference Include="$(MSBuildToolsPath)\Microsoft.Build.Framework.dll"/>
-      <Reference Include="$(MSBuildToolsPath)\Microsoft.Build.Utilities.Core.dll"/>
-      <Reference Include="$(MSBuildToolsPath)\Sdks\Microsoft.NET.Sdk\tools\net472\System.Collections.Immutable.dll"/>
-      <Reference Include="$(MSBuildToolsPath)\Sdks\Microsoft.NET.Sdk\tools\net472\System.Reflection.Metadata.dll"/>
+      <Reference Include="$(MSBuildToolsPath)/Microsoft.Build.Framework.dll"/>
+      <Reference Include="$(MSBuildToolsPath)/Microsoft.Build.Utilities.Core.dll"/>
+      <Reference Include="$(MSBuildToolsPath)/Sdks/Microsoft.NET.Sdk/tools/net472/System.Collections.Immutable.dll"/>
+      <Reference Include="$(MSBuildToolsPath)/Sdks/Microsoft.NET.Sdk/tools/net472/System.Reflection.Metadata.dll"/>
       <Using Namespace="System"/>
       <Using Namespace="System.IO"/>
       <Using Namespace="System.Reflection.Metadata"/>
@@ -415,9 +415,9 @@ public sealed class CheatEngineClientAtomicPluginDeployment : Task
     </Task>
   </UsingTask>
 
-  <Target Name="PrepareCheatEnginePluginDeployment"
-          AfterTargets="Build"
-          Condition="'$(CheatEngineClientPluginProject)' == 'true' and '$(CheatEnginePluginOutputPath)' != ''">
+  <!-- Shared, read-only prerequisites: explicit doctor runs these without invoking Build or staging files. -->
+  <Target Name="_ValidateCheatEngineClientDeploymentFiles"
+          Condition="'$(CheatEngineClientPluginProject)' == 'true'">
     <Error Condition="!Exists('$(TargetPath)')"
            Code="CECLIENT010"
            HelpLink="$(_CheatEngineClientHelpLink)CECLIENT010"
@@ -442,7 +442,22 @@ public sealed class CheatEngineClientAtomicPluginDeployment : Task
            Code="CECLIENT015"
            HelpLink="$(_CheatEngineClientHelpLink)CECLIENT015"
            Text="The plugin deployment requires cheatengine-sdk-lua-bridge.dll from the direct CheatEngine.SDK build asset."/>
+  </Target>
 
+  <Target Name="CheatEngineClientDoctor"
+          DependsOnTargets="CheatEngineClientValidatePluginProjectProfile;_ValidateCheatEngineClientDeploymentFiles">
+    <Error Condition="'$(CheatEngineClientPluginProject)' != 'true'"
+           Text="CheatEngineClientDoctor requires a plugin project with CheatEngineClientPluginProject=true."/>
+    <CheatEngineClientValidatePluginMetadata AssemblyPath="$(TargetPath)"
+                                             HelpLink="$(_CheatEngineClientHelpLink)"/>
+    <Message Importance="High"
+             Text="Cheat Engine Client doctor: required deployment files and Client plugin metadata are present. No Cheat Engine installation or host runtime was inspected."/>
+  </Target>
+
+  <Target Name="PrepareCheatEnginePluginDeployment"
+          AfterTargets="Build"
+          DependsOnTargets="_ValidateCheatEngineClientDeploymentFiles"
+          Condition="'$(CheatEngineClientPluginProject)' == 'true' and '$(CheatEnginePluginOutputPath)' != ''">
     <ItemGroup>
       <_CheatEngineClientDeploymentFile Include="$(TargetDir)*.dll"/>
       <_CheatEngineClientDeploymentFile Include="$(TargetDir)*.json"/>
