@@ -29,7 +29,7 @@ package at exactly its own version, and `CheatEngine.SDK` directly:
 | Target framework | `net10.0` or `net11.0` |
 | Language | C# 14 on both targets or C# 15 on `net11.0` |
 | .NET SDK | 11.0.101 for `net11.0`, or 10.0.402 or later for `net10.0`: the Lua generator packed in this package is compiled against Roslyn 5.9.0; an older compiler does not run it and reports only warning CS9057 |
-| Platform | Windows x64; `PlatformTarget` is `x64` or `AnyCPU` |
+| Platform | Windows x64; `PlatformTarget` is `x64` or `AnyCPU`; selected `RuntimeIdentifier` is unset or `win-x64` |
 | Cheat Engine | 7.7 or later, Windows x64, loading the plugin through a compatible managed .NET host |
 | `CheatEngine.SDK` | A direct `PackageReference` in `[3.0.0, 4.0.0)` |
 
@@ -206,6 +206,7 @@ deployment folder"). `CheatEngineClientSkipPluginProjectValidation=true` skips t
 | <a id="CECLIENT015"></a>`CECLIENT015` | Error | Deployment: `cheatengine-sdk-lua-bridge.dll` is not in the build output, because the direct `CheatEngine.SDK` build asset did not copy it | Reference `CheatEngine.SDK` directly and keep its bridge `Content` item |
 | <a id="CECLIENT016"></a>`CECLIENT016` | Error | Deployment: the output holds no managed file, or staging or replacing a destination file failed; the message gives the reason | Check the destination folder and deploy while the plugin is disabled |
 | <a id="CECLIENT017"></a>`CECLIENT017` | Error; Warning with `CheatEngineClientAllowUnsupportedSdk=true` | The plugin resolves an unsupported SDK major (3.x or later), or a source Engine assembly whose identity cannot be established | Reference SDK 3.x, or a Client release that supports that SDK |
+| <a id="CECLIENT018"></a>`CECLIENT018` | Error | The selected `RuntimeIdentifier` is set to a runtime other than `win-x64`, regardless of `PlatformTarget` | Leave `RuntimeIdentifier` unset, or select `win-x64` |
 
 A `CheatEngine.SDK` below 3.0.0 never reaches these checks: the restore fails with `NU1605`. The SDK's own build and
 analyzer diagnostics (`CESDK...`) are documented in the
@@ -214,6 +215,22 @@ the Lua module generator this package carries (`CECLUA...`) in its
 [README](https://github.com/CheatEngineNet/CheatEngine.Client/blob/main/src/CheatEngine.Client.SourceGenerators.Lua/README.md#diagnostics).
 
 ## Managed deployment folder
+
+### Read-only output doctor
+
+After building a Client plugin, inspect its existing managed output before installing it into Cheat Engine:
+
+```powershell
+dotnet msbuild .\MyPlugin.csproj -t:CheatEngineClientDoctor -p:Configuration=Release
+```
+
+This opt-in target checks the project's enabled plugin profile, the six required deployment files and plugin assembly
+metadata without loading the assembly. It uses the same prerequisite diagnostics as deployment, but does not restore,
+build, stage, write deployment files, launch Cheat Engine or inspect its installed runtime configuration. It is not a
+full dependency integrity or live compatibility test. Check the [host setup guide](https://cheatenginenet.github.io/docs/compatibility/#check-the-host)
+separately. If a file is missing, rebuild the intended output and rerun the doctor.
+
+### Prepare a deployment
 
 Set `CheatEnginePluginOutputPath` only when a build should prepare a local managed deployment folder:
 

@@ -527,6 +527,39 @@ public sealed partial class PackageConsumptionSmokeTests(PackagedClientFeedFixtu
 	}
 
 	[Fact]
+	public async Task InstantiatedTemplateDoctorChecksBuiltOutputWithoutDeployingAsync()
+	{
+		fixture.RequireTemplate();
+		string project = Path.Combine(fixture.TemplateDirectory, $"{PackagedClientFeedFixture.ConsumerName}.csproj");
+		string deployment = Path.Combine(fixture.CreateDirectory("doctor-isolation"), "should-not-be-created");
+		Dictionary<string, string> before = Directory.GetFiles(fixture.TemplateOutput)
+			.ToDictionary(static file => file, static file => FileSha256(file), StringComparer.Ordinal);
+
+		DotNetProcessResult result = await fixture.RunAsync(fixture.TemplateDirectory, "msbuild", project,
+			"-t:CheatEngineClientDoctor", "-p:Configuration=Release",
+			$"-p:CheatEnginePluginOutputPath={deployment}", "-nologo", "-nodeReuse:false");
+
+		Assert.True(result.ExitCode == 0, result.ToString());
+		Assert.Contains("required deployment files and Client plugin metadata are present", result.StandardOutput, StringComparison.Ordinal);
+
+		string missing = Path.Combine(fixture.TemplateOutput, "missing-plugin.dll");
+		DotNetProcessResult failure = await fixture.RunAsync(fixture.TemplateDirectory, "msbuild", project,
+			"-t:CheatEngineClientDoctor", "-p:Configuration=Release", $"-p:TargetPath={missing}",
+			$"-p:CheatEnginePluginOutputPath={deployment}", "-nologo", "-nodeReuse:false");
+
+		Assert.True(failure.ExitCode != 0, failure.ToString());
+		Assert.Contains("error CECLIENT010", failure.StandardOutput, StringComparison.Ordinal);
+		Assert.False(File.Exists(missing), "The doctor must not build the missing file.");
+		Assert.False(Directory.Exists(deployment), "The doctor must not prepare a deployment.");
+		Assert.Equal(before.Keys.Order(StringComparer.Ordinal),
+			Directory.GetFiles(fixture.TemplateOutput).Order(StringComparer.Ordinal));
+		foreach ((string file, string sha256) in before)
+		{
+			Assert.Equal(sha256, FileSha256(file));
+		}
+	}
+
+	[Fact]
 	public async Task PackagedClientAndTemplateCanBeInstalledInstantiatedAndBuiltInIsolatedDirectoriesAsync()
 	{
 		fixture.RequireConsumer();

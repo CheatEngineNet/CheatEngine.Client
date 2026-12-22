@@ -72,6 +72,40 @@ public sealed class SourceConsumerProfileTests
 		}
 	}
 
+	[Theory]
+	[InlineData("net10.0", "14.0", "", true)]
+	[InlineData("net10.0", "14.0", "win-x64", true)]
+	[InlineData("net10.0", "14.0", "win-arm64", false)]
+	[InlineData("net10.0", "14.0", "linux-x64", false)]
+	[InlineData("net11.0", "15.0", "", true)]
+	[InlineData("net11.0", "15.0", "win-x64", true)]
+	[InlineData("net11.0", "15.0", "win-x86", false)]
+	[InlineData("net11.0", "15.0", "linux-x64", false)]
+	public async Task PluginGuardChecksSelectedRuntimeIdentifierAsync(string framework, string language,
+		string runtimeIdentifier, bool accepted)
+	{
+		using TemporaryDirectory directory = new("source-consumer-runtime-identifier");
+		string root = await CreateSdkSourceRootAsync(directory);
+		string project = await CreateConsumerProjectAsync(directory, root,
+			[RepositoryLayout.Combine(ClientFacade), EngineProject(root), HostingProject(root)]);
+
+		DotNetProcessResult result = await DotNetProcess.RunAsync(directory.Path, "msbuild", project,
+			$"-t:{ValidationTarget}", $"-p:TargetFramework={framework}", $"-p:LangVersion={language}",
+			$"-p:RuntimeIdentifier={runtimeIdentifier}", "-nologo", "-nodeReuse:false", "-verbosity:minimal");
+
+		Assert.True(accepted == (result.ExitCode == 0), result.ToString());
+		if (accepted)
+		{
+			Assert.DoesNotContain("CECLIENT018", result.StandardOutput, StringComparison.Ordinal);
+		}
+		else
+		{
+			Assert.Contains("error CECLIENT018", result.StandardOutput, StringComparison.Ordinal);
+			Assert.Contains("win-x64", result.StandardOutput, StringComparison.Ordinal);
+			Assert.DoesNotContain("error CECLIENT007", result.StandardOutput, StringComparison.Ordinal);
+		}
+	}
+
 	[Fact]
 	public async Task MissingClientFacadeFailsWithCECLIENT002Async()
 	{

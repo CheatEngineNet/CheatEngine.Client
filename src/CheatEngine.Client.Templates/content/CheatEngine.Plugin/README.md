@@ -84,6 +84,15 @@ Deploy the complete managed output under `bin\Release` for the selected target f
 Native AOT plugin binary: `IsAotCompatible` validates library compatibility only and is not a Cheat Engine plugin
 loader guarantee.
 
+Check the existing output without rebuilding, deploying or opening Cheat Engine:
+
+```powershell
+dotnet msbuild .\CheatEngine.Plugin.csproj -t:CheatEngineClientDoctor -p:Configuration=Release
+```
+
+The doctor validates required deployment files and plugin metadata only. It does not inspect the installed Cheat Engine
+runtime; check the host setup guide separately.
+
 To prepare a separate deployment folder without modifying Cheat Engine itself, pass an explicit output path:
 
 ```powershell
