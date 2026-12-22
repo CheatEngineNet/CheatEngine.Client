@@ -66,6 +66,10 @@
            Code="CECLIENT007"
            HelpLink="$(_CheatEngineClientHelpLink)CECLIENT007"
            Text="Cheat Engine Client plugin projects must set PlatformTarget to x64 or AnyCPU because Cheat Engine hosts the managed plugin in an x64 process."/>
+    <Error Condition="'$(RuntimeIdentifier)' != '' and '$(RuntimeIdentifier)' != 'win-x64'"
+           Code="CECLIENT018"
+           HelpLink="$(_CheatEngineClientHelpLink)CECLIENT018"
+           Text="Cheat Engine Client plugin projects must leave RuntimeIdentifier unset for a framework-dependent portable build, or set it to win-x64. Cheat Engine hosts plugins on Windows x64; the selected RuntimeIdentifier controls native dependency assets independently of PlatformTarget."/>
     <Error Condition="'$(CheatEngineSdkGenerateEntryPoint)' == 'false' and '$(CheatEngineClientManualBootstrap)' != 'true'"
            Code="CECLIENT008"
            HelpLink="$(_CheatEngineClientHelpLink)CECLIENT008"
