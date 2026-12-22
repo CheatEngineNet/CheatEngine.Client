@@ -1,12 +1,27 @@
 # CheatEngine.Client Roadmap
 
-**Planning baseline: September 21, 2026; post-1.0 section written for the 1.0.0 release.** This is an outcome-based plan, not a delivery-date commitment. It does not imply product implementation, package publication, or live-host qualification.
+**Updated December 22, 2026.** Client 2.0.0 with SDK 3.0.0 is the current published baseline. Outcome-based plan, not a delivery-date commitment. Implementation, validated build, published package and live-host qualification are different states. The older execution table below is historical; use the [current capability table](CLIENT-GUIDE.md#capability-status) and release evidence for present behavior.
+
+## Current development priorities
+
+Package semantic versions are independent of CE host file versions. SDK owns host-version references and native capability observations; Client consumes the released containing SDK artifact, and MCP consumes the exact reviewed SDK/Client pair. Do not copy separate version tables into runtime layers. Distinguish the declared minimum (7.7.0.10621 x64), latest recorded host reference (7.7.3.10978 x64), and the upstream release (the [official Patreon posted 7.7.3 on November 23](https://www.patreon.com/cheatengine/posts/cheat-engine-7-7-176197582)). A version match alone does not establish an executable hash, native ABI, .NET host runtime or feature qualification. Report unknown/newer builds as unverified. Keep .NET 11 default and the existing .NET 10 compatibility profile unless separately reviewed.
+
+**Release qualification:** maintain evidence of exact host build, executable/script hashes, architecture, .NET runtime, package versions/hashes, test scenario and actual outcome. Verify the declared minimum and newest official builds separately, plus relevant intermediate builds when genuinely available; do not infer every build in the range from endpoint tests. Use fresh disposable Windows Sandbox/VM sessions and disposable development targets, not the owner's installed CE. Do not redistribute restricted CE binaries or automatically trust changed hashes. Driver/hypervisor-specific cases may require a separate suitable environment. Portable CI/fixtures, exact packaged-consumer tests, and live host qualification are separate gates; report skipped and unknown results truthfully.
+
+| Priority | Work | Evidence / exit criteria |
+|---|---|---|
+| P0 | Plugin build and installation diagnostics | [Draft #117](https://github.com/CheatEngineNet/CheatEngine.Client/pull/117) adds early rejection of incompatible runtime identifiers. Eight targeted MSBuild scenarios passed; full package/native qualification pending. Add a doctor that observes host/runtime/architecture/deployment problems and gives remedies without modifying the host. |
+| P0 | Cross-version qualification | Reuse activation-scoped live qualification and isolated target harness. Test published SDK/Client packages on minimum and newest host builds, template build/install, activation/disable/re-enable, multiple plugins and runtime mismatch handling. Record exact package and host identity. |
+| P1 | Developer-facing UI/forms and structures | These families are outside the current public Client contract. Build high-level typed, activation-owned services on proven released SDK primitives, starting read-only; verify lifecycle, thread rules, disposal and examples. Avoid duplicating native/Lua machinery. |
+| P1 | Template and workflow ergonomics | Improve generated plugin template, stable DI/module registration, actionable diagnostics, safe develop/build/reload workflow, docs and IntelliSense. Test a new plugin end-to-end from the published template and test cleanup before reload. |
+| P1 | Mature experimental capabilities | Retain experimental diagnostics until their individual exact-host scenarios pass; see table below. Preserve structured outcomes, target identity, stale-client checks and cleanup semantics. |
+| P2 | Performance and release chain | Compare Client facade and direct SDK using real authorized fixtures; automate locked package restore and downstream compatibility before release; measure overhead, startup and allocation with stable benchmarks. |
 
 ## Operating boundary
 
 SDK owns CE integration; Client owns developer-facing workflows. Independent reliability fixes need not wait for all SDK research. Source merged, package shipped, fixture passed and host qualified are separate gates.
 
-## After 1.0.0
+## Client 2 release scope and ongoing work
 
 Client 2 uses SDK 3. Follow the [migration guide](MIGRATION.md) when upgrading from Client 1.x.
 New APIs can ship in a 2.x minor release. A new SDK major requires a new Client major under the
@@ -59,9 +74,9 @@ The facade-versus-direct-SDK comparison (audit item A24-26) is deferred: `tests/
 
 These milestones and epics are the pre-1.0 plan. Their ids stay stable for the issues that reference them; the [CHANGELOG](CHANGELOG.md) says what 1.0.0 shipped.
 
-### Current execution status
+### Historical execution status (October 7, 2026)
 
-Source status as of October 7, 2026. "Shipped" below describes the 1.0.0 implementation; it does not assert live-host qualification. The live runner exists, but no committed run populates `HostQualificationEvidence.Recorded` yet.
+Historical snapshot as of October 7, 2026; later Client 2 live results supersede this snapshot. "Shipped" below describes the 1.0.0 implementation; it does not assert live-host qualification. The live runner exists, but no committed run populates `HostQualificationEvidence.Recorded` yet.
 
 | Work items | Status | Evidence or remaining work |
 |---|---|---|
