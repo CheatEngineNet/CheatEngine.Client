@@ -567,6 +567,10 @@ internal static class ScenarioEvaluators
 			static evidence => evidence.Value("observe-breakpoint", static value => value == "true"));
 		Add("Q56", "S1", "after-detach", "no breakpoint remains in CE after detaching",
 			static evidence => evidence.Value("check-removed", static value => value == "true"));
+		AddObservedFields("Q57", "structure-inspection",
+			("catalog", "catalog"), ("first-field", "firstField"), ("last-field", "lastField"), ("end", "end"));
+		Add("Q57", "S1", "cleanup", "the fixture was removed from the global structure list",
+			static evidence => evidence.Value("structure-cleanup", static value => value == "true"));
 		AddObservedFields("Q56", "local-debugger",
 			("started", "started"), ("breakpoints", "breakpoints"), ("removed", "removed"), ("paused", "paused"),
 			("resumed", "resumed"), ("detached", "detached"));

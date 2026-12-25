@@ -47,6 +47,8 @@ public sealed class PublicApiCharterTests
 		"CheatEngine.SDK.Engine.Inspection.ModuleSectionInfo",
 		"CheatEngine.SDK.Engine.Inspection.RegisteredSymbolInfo",
 		"CheatEngine.SDK.Engine.Inspection.RegisteredSymbolListInfo",
+		"CheatEngine.SDK.Engine.Inspection.StructureElementInfo",
+		"CheatEngine.SDK.Engine.Inspection.StructureInfo",
 		"CheatEngine.SDK.Engine.Inspection.SymbolExpression",
 		"CheatEngine.SDK.Engine.Inspection.SymbolInfo",
 		"CheatEngine.SDK.Engine.Inspection.TargetProcessId",
@@ -216,7 +218,7 @@ public sealed class PublicApiCharterTests
 	}
 
 	[Fact]
-	public void TheApprovedSdkValueTypesAreTheFinalSixteen()
+	public void ApprovedSdkValueTypesMatchTheContractInventory()
 	{
 		Assert.Equal(FinalApprovedSdkValueTypes, ApprovedSdkClientTypes.Names);
 	}

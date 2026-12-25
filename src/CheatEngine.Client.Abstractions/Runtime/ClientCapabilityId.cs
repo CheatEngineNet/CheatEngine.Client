@@ -83,6 +83,9 @@ public readonly struct ClientCapabilityId : IEquatable<ClientCapabilityId>
 	/// <summary>Windows debugger ownership on the disposable local tutorial.</summary>
 	public static ClientCapabilityId LocalDebugger => new("Client.LocalDebugger");
 
+	/// <summary>Read-only global structure headers and field definitions.</summary>
+	public static ClientCapabilityId StructureInspection => new("Client.StructureInspection");
+
 	/// <summary>Tests this identifier and another one for ordinal equality.</summary>
 	/// <param name="other">The identifier to compare with.</param>
 	/// <returns>

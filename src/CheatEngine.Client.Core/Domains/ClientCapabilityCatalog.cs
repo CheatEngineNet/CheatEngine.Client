@@ -135,7 +135,9 @@ internal static class ClientCapabilityCatalog
 		Entry(ClientCapabilityId.PluginEvents,
 			CapabilityPolicySource.NotRequired, CapabilityHostSource.NotProbed, "Q55"),
 		Entry(ClientCapabilityId.LocalDebugger,
-			CapabilityPolicySource.NotRequired, CapabilityHostSource.NotProbed, "Q56")
+			CapabilityPolicySource.NotRequired, CapabilityHostSource.NotProbed, "Q56"),
+		Entry(ClientCapabilityId.StructureInspection,
+			CapabilityPolicySource.NotRequired, CapabilityHostSource.NotProbed, "Q57")
 	];
 
 	private static ClientCapabilityDescriptor Entry(ClientCapabilityId id, CapabilityPolicySource policy,

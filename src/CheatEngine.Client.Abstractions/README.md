@@ -139,9 +139,16 @@ inherit package evidence. Even with matching receipts, an unprobed host gate rem
 | `Client.InstructionDetails` | Operational adapter | Loaded CheatEngine.SDK 3.x at or above the consumed 3.0.0 | Not probed by the snapshot (`Unknown`) | Requires Q53 | `Unknown` when the host is unprobed |
 | `Client.PluginEvents` | Operational adapter | Loaded CheatEngine.SDK 3.x at or above the consumed 3.0.0 | Not probed by the snapshot (`Unknown`) | Requires Q55 | `Unknown` when the host is unprobed |
 | `Client.LocalDebugger` | Operational adapter | Loaded CheatEngine.SDK 3.x at or above the consumed 3.0.0 | Not probed by the snapshot (`Unknown`) | Requires Q56 | `Unknown` when the host is unprobed |
+| `Client.StructureInspection` | Operational adapter | Requires an SDK containing `StructureCatalog` | Not probed by the snapshot (`Unknown`) | Requires Q57 | `Unknown` when the host is unprobed |
 <!-- capability-table:end -->
 
 Every row also carries the lifetime gate (`Missing` once the activation has ended).
+
+`IStructureInspectionClient` lists global structure headers and reads individual pages of fields. Resolve it
+during an activation and pass an `InspectionCollectionRequest` of 1 through 65,536 items. Each call copies
+the metadata. Field pages include the current header, so refresh the list if it changes. A matching header
+does not guarantee continuity between calls. This source feature requires a newer SDK than 3.0.0.
+Older release evidence does not qualify Q57.
 
 `Client.ValueScanning` is an operational adapter over CheatEngine.SDK's scan sessions, published as an experimental
 API (see "Experimental APIs" below). Its implementation gate is `Satisfied`. Live qualification requires Q25,

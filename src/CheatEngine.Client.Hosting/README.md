@@ -205,8 +205,11 @@ deployment folder"). `CheatEngineClientSkipPluginProjectValidation=true` skips t
 | <a id="CECLIENT014"></a>`CECLIENT014` | Error | Deployment: `CheatEngine.Client.Hosting.dll` is not in the build output | Reference `CheatEngine.Client` and keep package assemblies copied to the output |
 | <a id="CECLIENT015"></a>`CECLIENT015` | Error | Deployment: `cheatengine-sdk-lua-bridge.dll` is not in the build output, because the direct `CheatEngine.SDK` build asset did not copy it | Reference `CheatEngine.SDK` directly and keep its bridge `Content` item |
 | <a id="CECLIENT016"></a>`CECLIENT016` | Error | Deployment: the output holds no managed file, or staging or replacing a destination file failed; the message gives the reason | Check the destination folder and deploy while the plugin is disabled |
-| <a id="CECLIENT017"></a>`CECLIENT017` | Error; Warning with `CheatEngineClientAllowUnsupportedSdk=true` | The plugin resolves an unsupported SDK major (3.x or later), or a source Engine assembly whose identity cannot be established | Reference SDK 3.x, or a Client release that supports that SDK |
+| <a id="CECLIENT017"></a>`CECLIENT017` | Error; Warning with `CheatEngineClientAllowUnsupportedSdk=true` | The plugin resolves an unsupported SDK major (4.x or later), or a source Engine assembly whose identity cannot be established | Reference SDK 3.x, or a Client release that supports that SDK |
 | <a id="CECLIENT018"></a>`CECLIENT018` | Error | The selected `RuntimeIdentifier` is set to a runtime other than `win-x64`, regardless of `PlatformTarget` | Leave `RuntimeIdentifier` unset, or select `win-x64` |
+| <a id="CECLIENT019"></a>`CECLIENT019` | Error | Doctor cannot inspect the specified x64 host | Set `CheatEngineClientHostDirectory` to the folder containing `cheatengine-x86_64.exe` |
+| <a id="CECLIENT020"></a>`CECLIENT020` | Error | Doctor found a missing, invalid or incompatible `ce.runtimeconfig.json` | Match the plugin target framework and all three host framework versions |
+| <a id="CECLIENT021"></a>`CECLIENT021` | Error | Doctor cannot find an x64 .NET executable and all three matching framework manifests | Check `CheatEngineClientDotNetRoot` and install the listed x64 shared runtime |
 
 A `CheatEngine.SDK` below 3.0.0 never reaches these checks: the restore fails with `NU1605`. The SDK's own build and
 analyzer diagnostics (`CESDK...`) are documented in the
@@ -224,11 +227,27 @@ After building a Client plugin, inspect its existing managed output before insta
 dotnet msbuild .\MyPlugin.csproj -t:CheatEngineClientDoctor -p:Configuration=Release
 ```
 
-This opt-in target checks the project's enabled plugin profile, the six required deployment files and plugin assembly
-metadata without loading the assembly. It uses the same prerequisite diagnostics as deployment, but does not restore,
-build, stage, write deployment files, launch Cheat Engine or inspect its installed runtime configuration. It is not a
-full dependency integrity or live compatibility test. Check the [host setup guide](https://cheatenginenet.github.io/docs/compatibility/#check-the-host)
-separately. If a file is missing, rebuild the intended output and rerun the doctor.
+The default check reads the project profile, six required deployment files and plugin metadata.
+It leaves the installation alone. If a file is missing, rebuild the intended output and rerun the doctor.
+
+To check the host too, choose the folders that will run this plugin. Paths can contain spaces.
+
+```powershell
+dotnet msbuild .\MyPlugin.csproj -t:CheatEngineClientDoctor -p:Configuration=Release `
+  "-p:CheatEngineClientHostDirectory=C:\Program Files\Cheat Engine" `
+  "-p:CheatEngineClientDotNetRoot=C:\Program Files\dotnet"
+```
+
+- `CheatEngineClientHostDirectory` checks the x64 executable header and compares `ce.runtimeconfig.json` with
+  the project's target framework. The host needs matching entries for `Microsoft.NETCore.App`,
+  `Microsoft.WindowsDesktop.App` and `Microsoft.AspNetCore.App`. For a mismatch, rebuild the plugin for the host
+  or review [host setup](https://cheatenginenet.github.io/docs/compatibility/#check-the-host) with all managed plugins in mind.
+- Optional `CheatEngineClientDotNetRoot` checks the x64 `dotnet.exe` header and each framework's `.deps.json` under
+  `shared`. It looks for a stable patch at least as recent as requested within the same major and minor.
+  A host that disables patch roll-forward needs the exact patch. Omit this option to skip installed runtime checks.
+
+The doctor runs only when explicitly invoked. It never restores, builds, deploys, loads a plugin or starts Cheat Engine.
+These file checks cannot establish host authenticity, the final runtime chosen by hostfxr or live compatibility.
 
 ### Prepare a deployment
 

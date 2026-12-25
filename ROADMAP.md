@@ -1,6 +1,6 @@
 # CheatEngine.Client Roadmap
 
-**Updated December 22, 2026.** Client 2.0.0 with SDK 3.0.0 is the current published baseline. Outcome-based plan, not a delivery-date commitment. Implementation, validated build, published package and live-host qualification are different states. The older execution table below is historical; use the [current capability table](CLIENT-GUIDE.md#capability-status) and release evidence for present behavior.
+**Updated December 26, 2026.** Client 2.0.0 with SDK 3.0.0 is the current published baseline. Outcome-based plan, not a delivery-date commitment. Implementation, validated build, published package and live-host qualification are different states. The older execution table below is historical; use the [current capability table](CLIENT-GUIDE.md#capability-status) and release evidence for present behavior.
 
 ## Current development priorities
 
@@ -10,11 +10,11 @@ Package semantic versions are independent of CE host file versions. SDK owns hos
 
 | Priority | Work | Evidence / exit criteria |
 |---|---|---|
-| P0 | Plugin build and installation diagnostics | [Draft #117](https://github.com/CheatEngineNet/CheatEngine.Client/pull/117) adds early rejection of incompatible runtime identifiers. Eight targeted MSBuild scenarios passed; full package/native qualification pending. Add a doctor that observes host/runtime/architecture/deployment problems and gives remedies without modifying the host. |
+| P0 | Plugin build and installation diagnostics | [Merged #117](https://github.com/CheatEngineNet/CheatEngine.Client/pull/117) added runtime identifier checks. [#118](https://github.com/CheatEngineNet/CheatEngine.Client/issues/118) adds optional host and shared-framework inspection to the read-only plugin doctor. The checks diagnose configuration and architecture. They cannot establish successful plugin loading. |
 | P0 | Cross-version qualification | Reuse activation-scoped live qualification and isolated target harness. Test published SDK/Client packages on minimum and newest host builds, template build/install, activation/disable/re-enable, multiple plugins and runtime mismatch handling. Record exact package and host identity. |
-| P1 | Developer-facing UI/forms and structures | These families are outside the current public Client contract. Build high-level typed, activation-owned services on proven released SDK primitives, starting read-only; verify lifecycle, thread rules, disposal and examples. Avoid duplicating native/Lua machinery. |
+| P1 | Read-only structure inspection | [Q57](tests/CheatEngine.Client.LivePlugin.Qualification/README.md#structure-inspection-and-paging) checks ordered definitions, page boundaries and cleanup. The draft uses [SDK #133](https://github.com/CheatEngineNet/CheatEngine.SDK/pull/133). Publishing requires a reviewed containing SDK and updated dependency floor first. |
 | P1 | Template and workflow ergonomics | Improve generated plugin template, stable DI/module registration, actionable diagnostics, safe develop/build/reload workflow, docs and IntelliSense. Test a new plugin end-to-end from the published template and test cleanup before reload. |
-| P1 | Mature experimental capabilities | Retain experimental diagnostics until their individual exact-host scenarios pass; see table below. Preserve structured outcomes, target identity, stale-client checks and cleanup semantics. |
+| P1 | Mature experimental capabilities | Use [bounded continuations](CLIENT-GUIDE.md#page-through-value-scan-results) to prevent a page loop at the CE index limit. Retain the experimental diagnostics until their individual exact-host scenarios pass. See the table below. Preserve structured outcomes, target identity, stale-client checks and cleanup semantics. |
 | P2 | Performance and release chain | Compare Client facade and direct SDK using real authorized fixtures; automate locked package restore and downstream compatibility before release; measure overhead, startup and allocation with stable benchmarks. |
 
 ## Operating boundary
@@ -40,6 +40,7 @@ evidence from its own scenarios before release qualification.
 | Value scans | Saved comparisons, progress samples and summaries on owned scanners | Q54 |
 | Plugin events | Timers, hotkeys and record subscriptions | Q55 |
 | Local debugging | An activation-owned Windows debugger session for a local development process | Q56 |
+| Structure inspection | Source candidate only. Inspect field names, types, sizes and offsets in bounded pages | Q57 |
 
 ### CheatEngine.SDK requests
 
@@ -68,7 +69,10 @@ Generated Lua operations take scalar inputs and return one result in 1.0 (`CECLU
 
 ### Benchmarks
 
-The facade-versus-direct-SDK comparison (audit item A24-26) is deferred: `tests/CheatEngine.Client.Benchmarks` measures the Client over in-process fakes, and comparing a Client operation with the same direct CheatEngine.SDK call needs a hosted Cheat Engine.
+The [hosted comparison](tests/CheatEngine.Client.LivePlugin.Qualification/README.md#value-scan-continuation-and-inspection-cost)
+covers a two-field structure read through the SDK and Client on both CLR profiles (A24-26).
+`tests/CheatEngine.Client.Benchmarks` still measures Client over in-process fakes.
+Keep broader latency, startup and allocation measurements separate from this narrow sample.
 
 ## Milestones
 

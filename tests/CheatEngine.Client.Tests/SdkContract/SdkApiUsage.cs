@@ -152,6 +152,13 @@ internal static class SdkApiUsage
 		_ = InspectionDetails.TryGetSymbolsLoaded(out _);
 	}
 
+	internal static void StructureInspectionSurface()
+	{
+		_ = StructureCatalog.TryGetStructures(Span<StructureInfo>.Empty, out _);
+		_ = StructureCatalog.TryReadElements(0, 0, Span<StructureElementInfo>.Empty, out StructureInfo header, out _);
+		_ = header.ElementCount;
+	}
+
 	internal static void DebuggerSurface(LocalDebuggerSession session)
 	{
 		_ = LocalDebuggerSession.TryStart(session.ProcessId, out _);

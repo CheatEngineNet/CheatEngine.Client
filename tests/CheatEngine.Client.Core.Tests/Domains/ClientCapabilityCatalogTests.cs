@@ -29,7 +29,8 @@ public sealed partial class ClientCapabilityCatalogTests
 		[ClientCapabilityId.InspectionDetails.Value] = ["Q52"],
 		[ClientCapabilityId.InstructionDetails.Value] = ["Q53"],
 		[ClientCapabilityId.PluginEvents.Value] = ["Q55"],
-		[ClientCapabilityId.LocalDebugger.Value] = ["Q56"]
+		[ClientCapabilityId.LocalDebugger.Value] = ["Q56"],
+		[ClientCapabilityId.StructureInspection.Value] = ["Q57"]
 	};
 
 	[Fact]

@@ -29,6 +29,10 @@ public sealed class EvaluatorTests
 	[InlineData("Q56", "removal-request", "observe-breakpoint", "false", false)]
 	[InlineData("Q56", "after-detach", "check-removed", "false", false)]
 	[InlineData("Q56", "after-detach", "check-removed", "true", true)]
+	[InlineData("Q57", "catalog", "structure-inspection", "{\"catalog\":true}", true)]
+	[InlineData("Q57", "last-field", "structure-inspection", "{\"firstField\":true}", false)]
+	[InlineData("Q57", "cleanup", "structure-cleanup", "true", true)]
+	[InlineData("Q57", "cleanup", "structure-cleanup", "false", false)]
 	public void HostFeaturesRequireExplicitEvidence(string scenario, string name, string step, string observation, bool passed)
 	{
 		QualificationCheck check = Check(scenario, "S1", name);

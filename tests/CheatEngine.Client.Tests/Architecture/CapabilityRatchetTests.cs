@@ -118,7 +118,9 @@ public sealed class CapabilityRatchetTests
 		("PluginEvents", "CheatEngine.Client.Events.IPluginEventsClient",
 			"CheatEngine.Client.Core.Domains.PluginEventsClient"),
 		("LocalDebugger", "CheatEngine.Client.Debugging.ILocalDebuggerClient",
-			"CheatEngine.Client.Core.Domains.LocalDebuggerClient")
+			"CheatEngine.Client.Core.Domains.LocalDebuggerClient"),
+		("StructureInspection", "CheatEngine.Client.Inspection.IStructureInspectionClient",
+			"CheatEngine.Client.Core.Domains.StructureInspectionClient")
 	];
 
 	[Fact]

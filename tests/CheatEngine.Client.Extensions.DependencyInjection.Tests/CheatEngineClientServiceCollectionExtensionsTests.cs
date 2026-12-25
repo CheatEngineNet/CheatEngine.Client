@@ -76,6 +76,7 @@ public sealed class CheatEngineClientServiceCollectionExtensionsTests
 	[Theory]
 	[InlineData(typeof(ITableDetailsClient))]
 	[InlineData(typeof(IInspectionDetailsClient))]
+	[InlineData(typeof(IStructureInspectionClient))]
 	[InlineData(typeof(IInstructionDetailsClient))]
 	[InlineData(typeof(IPluginEventsClient))]
 	[InlineData(typeof(ILocalDebuggerClient))]

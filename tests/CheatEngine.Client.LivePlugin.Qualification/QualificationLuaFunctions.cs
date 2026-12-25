@@ -143,6 +143,13 @@ internal static partial class QualificationLuaFunctions
 		return QualificationScenarios.InspectionDetails();
 	}
 
+	/// <summary>Reads the disposable global structure definition in bounded pages (Q57).</summary>
+	[LuaFunction("cheatengine_client_qualification_structure_inspection")]
+	public static string StructureInspection()
+	{
+		return QualificationScenarios.StructureInspection();
+	}
+
 	/// <summary>Instruction preview, headers and decoded fields (Q53).</summary>
 	[LuaFunction("cheatengine_client_qualification_instruction_details")]
 	public static string InstructionDetails(string symbolName)

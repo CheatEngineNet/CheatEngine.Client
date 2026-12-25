@@ -818,7 +818,7 @@ public sealed class RuntimeClientTests
 		ClientCapabilityId.Assembly, ClientCapabilityId.AutoAssemblerPatches,
 		ClientCapabilityId.AssemblyComments, ClientCapabilityId.HostDiagnostics,
 		ClientCapabilityId.TableDetails, ClientCapabilityId.InspectionDetails, ClientCapabilityId.InstructionDetails,
-		ClientCapabilityId.PluginEvents, ClientCapabilityId.LocalDebugger
+		ClientCapabilityId.PluginEvents, ClientCapabilityId.LocalDebugger, ClientCapabilityId.StructureInspection
 	];
 
 	private static ConsumedSdkIdentity MatchingIdentity()

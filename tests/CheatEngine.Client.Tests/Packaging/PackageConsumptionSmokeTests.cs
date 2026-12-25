@@ -541,6 +541,24 @@ public sealed partial class PackageConsumptionSmokeTests(PackagedClientFeedFixtu
 
 		Assert.True(result.ExitCode == 0, result.ToString());
 		Assert.Contains("required deployment files and Client plugin metadata are present", result.StandardOutput, StringComparison.Ordinal);
+		Assert.Contains("No Cheat Engine installation or host runtime was inspected", result.StandardOutput, StringComparison.Ordinal);
+
+		string host = fixture.CreateDirectory("doctor x64 host");
+		HostDoctorTests.CreateHost(host, "net10.0", "10.0.0");
+		Dictionary<string, string> hostBefore = Directory.GetFiles(host)
+			.ToDictionary(static file => file, static file => FileSha256(file), StringComparer.Ordinal);
+		DotNetProcessResult inspected = await fixture.RunAsync(fixture.TemplateDirectory, "msbuild", project,
+			"-t:CheatEngineClientDoctor", "-p:Configuration=Release", $"-p:CheatEngineClientHostDirectory={host}",
+			$"-p:CheatEnginePluginOutputPath={deployment}", "-nologo", "-nodeReuse:false");
+
+		Assert.True(inspected.ExitCode == 0, inspected.ToString());
+		Assert.Contains("match the net10.0 profile", inspected.StandardOutput, StringComparison.Ordinal);
+		Assert.Equal(hostBefore.Keys.Order(StringComparer.Ordinal),
+			Directory.GetFiles(host).Order(StringComparer.Ordinal));
+		foreach ((string file, string sha256) in hostBefore)
+		{
+			Assert.Equal(sha256, FileSha256(file));
+		}
 
 		string missing = Path.Combine(fixture.TemplateOutput, "missing-plugin.dll");
 		DotNetProcessResult failure = await fixture.RunAsync(fixture.TemplateDirectory, "msbuild", project,
