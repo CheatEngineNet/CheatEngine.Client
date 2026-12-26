@@ -435,7 +435,7 @@ public sealed partial class SdkPinTests
 	/// floor (<c>MinVerMinimumMajorMinor</c>), which were released and keep the CheatEngine.SDK facts of their time.
 	/// The floor moves to the next line in the change that follows a release (RELEASING.md).
 	/// </summary>
-	private static List<(int Line, string Text)> GuardedChangelogLines(string[] changelog, Version floor)
+	internal static List<(int Line, string Text)> GuardedChangelogLines(string[] changelog, Version floor)
 	{
 		List<(int Line, string Text)> guarded = [];
 		bool history = false;

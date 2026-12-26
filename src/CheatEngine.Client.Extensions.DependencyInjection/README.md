@@ -11,8 +11,8 @@ implementations. It registers the public domain services—`ICheatEngineClient`,
 table, Lua, runtime, and dispatch services—without making consumers reference implementation namespaces.
 
 Register a plugin module with constructor parameters for the services it uses. `ITableDetailsClient`,
-`IInspectionDetailsClient` and `IInstructionDetailsClient` provide typed reads. With an SDK containing
-`StructureCatalog`, the source build also registers `IStructureInspectionClient` for read-only access
+`IInspectionDetailsClient` and `IInstructionDetailsClient` provide typed reads. Client 2.1 also
+registers `IStructureInspectionClient` for read-only access
 to global definitions. Resolving the service does not query the host. `IPluginEventsClient`
 and `ILocalDebuggerClient` return leases for explicitly requested operations. Resolving a service alone
 does not start a subscription or a debugger session. Request `IValueScanner` to create a scan session,
@@ -34,7 +34,7 @@ package at exactly its own version through Hosting, and uses it as `builder.Clie
 `CheatEngineClientPlugin.Configure`. The
 [CheatEngine.Client README](https://github.com/CheatEngineNet/CheatEngine.Client/blob/main/src/CheatEngine.Client/README.md)
 gives the plugin project, the requirements (`net11.0` by default or `net10.0`, C# 14 or C# 15 on .NET 11, Cheat Engine 7.7 or later
-on Windows x64, a direct `CheatEngine.SDK` reference in `[3.0.0, 4.0.0)`) and a minimal plugin. Do not reference this package on
+on Windows x64, a direct `CheatEngine.SDK` reference in `[3.1.0, 4.0.0)`) and a minimal plugin. Do not reference this package on
 its own: composing the Client outside Hosting is unsupported, and every Client package takes the same version
 (the seven packages ship in lockstep).
 

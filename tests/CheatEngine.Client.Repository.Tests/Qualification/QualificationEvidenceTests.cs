@@ -36,11 +36,12 @@ public sealed partial class QualificationEvidenceTests
 			return;
 		}
 
+		Version floor = Version.Parse(PackageVersioningTests.BuildProperty("MinVerMinimumMajorMinor"));
 		List<string> claims = [];
 		foreach (string document in ClaimDocuments())
 		{
 			string text = File.ReadAllText(Path.Combine(RepositoryRoot.Path, document));
-			claims.AddRange(FindClaims(document, text).Select(claim => $"{document}:{claim.Line} → {claim.Kind}"));
+			claims.AddRange(FindClaims(document, text, floor).Select(claim => $"{document}:{claim.Line} → {claim.Kind}"));
 		}
 
 		Assert.True(claims.Count == 0,
@@ -139,6 +140,22 @@ public sealed partial class QualificationEvidenceTests
 	}
 
 	[Fact]
+	public void PreviousReleaseReceiptsAreHistoricalOnlyInTheirDatedChangelogSection()
+	{
+		const string history = """
+			## [Unreleased]
+			20261226T101530Z-1234
+			## [2.1.0] - 2026-12-26
+			20261226T101530Z-abcd
+			## [2.0.0] - 2026-12-13
+			20261213T221754Z-758b
+			""";
+		Version floor = new(2, 1);
+		Assert.Equal([2, 4], FindClaims(Changelog, history, floor).Select(static claim => claim.Line));
+		Assert.Equal([2, 4, 6], FindClaims("README.md", history, floor).Select(static claim => claim.Line));
+	}
+
+	[Fact]
 	public void EveryShippingSourceIsBoundByTheDigest()
 	{
 		IReadOnlyList<string> inputs = QualifiedSourceDigest.EnumerateInputs(RepositoryRoot.Path);
@@ -204,16 +221,25 @@ public sealed partial class QualificationEvidenceTests
 	}
 
 	/// <summary>The 1-based line and kind of every qualification claim in a document.</summary>
-	private static List<(int Line, string Kind)> FindClaims(string path, string text)
+	private static List<(int Line, string Kind)> FindClaims(string path, string text, Version? floor = null)
 	{
 		List<(int Line, string Kind)> claims = [];
 		string[] lines = text.ReplaceLineEndings("\n").Split('\n');
+		// Released history keeps its own SDK facts and receipts. Check every other document in full.
+		HashSet<int>? currentLines = path == Changelog && floor is not null
+			? [.. SdkPinTests.GuardedChangelogLines(lines, floor).Select(static line => line.Line)]
+			: null;
 		int qualificationColumn = -1;
 		bool inTable = false;
 		for (int index = 0; index < lines.Length; index++)
 		{
 			string line = lines[index];
 			int number = index + 1;
+			if (currentLines is not null && !currentLines.Contains(number))
+			{
+				continue;
+			}
+
 			if (string.Equals(path, Changelog, StringComparison.Ordinal) && QualificationSection().IsMatch(line))
 			{
 				claims.Add((number, "a Qualification section"));

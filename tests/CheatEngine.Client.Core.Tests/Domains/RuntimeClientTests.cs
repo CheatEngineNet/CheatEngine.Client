@@ -14,11 +14,11 @@ namespace CheatEngine.Client.Core.Tests.Domains;
 
 public sealed class RuntimeClientTests
 {
-	private const string SdkVersion = "3.0.0";
-	private const string SdkCommit = "421054787390d54c710e0c12c16eb5252bad44ac";
+	private const string SdkVersion = "3.1.0";
+	private const string SdkCommit = "897164b293c135a57e315a42d0c6aa6d07d98cb9";
 
 	private const string SdkContentHash =
-		"RSoqt4JKDdRC01BLhezuCDLoDBEIVIWh/jT/IKQmOJBCak/sHvEP020RVA/7qDOGhiJziMym/92+eNqgnfVCPg==";
+		"7wMMiq7pIzKp1AZDrQ18R5XKhvkcoNM9jBM8Eht3jJhF1Js99TASbZtTjXoEbJMyccB2Ixua4n0mZdgwfMV5lQ==";
 
 	private const string SdkSupportedMajor = "3";
 
@@ -578,8 +578,9 @@ public sealed class RuntimeClientTests
 
 	[Theory]
 	[InlineData(SdkVersion + "+" + SdkCommit, ClientCapabilityEvidenceState.Satisfied, true)]
-	[InlineData("3.0.1", ClientCapabilityEvidenceState.Satisfied, false)]
-	[InlineData("3.1.0-beta.1", ClientCapabilityEvidenceState.Satisfied, false)]
+	[InlineData("3.1.1", ClientCapabilityEvidenceState.Satisfied, false)]
+	[InlineData("3.2.0-beta.1", ClientCapabilityEvidenceState.Satisfied, false)]
+	[InlineData("3.0.0", ClientCapabilityEvidenceState.Missing, false)]
 	[InlineData(SdkVersion + "-rc.1", ClientCapabilityEvidenceState.Missing, false)]
 	[InlineData("1.0.0", ClientCapabilityEvidenceState.Missing, false)]
 	[InlineData("4.0.0", ClientCapabilityEvidenceState.Missing, false)]

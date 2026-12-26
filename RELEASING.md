@@ -82,7 +82,8 @@ Development and PR CI use the pinned SDK submodule. Client's published packages 
 When Client starts using an SDK API from source, record the upstream commit that provides it. Before releasing Client,
 verify that the published SDK package includes the API, then update the package pin, reviewed identity and package-mode
 locks together using `eng/CheatEngineSdk.props`. Client uses `BeginFailedEnableRollback` for failed enable cleanup.
-Verify this API and both context-aware lifecycle overrides against the signed SDK 3 package before each Client release.
+Verify this API, both context-aware lifecycle overrides, `StructureCatalog` and `LuaRuntimeOperation.TryExecuteChunk`
+against the signed SDK package before each Client release.
 
 Set `CheatEngineSdkSourceMode=false` for all local release restore, build, pack and test commands below. Run the locked
 restore and Release build in this mode before creating a Client tag. The release workflow sets the same mode through
@@ -142,7 +143,7 @@ The package checks and live qualification establish release readiness separately
 
 A Client release is a claim about a tuple: the Client version, the exact `CheatEngine.SDK` package it consumes, that
 package's native bridge, the Cheat Engine host profile and the load profile. The release tuple includes all seven
-Client packages and `CheatEngine.SDK` 3.0.0 with the content hash and bridge SHA-256 in the install guides. The
+Client packages and `CheatEngine.SDK` 3.1.0 with the content hash and bridge SHA-256 in the install guides. The
 minimum qualification profile is Cheat Engine 7.7.0.10621 x64 (`cheatengine-x86_64.exe`) loading a managed plugin
 through hostfxr (`ce-7.7.0.10621-x64-managed-hostfxr`).
 
@@ -195,9 +196,17 @@ The recorded run's id is written here, and its scenario results go to the `CHANG
 from that evidence. Until it is committed, no document claims a host qualification (`QualificationEvidenceTests`). A CI
 result is never presented as a host result, and a scenario that was not run stays not run.
 
+### Client 2.1.0 verification
+
+Run S1 through S6 with Client 2.1.0 rehearsal packages and the signed SDK 3.1.0 package.
+Include both S5 orders and the new S1 structure check (Q57). Record the resulting receipts and update
+`HostQualificationEvidence` only for the framework, target and versions actually observed.
+The [dated waivers and private checks](tests/CheatEngine.Client.Tests/LiveQualification/Evidence/WAIVERS.md)
+do not establish a release result. A failed check must be fixed and rerun.
+
 ### Client 2.0.0 live qualification
 
-[Run `20261213T221754Z-758b`](https://github.com/CheatEngineNet/CheatEngine.Client/tree/v2.0.0/tests/CheatEngine.Client.Tests/LiveQualification/Evidence) used Client 2.0.0 rehearsal packages and the signed SDK 3.0.0 package on Cheat Engine 7.7.3.10978 x64 with .NET 11.
+The [historical run](https://github.com/CheatEngineNet/CheatEngine.Client/tree/v2.0.0/tests/CheatEngine.Client.Tests/LiveQualification/Evidence) used Client 2.0.0 rehearsal packages and the SDK pinned by that release on Cheat Engine 7.7.3.10978 x64 with .NET 11.
 The seven sessions from S1 through S6, including both S5 load orders, produced 174 passing checks and no failures.
 All required release scenarios passed, including Q09, Q10, Q40, Q43, Q44, Q45 and Q46. Q55 confirmed F24 delivery. Q56 observed the temporary breakpoint at its expected address and verified removal and cleanup after detach.
 
@@ -380,14 +389,14 @@ Once the release is public, check the [NuGet packages](https://www.nuget.org/pac
 the GitHub release. Update the baseline in a separate pull request.
 
 1. Set `CheatEngineClientPackageValidationBaselineVersion` in [Directory.Build.props](Directory.Build.props)
-   to the version just released and update the baseline comment in `eng/Shipping.props`. After 2.0.0, compare
-   against 2.0.0 and retire suppressions that the new baseline no longer needs.
+   to the version just released and update the baseline comment in `eng/Shipping.props`. After 2.1.0, compare
+   against 2.1.0 and retire suppressions that the new baseline no longer needs.
 2. Keep `EnableStrictModeForBaselineValidation` disabled to allow additive APIs. Review any remaining
    compatibility diagnostics. A member added to a call-only interface (`CP0006`) or a change to an
    experimental API (`CP0001`, `CP0002`) can require a suppression under the
    [2.x policy](README.md#versioning-and-compatibility). Generate it with
    `-p:GenerateCompatibilitySuppressionFile=true` and review it in the pull request that changes the API.
-3. Keep `MinVerMinimumMajorMinor` at `2.0` while shipping 2.0.x patches from this branch. Raise the floor
+3. Keep `MinVerMinimumMajorMinor` at `2.1` while shipping 2.1.x patches from this branch. Raise the floor
    when development moves to a new line. `VersionPrefix` follows the floor, so regenerate the .NET 10 and
    .NET 11 [lock files](CONTRIBUTING.md#lock-files), including the coexistence fixtures, in the same change.
 4. Keep the four empty headings under `## [Unreleased]` in [CHANGELOG.md](CHANGELOG.md). Preserve the

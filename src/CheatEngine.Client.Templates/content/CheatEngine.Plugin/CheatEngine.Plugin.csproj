@@ -24,12 +24,12 @@
   </PropertyGroup>
 
   <!--
-    Keep CheatEngine.SDK on 3.x: this template is designed for CheatEngine.SDK 3.0.0 and CheatEngine.Client
-    declares [3.0.0, 4.0.0). The packed template references the exact CheatEngine.Client version it was released with.
+    Keep CheatEngine.SDK on 3.x: this template is designed for CheatEngine.SDK 3.1.0 and CheatEngine.Client
+    declares [3.1.0, 4.0.0). The packed template references the exact CheatEngine.Client version it was released with.
   -->
   <ItemGroup>
-    <PackageReference Include="CheatEngine.Client" Version="2.0.0"/>
-    <PackageReference Include="CheatEngine.SDK" Version="3.0.0"/>
+    <PackageReference Include="CheatEngine.Client" Version="2.1.0"/>
+    <PackageReference Include="CheatEngine.SDK" Version="3.1.0"/>
     <PackageReference Include="Microsoft.Extensions.Configuration.Json" Version="11.0.1"/>
     <PackageReference Update="Microsoft.Extensions.Configuration.Json" Version="10.0.16" Condition="'$(TargetFramework)' == 'net10.0'"/>
   </ItemGroup>

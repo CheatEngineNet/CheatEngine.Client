@@ -25,14 +25,28 @@ ship.
 
 ### Added
 
-- Inject `IStructureInspectionClient` to [inspect global definitions](CLIENT-GUIDE.md#inspect-global-structure-definitions)
-  in bounded pages without retaining native objects. The source build requires an SDK with `StructureCatalog`.
-  The released SDK 3.0.0 does not contain it. Use the pinned submodule or the private candidate verification path
-  until a containing SDK release has been reviewed and the package floor has moved.
-- Use [`ValueScanPage.GetNextRequest`](CLIENT-GUIDE.md#page-through-value-scan-results) for the next readable page.
+### Changed
+
+### Security
+
+### Deployment
+
+## [2.1.0] - 2026-12-26
+
+**Upgrade all Client packages together to 2.1.0 and set your direct CheatEngine.SDK reference to 3.1.0.**
+Client 2.1 accepts SDK versions in `[3.1.0, 4.0.0)`. Rebuild and deploy the complete plugin output.
+Existing Client 2 lifecycle overrides and module constructors still work. Keep `net10.0` for .NET 10 hosts.
+New templates default to `net11.0`. See [the upgrade instructions](https://github.com/CheatEngineNet/CheatEngine.Client/blob/v2.1.0/MIGRATION.md#from-client-20-to-21).
+
+### Added
+
+- Inject `IStructureInspectionClient` to [inspect global definitions](https://github.com/CheatEngineNet/CheatEngine.Client/blob/v2.1.0/CLIENT-GUIDE.md#inspect-global-structure-definitions)
+  in bounded pages without retaining native objects. Use `page.NextStartIndex` while `page.HasMore` is true.
+  The service resolves through dependency injection and leaves existing Client interfaces unchanged.
+- Use [`ValueScanPage.GetNextRequest`](https://github.com/CheatEngineNet/CheatEngine.Client/blob/v2.1.0/CLIENT-GUIDE.md#page-through-value-scan-results) for the next readable page.
   It returns null at the end or when the next index exceeds CE's limit. Value scans remain experimental (CECLIENT5001).
 - Optionally pass `CheatEngineClientHostDirectory` and `CheatEngineClientDotNetRoot` to the
-  [plugin doctor](src/CheatEngine.Client.Hosting/README.md#CECLIENT019) to diagnose architecture, framework
+  [plugin doctor](https://github.com/CheatEngineNet/CheatEngine.Client/blob/v2.1.0/src/CheatEngine.Client.Hosting/README.md#CECLIENT019) to diagnose architecture, framework
   selection and missing runtime files (CECLIENT019–021). Checks are read-only. Existing output-only calls still work.
 
 ### Changed
@@ -40,14 +54,21 @@ ship.
 - The opt-in Lua client now uses `LuaRuntimeOperation.TryExecuteChunk` from the pinned SDK for stack cleanup
   and protected error messages. Existing callers keep the same opt-in, result and failure behavior.
 
-### Security
-
 ### Deployment
 
+- Install the template with `dotnet new install CheatEngine.Client.Templates@2.1.0`. For a .NET 10 host,
+  create the plugin with `dotnet new ceplugin --framework net10.0`.
 - The host doctor accepts comments in runtime configuration files. It detects conflicting legacy and modern
   roll-forward settings across frameworks and checks patch policies before reporting a missing runtime.
   Use a single policy family per file. Extra framework declarations are validated but require separate
   installation checks.
+
+### Host verification limits
+
+Private candidate checks on Cheat Engine 7.7.3.10978 x64 covered structure reads and scan paging on
+.NET 11.0.1 and .NET 10.0.15. These observations apply only to those builds. The minimum
+7.7.0.10621 profile remains unverified. Read the [release-only waivers](https://github.com/CheatEngineNet/CheatEngine.Client/blob/v2.1.0/tests/CheatEngine.Client.Tests/LiveQualification/Evidence/WAIVERS.md)
+before relying on a host configuration. All four experimental diagnostics remain in place.
 
 ## [2.0.0] - 2026-12-13
 

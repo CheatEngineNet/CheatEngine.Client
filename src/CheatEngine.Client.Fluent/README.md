@@ -20,7 +20,7 @@ A plugin references [`CheatEngine.Client`](https://www.nuget.org/packages/CheatE
 package at exactly its own version. The
 [CheatEngine.Client README](https://github.com/CheatEngineNet/CheatEngine.Client/blob/main/src/CheatEngine.Client/README.md)
 gives the plugin project, the requirements (`net11.0` by default or `net10.0`, C# 14 or C# 15 on .NET 11, Cheat Engine 7.7 or later
-on Windows x64, a direct `CheatEngine.SDK` reference in `[3.0.0, 4.0.0)`) and a minimal plugin. Reference
+on Windows x64, a direct `CheatEngine.SDK` reference in `[3.1.0, 4.0.0)`) and a minimal plugin. Reference
 `CheatEngine.Client.Fluent` on its own only for code that builds requests against the contracts without Hosting, at the
 same version as every other Client package: the seven packages ship in lockstep.
 

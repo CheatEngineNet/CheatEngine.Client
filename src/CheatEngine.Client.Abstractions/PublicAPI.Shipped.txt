@@ -108,6 +108,11 @@ CheatEngine.Client.Inspection.IInspectionDetailsClient.TryGetModulePreferences(C
 CheatEngine.Client.Inspection.IInspectionDetailsClient.TryGetRegisteredSymbolLists(CheatEngine.Client.Inspection.InspectionCollectionRequest request, out System.Collections.Immutable.ImmutableArray<CheatEngine.SDK.Engine.Inspection.RegisteredSymbolListInfo> lists, out CheatEngine.Client.Results.CheatEngineFailure failure, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> bool
 CheatEngine.Client.Inspection.IInspectionDetailsClient.TryGetRegisteredSymbols(CheatEngine.Client.Inspection.InspectionCollectionRequest request, out System.Collections.Immutable.ImmutableArray<CheatEngine.SDK.Engine.Inspection.RegisteredSymbolInfo> symbols, out CheatEngine.Client.Results.CheatEngineFailure failure, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> bool
 CheatEngine.Client.Inspection.IInspectionDetailsClient.TryGetSymbolsLoaded(out bool loaded, out CheatEngine.Client.Results.CheatEngineFailure failure, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> bool
+CheatEngine.Client.Inspection.IStructureInspectionClient
+CheatEngine.Client.Inspection.IStructureInspectionClient.GetStructures(CheatEngine.Client.Inspection.InspectionCollectionRequest request, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Collections.Immutable.ImmutableArray<CheatEngine.SDK.Engine.Inspection.StructureInfo>
+CheatEngine.Client.Inspection.IStructureInspectionClient.ReadElements(int structureIndex, int startIndex, CheatEngine.Client.Inspection.InspectionCollectionRequest request, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> CheatEngine.Client.Inspection.StructureElementPage
+CheatEngine.Client.Inspection.IStructureInspectionClient.TryGetStructures(CheatEngine.Client.Inspection.InspectionCollectionRequest request, out System.Collections.Immutable.ImmutableArray<CheatEngine.SDK.Engine.Inspection.StructureInfo> structures, out CheatEngine.Client.Results.CheatEngineFailure failure, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> bool
+CheatEngine.Client.Inspection.IStructureInspectionClient.TryReadElements(int structureIndex, int startIndex, CheatEngine.Client.Inspection.InspectionCollectionRequest request, out CheatEngine.Client.Inspection.StructureElementPage page, out CheatEngine.Client.Results.CheatEngineFailure failure, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> bool
 CheatEngine.Client.Inspection.ISymbolRegistrationLease
 CheatEngine.Client.Inspection.ISymbolRegistrationLease.Address.get -> CheatEngine.SDK.Engine.Values.Address
 CheatEngine.Client.Inspection.ISymbolRegistrationLease.Name.get -> string!
@@ -116,6 +121,14 @@ CheatEngine.Client.Inspection.InspectionCollectionRequest.Equals(CheatEngine.Cli
 CheatEngine.Client.Inspection.InspectionCollectionRequest.InspectionCollectionRequest() -> void
 CheatEngine.Client.Inspection.InspectionCollectionRequest.InspectionCollectionRequest(int maximumItems) -> void
 CheatEngine.Client.Inspection.InspectionCollectionRequest.MaximumItems.get -> int
+CheatEngine.Client.Inspection.StructureElementPage
+CheatEngine.Client.Inspection.StructureElementPage.Elements.get -> System.Collections.Immutable.ImmutableArray<CheatEngine.SDK.Engine.Inspection.StructureElementInfo>
+CheatEngine.Client.Inspection.StructureElementPage.HasMore.get -> bool
+CheatEngine.Client.Inspection.StructureElementPage.NextStartIndex.get -> int
+CheatEngine.Client.Inspection.StructureElementPage.StartIndex.get -> int
+CheatEngine.Client.Inspection.StructureElementPage.Structure.get -> CheatEngine.SDK.Engine.Inspection.StructureInfo
+CheatEngine.Client.Inspection.StructureElementPage.StructureElementPage() -> void
+CheatEngine.Client.Inspection.StructureElementPage.StructureElementPage(CheatEngine.SDK.Engine.Inspection.StructureInfo structure, int startIndex, System.Collections.Immutable.ImmutableArray<CheatEngine.SDK.Engine.Inspection.StructureElementInfo> elements) -> void
 CheatEngine.Client.Inspection.SymbolRegistration
 CheatEngine.Client.Inspection.SymbolRegistration.Address.get -> CheatEngine.SDK.Engine.Values.Address
 CheatEngine.Client.Inspection.SymbolRegistration.DoNotSave.get -> bool
@@ -873,6 +886,7 @@ CheatEngine.Client.Tables.TrustedTableFile.TrustedTableFile(string! path) -> voi
 [CECLIENT5001]CheatEngine.Client.Scanning.ValueScanNextRequest.Value.get -> CheatEngine.Client.Scanning.ValueScanValue?
 [CECLIENT5001]CheatEngine.Client.Scanning.ValueScanNextRequest.ValueScanNextRequest() -> void
 [CECLIENT5001]CheatEngine.Client.Scanning.ValueScanPage
+[CECLIENT5001]CheatEngine.Client.Scanning.ValueScanPage.GetNextRequest(int maximumCount) -> CheatEngine.Client.Scanning.ValueScanReadRequest?
 [CECLIENT5001]CheatEngine.Client.Scanning.ValueScanPage.HasMore.get -> bool
 [CECLIENT5001]CheatEngine.Client.Scanning.ValueScanPage.Matches.get -> System.Collections.Immutable.ImmutableArray<CheatEngine.Client.Scanning.ValueScanMatch>
 [CECLIENT5001]CheatEngine.Client.Scanning.ValueScanPage.NextStartIndex.get -> long
@@ -1183,6 +1197,7 @@ static CheatEngine.Client.Runtime.ClientCapabilityId.PatternScanning.get -> Chea
 static CheatEngine.Client.Runtime.ClientCapabilityId.PluginEvents.get -> CheatEngine.Client.Runtime.ClientCapabilityId
 static CheatEngine.Client.Runtime.ClientCapabilityId.ProcessSelection.get -> CheatEngine.Client.Runtime.ClientCapabilityId
 static CheatEngine.Client.Runtime.ClientCapabilityId.ProtectedLua.get -> CheatEngine.Client.Runtime.ClientCapabilityId
+static CheatEngine.Client.Runtime.ClientCapabilityId.StructureInspection.get -> CheatEngine.Client.Runtime.ClientCapabilityId
 static CheatEngine.Client.Runtime.ClientCapabilityId.TableDetails.get -> CheatEngine.Client.Runtime.ClientCapabilityId
 static CheatEngine.Client.Runtime.ClientCapabilityId.Tables.get -> CheatEngine.Client.Runtime.ClientCapabilityId
 static CheatEngine.Client.Runtime.ClientCapabilityId.TypedMemory.get -> CheatEngine.Client.Runtime.ClientCapabilityId

@@ -1,10 +1,10 @@
 # CheatEngine.Client roadmap
 
-Client 2.0.0 with SDK 3.0.0 is the published baseline. Use the [capability table](CLIENT-GUIDE.md#capability-status)
+Client 2.1.0 requires SDK 3.1.0 or newer in the 3.x line. Use the [capability table](CLIENT-GUIDE.md#capability-status)
 for feature status and the [migration guide](MIGRATION.md) for Client 1.x. A new SDK major requires a
 new Client major under the [versioning rules](README.md#versioning-and-compatibility).
 
-## Implemented in source
+## Client 2.1 changes
 
 - [Plugin doctor](src/CheatEngine.Client.Hosting/README.md#CECLIENT019) checks the selected host, runtime
   configuration and shared framework files when paths are supplied. It never loads a plugin. Check the
@@ -21,10 +21,10 @@ new Client major under the [versioning rules](README.md#versioning-and-compatibi
   [SDK source](https://github.com/CheatEngineNet/CheatEngine.SDK/pull/133).
   [Candidate verification](CONTRIBUTING.md) exercises plugins and templates on .NET 11 and .NET 10.
 
-## Release gates still open
+## Release gates
 
-Before publishing Client, verify a signed SDK containing `StructureCatalog` and
-`LuaRuntimeOperation.TryExecuteChunk`, then update the package floor, hashes and locks.
+Before publishing Client, verify `StructureCatalog` and `LuaRuntimeOperation.TryExecuteChunk` against
+the signed SDK, the reviewed package identity and the production locks.
 The isolated candidate feed is for testing only. Follow [release qualification](RELEASING.md) for
 the actual packages, including installation, activation, cleanup and reload. CE 7.7.0.10621 remains
 **unverified for these changes**. The private fixture covers a subset of Q57 and scan paging.
@@ -43,11 +43,11 @@ evidence from its own scenarios before release qualification.
 | Value scans | Saved comparisons, progress samples and summaries on owned scanners | Q54 |
 | Plugin events | Timers, hotkeys and record subscriptions | Q55 |
 | Local debugging | An activation-owned Windows debugger session for a local development process | Q56 |
-| Structure inspection | Source build only. Inspect field names, types, sizes and offsets in bounded pages | Q57 |
+| Structure inspection | Inspect field names, types, sizes and offsets in bounded pages | Q57 |
 
 ### Leaving experimental
 
-These APIs remain experimental in Client 2.0.0. To remove an experimental diagnostic, every listed scenario
+These APIs remain experimental in Client 2.1.0. To remove an experimental diagnostic, every listed scenario
 must pass on the exact host configuration without a waiver. See the [qualification gate](RELEASING.md#qualification-gate).
 Until then, a minor release can change or remove an experimental API.
 

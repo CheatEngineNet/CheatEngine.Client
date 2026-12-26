@@ -31,7 +31,7 @@ package at exactly its own version, and `CheatEngine.SDK` directly:
 | .NET SDK | 11.0.101 for `net11.0`, or 10.0.402 or later for `net10.0`: the Lua generator packed in this package is compiled against Roslyn 5.9.0; an older compiler does not run it and reports only warning CS9057 |
 | Platform | Windows x64; `PlatformTarget` is `x64` or `AnyCPU`; selected `RuntimeIdentifier` is unset or `win-x64` |
 | Cheat Engine | 7.7 or later, Windows x64, loading the plugin through a compatible managed .NET host |
-| `CheatEngine.SDK` | A direct `PackageReference` in `[3.0.0, 4.0.0)` |
+| `CheatEngine.SDK` | A direct `PackageReference` in `[3.1.0, 4.0.0)` |
 
 ```xml
 <PropertyGroup>
@@ -44,8 +44,8 @@ package at exactly its own version, and `CheatEngine.SDK` directly:
 </PropertyGroup>
 
 <ItemGroup>
-  <PackageReference Include="CheatEngine.Client" Version="X.Y.Z" />
-  <PackageReference Include="CheatEngine.SDK" Version="3.0.0" />
+  <PackageReference Include="CheatEngine.Client" Version="2.1.0" />
+  <PackageReference Include="CheatEngine.SDK" Version="3.1.0" />
   <PackageReference Include="Microsoft.Extensions.Configuration.Json" Version="11.0.1" />
 </ItemGroup>
 ```
@@ -53,9 +53,9 @@ package at exactly its own version, and `CheatEngine.SDK` directly:
 For a .NET 10 host, set `TargetFramework` to `net10.0`, use C# 14 and reference Microsoft.Extensions.Configuration.Json 10.0.16.
 The same Client package selects its .NET 10 assemblies automatically.
 
-Replace `X.Y.Z` with the installed CheatEngine.Client version. Keep `CheatEngine.SDK` on 3.x: this Client release is
-built and tested against CheatEngine.SDK 3.0.0 and declares `[3.0.0, 4.0.0)`. A 4.x SDK fails the build with
-`CECLIENT017`, and a version below 3.0.0 fails the restore with `NU1605`. The seven Client packages ship in lockstep:
+Keep every Client package on the same version. This release requires the SDK 3.x line. Client 2.1 is
+built and tested against CheatEngine.SDK 3.1.0 and declares `[3.1.0, 4.0.0)`. A 4.x SDK fails the build with
+`CECLIENT017`, and a version below 3.1.0 fails the restore with `NU1605`. The seven Client packages ship in lockstep:
 reference this package directly only at the same version as `CheatEngine.Client`.
 `CheatEngine.Client.Templates` (`dotnet new ceplugin`) writes this project with a complete plugin layout: a bounded
 AOB, memory, Address List and Lua-module example.
@@ -211,7 +211,7 @@ deployment folder"). `CheatEngineClientSkipPluginProjectValidation=true` skips t
 | <a id="CECLIENT020"></a>`CECLIENT020` | Error | Doctor found a missing, invalid or incompatible `ce.runtimeconfig.json` | Match the plugin target framework, check each framework entry and [review the roll-forward policy](https://github.com/CheatEngineNet/CheatEngine.Client/blob/main/src/CheatEngine.Client.Hosting/README.md#read-only-output-doctor) |
 | <a id="CECLIENT021"></a>`CECLIENT021` | Error | Doctor cannot find an x64 .NET executable and all three matching framework manifests | Check `CheatEngineClientDotNetRoot` and install the listed x64 shared runtime |
 
-A `CheatEngine.SDK` below 3.0.0 never reaches these checks: the restore fails with `NU1605`. The SDK's own build and
+A `CheatEngine.SDK` below 3.1.0 never reaches these checks: the restore fails with `NU1605`. The SDK's own build and
 analyzer diagnostics (`CESDK...`) are documented in the
 [CheatEngine.SDK repository](https://github.com/CheatEngineNet/CheatEngine.SDK/tree/main/src/CheatEngine.SDK.Analyzers/docs), and those of
 the Lua module generator this package carries (`CECLUA...`) in its
