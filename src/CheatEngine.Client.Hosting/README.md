@@ -44,11 +44,13 @@ package at exactly its own version, and `CheatEngine.SDK` directly:
 </PropertyGroup>
 
 <ItemGroup>
-  <PackageReference Include="CheatEngine.Client" Version="2.1.0" />
+  <PackageReference Include="CheatEngine.Client" Version="X.Y.Z" />
   <PackageReference Include="CheatEngine.SDK" Version="3.1.0" />
   <PackageReference Include="Microsoft.Extensions.Configuration.Json" Version="11.0.1" />
 </ItemGroup>
 ```
+
+Replace `X.Y.Z` with `2.1.0` for this release. The `ceplugin` template fills in the version automatically.
 
 For a .NET 10 host, set `TargetFramework` to `net10.0`, use C# 14 and reference Microsoft.Extensions.Configuration.Json 10.0.16.
 The same Client package selects its .NET 10 assemblies automatically.

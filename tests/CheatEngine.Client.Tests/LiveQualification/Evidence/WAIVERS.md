@@ -7,12 +7,10 @@ check. Neither counts as a pass or satisfies a runtime capability gate.
 
 - Cheat Engine 7.7.0.10621 x64 was unavailable. The minimum profile remains `NotExecuted`.
   Checks on 7.7.3.10978 do not establish compatibility with the earlier build.
-- Q30.b requires Windows to reuse a process ID on demand. When that cannot be reproduced, record
-  `NotExecuted` for Q30.b. Q30.a still requires its own observations. If reuse occurs, record the
-  actual outcome and resolve any failure.
+- Q30.b was not executed. Windows did not reuse a process ID on demand. The separate Q30.a check passed.
 
-The available host still requires S1 through S6 against the release rehearsal packages. The waivers
-exclude failures, managed consumer tests and any checks available on the installed host.
+Run [`20261226T030911Z-bdae`](summary.json) recorded 179 [passing checks](receipts.jsonl) across S1 to S6 with both S5 orders.
+The seven required release scenarios and Q57 passed on CE 7.7.3.10978 x64 with .NET 11.
 
 ## Private development checks on 2026-12-26
 

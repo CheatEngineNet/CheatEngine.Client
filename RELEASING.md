@@ -198,9 +198,9 @@ result is never presented as a host result, and a scenario that was not run stay
 
 ### Client 2.1.0 verification
 
-Run S1 through S6 with Client 2.1.0 rehearsal packages and the signed SDK 3.1.0 package.
-Include both S5 orders and the new S1 structure check (Q57). Record the resulting receipts and update
-`HostQualificationEvidence` only for the framework, target and versions actually observed.
+Run `20261226T030911Z-bdae` used Client 2.1.0 rehearsal packages and the signed SDK 3.1.0 package.
+The [release rehearsal](https://github.com/CheatEngineNet/CheatEngine.Client/tree/v2.1.0/tests/CheatEngine.Client.Tests/LiveQualification/Evidence) completed all seven sessions with 179 passing checks and no failures on Cheat Engine 7.7.3.10978 x64 using .NET 11.
+Both S5 load orders passed. Q57 verified the structure catalog, field paging and cleanup. Q30.b remained unexecuted because process ID reuse could not be reproduced.
 The [dated waivers and private checks](tests/CheatEngine.Client.Tests/LiveQualification/Evidence/WAIVERS.md)
 do not establish a release result. A failed check must be fixed and rerun.
 

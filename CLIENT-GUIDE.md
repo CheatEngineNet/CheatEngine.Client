@@ -163,16 +163,18 @@ The Client 2 template generates the following .NET 11 project settings. Keep bot
 </PropertyGroup>
 
 <ItemGroup>
-  <PackageReference Include="CheatEngine.Client" Version="2.1.0" />
+  <PackageReference Include="CheatEngine.Client" Version="X.Y.Z" />
   <PackageReference Include="CheatEngine.SDK" Version="3.1.0" />
   <PackageReference Include="Microsoft.Extensions.Configuration.Json" Version="11.0.1" />
 </ItemGroup>
 ```
 
+Replace `X.Y.Z` with `2.1.0` for this release. The `ceplugin` template fills in the version automatically.
+
 For a .NET 10 host, set `TargetFramework` to `net10.0`, use C# 14 and reference Microsoft.Extensions.Configuration.Json 10.0.16.
 The same Client package selects its .NET 10 assemblies automatically.
 
-Keep every Client package on the same version. The `ceplugin` template writes both references. Keep
+Keep every Client package on the same version. Keep
 `CheatEngine.SDK` on 3.x. Client 2.1 targets CheatEngine.SDK 3.1.0 and declares
 `[3.1.0, 4.0.0)`. A 4.x SDK fails the build with `CECLIENT017`, and a version below 3.1.0 fails the restore with
 `NU1605`. Do not upgrade to 4.x until a Client release says so.

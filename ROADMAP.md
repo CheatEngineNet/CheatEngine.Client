@@ -23,12 +23,12 @@ new Client major under the [versioning rules](README.md#versioning-and-compatibi
 
 ## Release gates
 
-Before publishing Client, verify `StructureCatalog` and `LuaRuntimeOperation.TryExecuteChunk` against
-the signed SDK, the reviewed package identity and the production locks.
-The isolated candidate feed is for testing only. Follow [release qualification](RELEASING.md) for
-the actual packages, including installation, activation, cleanup and reload. CE 7.7.0.10621 remains
-**unverified for these changes**. The private fixture covers a subset of Q57 and scan paging.
-It cannot qualify the entire matrix or remove an experimental diagnostic.
+Client 2.1.0 uses the [signed SDK 3.1.0 package](https://www.nuget.org/packages/CheatEngine.SDK/3.1.0).
+The [release rehearsal](tests/CheatEngine.Client.Tests/LiveQualification/Evidence/summary.json)
+recorded 179 passing checks on CE 7.7.3.10978 x64 with .NET 11, including all five Q57 checks.
+Windows did not reproduce process ID reuse (Q30.b). CE 7.7.0.10621 remains **unverified for these changes**.
+The private .NET 10 fixture covers only the specific operations listed above.
+Repeat [release qualification](RELEASING.md) for each new SDK or Client version.
 
 ### Client 2 host integration
 

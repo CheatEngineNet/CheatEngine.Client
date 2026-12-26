@@ -63,7 +63,10 @@ New templates default to `net11.0`. See [the upgrade instructions](https://githu
   Use a single policy family per file. Extra framework declarations are validated but require separate
   installation checks.
 
-### Host verification limits
+### Qualification
+
+The [release rehearsal](https://github.com/CheatEngineNet/CheatEngine.Client/tree/v2.1.0/tests/CheatEngine.Client.Tests/LiveQualification/Evidence) completed all seven sessions with 179 passing checks and no failures on Cheat Engine 7.7.3.10978 x64 using .NET 11.
+Both S5 load orders passed. Q57 verified the structure catalog, field paging and cleanup. Q30.b remained unexecuted because process ID reuse could not be reproduced.
 
 Private candidate checks on Cheat Engine 7.7.3.10978 x64 covered structure reads and scan paging on
 .NET 11.0.1 and .NET 10.0.15. These observations apply only to those builds. The minimum

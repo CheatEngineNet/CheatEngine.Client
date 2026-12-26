@@ -28,7 +28,7 @@ public sealed class HostQualificationGateTests
 	public void RecordedScenariosApplyOnlyToTheQualifiedFrameworkAndTarget()
 	{
 		HostQualificationRecord run = HostQualificationEvidence.Net11;
-		Assert.Equal("2.0.0", run.ClientVersion);
+		Assert.Equal("2.1.0", run.ClientVersion);
 		Assert.Equal(new CheatEngineVersion(7, 7, 3, 10978), run.CheatEngineVersion);
 		HostQualificationContext context = Exact with
 		{
@@ -40,7 +40,7 @@ public sealed class HostQualificationGateTests
 		Assert.DoesNotContain(run.Capabilities, entry => entry.Capability == ClientCapabilityId.UnsafeLuaExecution);
 		ClientCapabilityDescriptor structures = ClientCapabilityCatalog.Entries.Single(
 			static entry => entry.Id == ClientCapabilityId.StructureInspection);
-		Assert.Equal(ClientCapabilityEvidenceState.Unknown, HostQualificationGate.Evaluate(structures, run, context, NoEvidence).State);
+		Assert.Equal(ClientCapabilityEvidenceState.Satisfied, HostQualificationGate.Evaluate(structures, run, context, NoEvidence).State);
 		foreach (HostQualifiedCapability result in run.Capabilities)
 		{
 			ClientCapabilityDescriptor entry = ClientCapabilityCatalog.Entries.Single(row => row.Id == result.Capability);
