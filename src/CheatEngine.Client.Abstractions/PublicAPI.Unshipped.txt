@@ -1,16 +1,1 @@
 #nullable enable
-CheatEngine.Client.Inspection.IStructureInspectionClient
-CheatEngine.Client.Inspection.IStructureInspectionClient.GetStructures(CheatEngine.Client.Inspection.InspectionCollectionRequest request, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Collections.Immutable.ImmutableArray<CheatEngine.SDK.Engine.Inspection.StructureInfo>
-CheatEngine.Client.Inspection.IStructureInspectionClient.ReadElements(int structureIndex, int startIndex, CheatEngine.Client.Inspection.InspectionCollectionRequest request, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> CheatEngine.Client.Inspection.StructureElementPage
-CheatEngine.Client.Inspection.IStructureInspectionClient.TryGetStructures(CheatEngine.Client.Inspection.InspectionCollectionRequest request, out System.Collections.Immutable.ImmutableArray<CheatEngine.SDK.Engine.Inspection.StructureInfo> structures, out CheatEngine.Client.Results.CheatEngineFailure failure, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> bool
-CheatEngine.Client.Inspection.IStructureInspectionClient.TryReadElements(int structureIndex, int startIndex, CheatEngine.Client.Inspection.InspectionCollectionRequest request, out CheatEngine.Client.Inspection.StructureElementPage page, out CheatEngine.Client.Results.CheatEngineFailure failure, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> bool
-CheatEngine.Client.Inspection.StructureElementPage
-CheatEngine.Client.Inspection.StructureElementPage.Elements.get -> System.Collections.Immutable.ImmutableArray<CheatEngine.SDK.Engine.Inspection.StructureElementInfo>
-CheatEngine.Client.Inspection.StructureElementPage.HasMore.get -> bool
-CheatEngine.Client.Inspection.StructureElementPage.NextStartIndex.get -> int
-CheatEngine.Client.Inspection.StructureElementPage.StartIndex.get -> int
-CheatEngine.Client.Inspection.StructureElementPage.Structure.get -> CheatEngine.SDK.Engine.Inspection.StructureInfo
-CheatEngine.Client.Inspection.StructureElementPage.StructureElementPage() -> void
-CheatEngine.Client.Inspection.StructureElementPage.StructureElementPage(CheatEngine.SDK.Engine.Inspection.StructureInfo structure, int startIndex, System.Collections.Immutable.ImmutableArray<CheatEngine.SDK.Engine.Inspection.StructureElementInfo> elements) -> void
-[CECLIENT5001]CheatEngine.Client.Scanning.ValueScanPage.GetNextRequest(int maximumCount) -> CheatEngine.Client.Scanning.ValueScanReadRequest?
-static CheatEngine.Client.Runtime.ClientCapabilityId.StructureInspection.get -> CheatEngine.Client.Runtime.ClientCapabilityId

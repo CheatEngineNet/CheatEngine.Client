@@ -15,8 +15,8 @@ Build a C# plugin with typed host operations and a fresh service scope on each e
 <a id="why-this-project-exists"></a>
 <a id="how-it-helps-improve-cheat-engine-plugin-projects"></a>
 
-> **Client 2 requires SDK 3.** [Upgrade both packages and rebuild your plugin](MIGRATION.md).
-> Keep the published Client 1.2.x and SDK 2.x together until you are ready to test the upgrade.
+> **Client 2.1 requires SDK 3.1 or later in the 3.x line.** [Upgrade both packages and rebuild your plugin](MIGRATION.md).
+> Keep `net10.0` for .NET 10 hosts. New projects default to `net11.0`.
 
 Use `ICheatEngineClient` to check runtime capabilities, configure services and manage resources for one plugin activation.
 [CheatEngine.SDK](https://github.com/CheatEngineNet/CheatEngine.SDK) owns the native host boundary and Lua bindings.
@@ -26,13 +26,14 @@ Product projects, including the Lua generator and plugin template, live directly
 
 <a id="whats-in-the-source-build"></a>
 
-## In the source build
+## New in Client 2.1
 
-The current source adds [structure inspection](CLIENT-GUIDE.md#inspect-global-structure-definitions),
+Client 2.1 adds [structure inspection](CLIENT-GUIDE.md#inspect-global-structure-definitions),
 [scan result paging helpers](CLIENT-GUIDE.md#page-through-value-scan-results) and
 [optional host checks](src/CheatEngine.Client.Hosting/README.md#CECLIENT019).
-Use the pinned SDK submodule for these features. The published Client 2.0.0 and SDK 3.0.0
-packages predate them.
+Existing Client 2 plugins can keep their lifecycle overrides. Check the
+[host verification limits](tests/CheatEngine.Client.Tests/LiveQualification/Evidence/WAIVERS.md)
+before deploying to another machine.
 
 ## What's new in Client 2
 
@@ -60,7 +61,7 @@ Install the template in an empty working directory and create a plugin. For a .N
 `--framework net10.0` to the second command.
 
 ```powershell
-dotnet new install CheatEngine.Client.Templates@2.0.0
+dotnet new install CheatEngine.Client.Templates@2.1.0
 dotnet new ceplugin --name MyPlugin
 Set-Location MyPlugin
 dotnet build -c Release
@@ -129,7 +130,7 @@ public sealed class HostStatusModule(ILogger<HostStatusModule> logger) : ICheatE
 
 Keep direct references to `CheatEngine.Client` and `CheatEngine.SDK` in the plugin project.
 The SDK provides the generator and native Lua bridge.
-Client 2.0.x requires CheatEngine.SDK 3.0.0 or newer in the 3.x line.
+Client 2.1.x requires CheatEngine.SDK 3.1.0 or newer in the 3.x line.
 Keep all seven Client packages on the same version.
 
 | Project | Purpose |

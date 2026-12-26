@@ -24,7 +24,7 @@ public sealed class LockFileTests
 	// The reviewed NuGet content hash of the pinned CheatEngine.SDK package (SHA-512 of the unsigned package, base64),
 	// as every lock file records it. The version it belongs to is the pin itself (SdkPin.Version).
 	private const string ConsumedSdkContentHash =
-		"RSoqt4JKDdRC01BLhezuCDLoDBEIVIWh/jT/IKQmOJBCak/sHvEP020RVA/7qDOGhiJziMym/92+eNqgnfVCPg==";
+		"7wMMiq7pIzKp1AZDrQ18R5XKhvkcoNM9jBM8Eht3jJhF1Js99TASbZtTjXoEbJMyccB2Ixua4n0mZdgwfMV5lQ==";
 
 	[Fact]
 	public void EveryProjectHasACommittedLockFileExceptTheTemplateContent()

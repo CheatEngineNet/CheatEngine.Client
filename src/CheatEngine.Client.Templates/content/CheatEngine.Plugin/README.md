@@ -117,7 +117,7 @@ A disable and re-enable alone can reuse the previous managed assembly in the sam
 
 ## Supported host profile
 
-Client 2 uses CheatEngine.SDK 3.0.0. The table identifies the minimum host profile and its historical .NET 10
+Client 2.1 uses CheatEngine.SDK 3.1.0. The table identifies the minimum host profile and its historical .NET 10
 configuration. New projects default to .NET 11 and require a matching host runtime. A test on another host or
 runtime does not qualify this profile.
 
@@ -127,9 +127,9 @@ runtime does not qualify this profile.
 | Host executable | `cheatengine-x86_64.exe` 7.7.0.10621, machine AMD64, SHA-256 `9727076da50924e4a097b49a02155e4b34759269c3017ff31375364b8826eb4d`; not the `Cheat Engine.exe` launcher and not the `cheatengine-x86_64-SSE4-AVX2.exe` variant |
 | Load profile | `managed-hostfxr`: the plugin is a framework-dependent .NET component started by Cheat Engine's nethost/hostfxr route |
 | Runtime configuration | The qualification host's `ce.runtimeconfig.json` (`net10.0`), SHA-256 `68f5d81c0a17cc5bdac40bb3d5d88a624f4d31b414f7195ad847d57b0126ac2b`, is a local modification, not an installer baseline |
-| Consumed SDK package | `CheatEngine.SDK` 3.0.0, [source commit 42105478](https://github.com/CheatEngineNet/CheatEngine.SDK/commit/421054787390d54c710e0c12c16eb5252bad44ac) on NuGet.org, NuGet content hash (SHA-512, base64) `RSoqt4JKDdRC01BLhezuCDLoDBEIVIWh/jT/IKQmOJBCak/sHvEP020RVA/7qDOGhiJziMym/92+eNqgnfVCPg==` |
+| Consumed SDK package | `CheatEngine.SDK` 3.1.0, [source commit 897164b2](https://github.com/CheatEngineNet/CheatEngine.SDK/commit/897164b293c135a57e315a42d0c6aa6d07d98cb9) on NuGet.org, NuGet content hash (SHA-512, base64) `7wMMiq7pIzKp1AZDrQ18R5XKhvkcoNM9jBM8Eht3jJhF1Js99TASbZtTjXoEbJMyccB2Ixua4n0mZdgwfMV5lQ==` |
 | SDK native bridge | `build/native/cheatengine-sdk-lua-bridge.dll`, SHA-256 `aba0a8d106e5517b77a17801452f7940698f8270d2ada78cf45057a85d43ccc9` |
-| Client qualification | The minimum profile remains `NotExecuted`. See [the separate .NET 11 results for 7.7.3.10978](https://github.com/CheatEngineNet/CheatEngine.Client/tree/v2.0.0/tests/CheatEngine.Client.Tests/LiveQualification/Evidence). |
+| Client qualification | The minimum profile remains `NotExecuted`. See the [Client 2.1 verification limits](https://github.com/CheatEngineNet/CheatEngine.Client/blob/v2.1.0/tests/CheatEngine.Client.Tests/LiveQualification/Evidence/WAIVERS.md). |
 
 Never edit an installed Cheat Engine to match this profile: its runtime configuration applies to every managed plugin of
 the installation, and CheatEngine.Client never treats such an edit as a setup step. A stock installation is not a

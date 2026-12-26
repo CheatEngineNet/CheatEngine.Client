@@ -4,7 +4,8 @@
 
 | Version | Supported | Requires CheatEngine.SDK |
 |---|---|---|
-| 2.0.x | Current release line | [3.0.0, 4.0.0) |
+| 2.1.x | Current release line | [3.1.0, 4.0.0) |
+| 2.0.x | Update Client and SDK together | 3.0.0 or newer in the 3.x line |
 | 1.2.x | Legacy line, report issues privately | 2.0.2 or newer in the 2.x line |
 | Earlier releases | Update to the latest compatible release | See the corresponding release |
 

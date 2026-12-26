@@ -269,7 +269,7 @@ The release gate is Q09, Q10, Q40, Q43, Q44, Q45 and Q46 on the host, plus Q48 i
 sessions share one run directory, one `receipts.jsonl` and one `summary.json`, rewritten after each session. Stay at the workstation during live runs.
 A missing toggle stays NotExecuted. A driver error or the wrong observed state fails the check. Q43 requires
 the lifecycle sink to show a disable. The Q05 identification check reads the `CheatEngineSdkIdentification` line
-that CheatEngine.SDK 3.0.0 writes through its debug output sink. A live fact fails when a check fails or the workstation
+that CheatEngine.SDK 3.1.0 writes through its debug output sink. A live fact fails when a check fails or the workstation
 is not left as it was; a NotExecuted check is recorded, never turned into a pass. Run one session with the opt-in above
 and `--filter-trait Session=S1` (up to `S6`). Run all the recorded sessions with
 `--filter-trait Category=LiveQualification --filter-not-trait Session=S0`, the command `RELEASING.md` gives: it leaves

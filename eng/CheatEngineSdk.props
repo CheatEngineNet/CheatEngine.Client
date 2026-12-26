@@ -72,7 +72,7 @@
     <CheatEngineSdk11SourceLockFileDirectory Condition="'$(CheatEngineSdkSourceMode)' == 'true' and '$(CheatEngineSdk11SourceLockFileDirectory)' == '' and '$(CheatEngineSourceLockFileDirectory)' != ''">$(CheatEngineSourceLockFileDirectory)</CheatEngineSdk11SourceLockFileDirectory>
     <CheatEngineSourceLockFileDirectory Condition="'$(CheatEngineSdkSourceMode)' == 'true' and '$(CheatEngineSourceLockFileDirectory)' == ''">$(MSBuildThisFileDirectory)locks/source</CheatEngineSourceLockFileDirectory>
     <NuGetLockFilePath Condition="'$(CheatEngineSdkSourceMode)' == 'true' and '$(CheatEngineSourceLockFileDirectory)' != ''">$(CheatEngineSourceLockFileDirectory)/$(MSBuildProjectName).lock.json</NuGetLockFilePath>
-    <CheatEngineSdkVersion>3.0.0</CheatEngineSdkVersion>
+    <CheatEngineSdkVersion>3.1.0</CheatEngineSdkVersion>
     <CheatEngineSdkUpperBound>4.0.0</CheatEngineSdkUpperBound>
     <CheatEngineSdkVersionRange>[$(CheatEngineSdkVersion),$(CheatEngineSdkUpperBound))</CheatEngineSdkVersionRange>
     <!-- The one SDK major this Client supports. Changing it is a major migration (see above), not a dependency bump. -->

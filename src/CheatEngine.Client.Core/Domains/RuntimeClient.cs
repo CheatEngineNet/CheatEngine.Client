@@ -12,7 +12,7 @@ namespace CheatEngine.Client.Core.Domains;
 
 /// <summary>Captures only independently observed, synchronous runtime facts from the active Cheat Engine host.</summary>
 /// <remarks>
-///     The facts are the read-only runtime observations of the CheatEngine.SDK 3.0.0 package, through
+///     The facts are the read-only runtime observations of the CheatEngine.SDK 3.1.0 package, through
 ///     <see cref="RuntimeObserver" />:
 ///     the snapshot reports what the SDK established and leaves every other fact unknown.
 /// </remarks>

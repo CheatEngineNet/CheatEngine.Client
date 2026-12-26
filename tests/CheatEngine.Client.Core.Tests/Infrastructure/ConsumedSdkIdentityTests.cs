@@ -12,23 +12,24 @@ namespace CheatEngine.Client.Core.Tests.Infrastructure;
 /// </summary>
 public sealed class ConsumedSdkIdentityTests
 {
-	private const string SdkVersion = "3.0.0";
-	private const string SdkCommit = "421054787390d54c710e0c12c16eb5252bad44ac";
+	private const string SdkVersion = "3.1.0";
+	private const string SdkCommit = "897164b293c135a57e315a42d0c6aa6d07d98cb9";
 	private const string SdkSupportedMajor = "3";
 
 	private const string SdkContentHash =
-		"RSoqt4JKDdRC01BLhezuCDLoDBEIVIWh/jT/IKQmOJBCak/sHvEP020RVA/7qDOGhiJziMym/92+eNqgnfVCPg==";
+		"7wMMiq7pIzKp1AZDrQ18R5XKhvkcoNM9jBM8Eht3jJhF1Js99TASbZtTjXoEbJMyccB2Ixua4n0mZdgwfMV5lQ==";
 
 	private const string OtherCommit = "0123456789abcdef0123456789abcdef01234567";
 
 	[Theory]
 	[InlineData(SdkVersion + "+" + SdkCommit, ClientCapabilityEvidenceState.Satisfied, true, "the reviewed package")]
-	[InlineData("3.0.1", ClientCapabilityEvidenceState.Satisfied, false, "another release of 3.x at or above 3.0.0")]
-	[InlineData("3.1.0-beta.1", ClientCapabilityEvidenceState.Satisfied, false,
-		"another release of 3.x at or above 3.0.0")]
-	[InlineData("3.0.0-rc.1", ClientCapabilityEvidenceState.Missing, false, "outside 3.x at or above 3.0.0")]
-	[InlineData("1.0.0", ClientCapabilityEvidenceState.Missing, false, "outside 3.x at or above 3.0.0")]
-	[InlineData("4.0.0", ClientCapabilityEvidenceState.Missing, false, "outside 3.x at or above 3.0.0")]
+	[InlineData("3.1.1", ClientCapabilityEvidenceState.Satisfied, false, "another release of 3.x at or above 3.1.0")]
+	[InlineData("3.2.0-beta.1", ClientCapabilityEvidenceState.Satisfied, false,
+		"another release of 3.x at or above 3.1.0")]
+	[InlineData("3.0.0", ClientCapabilityEvidenceState.Missing, false, "outside 3.x at or above 3.1.0")]
+	[InlineData("3.1.0-rc.1", ClientCapabilityEvidenceState.Missing, false, "outside 3.x at or above 3.1.0")]
+	[InlineData("1.0.0", ClientCapabilityEvidenceState.Missing, false, "outside 3.x at or above 3.1.0")]
+	[InlineData("4.0.0", ClientCapabilityEvidenceState.Missing, false, "outside 3.x at or above 3.1.0")]
 	[InlineData(null, ClientCapabilityEvidenceState.Unknown, false, "not compared")]
 	public void PackageGateAcceptsEveryReleaseOfTheSupportedMajorAtOrAboveThePin(string? loaded,
 		ClientCapabilityEvidenceState expected, bool exact, string label)
@@ -45,7 +46,7 @@ public sealed class ConsumedSdkIdentityTests
 	[Theory]
 	[InlineData(SdkVersion)]
 	[InlineData(SdkVersion + "+" + OtherCommit)]
-	[InlineData("3.0.1+" + SdkCommit)]
+	[InlineData("3.1.1+" + SdkCommit)]
 	public void AnotherBuildOfASupportedVersionIsAcceptedButIsNotTheReviewedPackage(string loaded)
 	{
 		ConsumedSdkIdentity identity = Identity(loaded);

@@ -100,17 +100,16 @@ public sealed class PackagedClientFeedFixture : IAsyncLifetime
 	                                      """;
 
 	/// <summary>
-	/// SDK 3.0.0 review package. Its unsigned archive hash is only a local build reference.
-	/// Before publication record the NuGet content hash, repository-signed SHA-512 and SHA-256 of
-	/// the native bridge packaged inside it. Hardcoded, not read from a reviewed-identity file: the sync mechanism
-	/// that used to keep such a file current was removed, and the Client's SDK pin (eng/CheatEngineSdk.props) does not
-	/// move without updating these literals in the same change.
+	/// Reviewed SDK package identity for production verification. Record the NuGet content hash,
+	/// repository-signed SHA-512 and SHA-256 of the native bridge packaged inside it.
+	/// Update these literals in the same change as eng/CheatEngineSdk.props.
+	/// Unsigned candidates use isolated test locks.
 	/// </summary>
 	private static readonly JsonDocument PinnedSdkIdentity = JsonDocument.Parse("""
 		{
-		  "version": "3.0.0",
-		  "contentHashSha512": "RSoqt4JKDdRC01BLhezuCDLoDBEIVIWh/jT/IKQmOJBCak/sHvEP020RVA/7qDOGhiJziMym/92+eNqgnfVCPg==",
-		  "nugetOrgSignedSha512": "mZ8whzs9i4markHzXRMZZeAXf7uO3vR8s54oNX6JlfQ49AhLZWjM+3mXtMKPBdVSFEwbk10rAUaLi+Vl8PsEkQ==",
+		  "version": "3.1.0",
+		  "contentHashSha512": "7wMMiq7pIzKp1AZDrQ18R5XKhvkcoNM9jBM8Eht3jJhF1Js99TASbZtTjXoEbJMyccB2Ixua4n0mZdgwfMV5lQ==",
+		  "nugetOrgSignedSha512": "zxHWIHki3UBtbCac5QQRKq7lv4qPaoWMsGmLfjuUZV3f7UIaY0e8v47aYDXX4dckNm+SLcG/IWVUcRIE1hEl2Q==",
 		  "nativeBridge": { "sha256": "aba0a8d106e5517b77a17801452f7940698f8270d2ada78cf45057a85d43ccc9" }
 		}
 		""");

@@ -1,5 +1,21 @@
 # Upgrade a plugin to Client 2
 
+## From Client 2.0 to 2.1
+
+Update every direct `CheatEngine.Client*` reference to `2.1.0` and your direct `CheatEngine.SDK` reference
+to `3.1.0`. Keep your existing lifecycle overrides and target framework. Restore and rebuild the plugin
+and its modules, then deploy the complete output. The new SDK supplies the typed structure catalog and
+the protected Lua execution path used by Client.
+
+- Inject [`IStructureInspectionClient`](CLIENT-GUIDE.md#inspect-global-structure-definitions) to read global
+  layouts. There is no new member to implement on `ICheatEngineClient`.
+- Existing value scan loops still work. [`GetNextRequest`](CLIENT-GUIDE.md#page-through-value-scan-results)
+  is optional and carries the same experimental diagnostic as the rest of the value scan API.
+- Existing doctor commands still check the build output. Supply [the optional host paths](src/CheatEngine.Client.Hosting/README.md#read-only-output-doctor)
+  for architecture, framework and runtime diagnostics.
+
+## From Client 1.x to 2.1
+
 **Rebuild the plugin and its modules together.** Client 2 targets SDK 3. Changing only the DLLs in a deployed
 plugin directory can leave a class overriding a lifecycle method that no longer exists.
 
@@ -27,11 +43,11 @@ Client 1.2.x uses SDK 2.x. For example, an existing plugin can have these refere
 ```
 
 For Client 2, reference both packages directly. Use the same version for every Client package you install.
-The SDK range is `[3.0.0, 4.0.0)`.
+The SDK range is `[3.1.0, 4.0.0)`.
 
 ```xml
-<PackageReference Include="CheatEngine.Client" Version="2.0.0" />
-<PackageReference Include="CheatEngine.SDK" Version="3.0.0" />
+<PackageReference Include="CheatEngine.Client" Version="2.1.0" />
+<PackageReference Include="CheatEngine.SDK" Version="3.1.0" />
 ```
 
 Choose the target that matches the host runtime. The Client package version stays the same.
@@ -118,8 +134,8 @@ $env:CheatEngineSdkSourceMode = 'false'
 $env:NUGET_PACKAGES = Join-Path $review 'cache'
 $locks = "-p:CheatEngineClientCandidateLockDirectory=$review/locks"
 dotnet restore CheatEngine.Client.slnx --locked-mode --configfile "$review/NuGet.Config" $locks
-dotnet build CheatEngine.Client.slnx -c Release --no-restore -p:MinVerVersionOverride=2.0.0 $locks
-dotnet pack CheatEngine.Client.slnx -c Release --no-build -p:MinVerVersionOverride=2.0.0 $locks -o "$review/client"
+dotnet build CheatEngine.Client.slnx -c Release --no-restore -p:MinVerVersionOverride=2.1.0 $locks
+dotnet pack CheatEngine.Client.slnx -c Release --no-build -p:MinVerVersionOverride=2.1.0 $locks -o "$review/client"
 ```
 
 From your plugin directory in the same session, use the references above and restore from both local

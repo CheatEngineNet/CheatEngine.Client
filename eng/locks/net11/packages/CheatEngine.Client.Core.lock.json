@@ -4,9 +4,9 @@
     "net10.0": {
       "CheatEngine.SDK": {
         "type": "Direct",
-        "requested": "[3.0.0, 4.0.0)",
-        "resolved": "3.0.0",
-        "contentHash": "RSoqt4JKDdRC01BLhezuCDLoDBEIVIWh/jT/IKQmOJBCak/sHvEP020RVA/7qDOGhiJziMym/92+eNqgnfVCPg=="
+        "requested": "[3.1.0, 4.0.0)",
+        "resolved": "3.1.0",
+        "contentHash": "7wMMiq7pIzKp1AZDrQ18R5XKhvkcoNM9jBM8Eht3jJhF1Js99TASbZtTjXoEbJMyccB2Ixua4n0mZdgwfMV5lQ=="
       },
       "Microsoft.CodeAnalysis.PublicApiAnalyzers": {
         "type": "Direct",
@@ -35,16 +35,16 @@
       "cheatengine.client.abstractions": {
         "type": "Project",
         "dependencies": {
-          "CheatEngine.SDK": "[3.0.0, 4.0.0)"
+          "CheatEngine.SDK": "[3.1.0, 4.0.0)"
         }
       }
     },
     "net11.0": {
       "CheatEngine.SDK": {
         "type": "Direct",
-        "requested": "[3.0.0, 4.0.0)",
-        "resolved": "3.0.0",
-        "contentHash": "RSoqt4JKDdRC01BLhezuCDLoDBEIVIWh/jT/IKQmOJBCak/sHvEP020RVA/7qDOGhiJziMym/92+eNqgnfVCPg=="
+        "requested": "[3.1.0, 4.0.0)",
+        "resolved": "3.1.0",
+        "contentHash": "7wMMiq7pIzKp1AZDrQ18R5XKhvkcoNM9jBM8Eht3jJhF1Js99TASbZtTjXoEbJMyccB2Ixua4n0mZdgwfMV5lQ=="
       },
       "Microsoft.CodeAnalysis.PublicApiAnalyzers": {
         "type": "Direct",
@@ -73,7 +73,7 @@
       "cheatengine.client.abstractions": {
         "type": "Project",
         "dependencies": {
-          "CheatEngine.SDK": "[3.0.0, 4.0.0)"
+          "CheatEngine.SDK": "[3.1.0, 4.0.0)"
         }
       }
     }

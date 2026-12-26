@@ -22,7 +22,7 @@ internal static class HostQualificationEvidence
 	{
 		get;
 	} = new(
-		"20261213T221754Z-758b", "2.0.0", "3.0.0+421054787390d54c710e0c12c16eb5252bad44ac",
+		"20261226T030911Z-bdae", "2.1.0", "3.1.0+897164b293c135a57e315a42d0c6aa6d07d98cb9",
 		"ce-7.7.3.10978-x64-managed-hostfxr", new CheatEngineVersion(7, 7, 3, 10978),
 		[
 			new(ClientCapabilityId.ProcessSelection, ["Q30.a", "Q31", "Q32"], [], [CheatEngineArchitecture.X64]),
@@ -41,6 +41,7 @@ internal static class HostQualificationEvidence
 			new(ClientCapabilityId.InspectionDetails, ["Q52"], [], [CheatEngineArchitecture.X64]),
 			new(ClientCapabilityId.InstructionDetails, ["Q53"], [], [CheatEngineArchitecture.X64]),
 			new(ClientCapabilityId.PluginEvents, ["Q55"], [], [CheatEngineArchitecture.X64]),
+			new(ClientCapabilityId.StructureInspection, ["Q57"], [], [CheatEngineArchitecture.X64]),
 			new(ClientCapabilityId.LocalDebugger, ["Q56"], [], [CheatEngineArchitecture.X64])
 		]);
 }

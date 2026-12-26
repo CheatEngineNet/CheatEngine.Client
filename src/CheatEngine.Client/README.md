@@ -23,7 +23,7 @@ The Client runs in process inside an enabled Cheat Engine plugin. It is not a st
 | .NET SDK | 11.0.101 for `net11.0`, or 10.0.402 or later for `net10.0`: the Lua generator packed in Hosting is compiled against Roslyn 5.9.0 |
 | Platform | Windows x64; `PlatformTarget` is `x64` or `AnyCPU` (`CECLIENT007`) |
 | Cheat Engine | 7.7 or later, Windows x64, loading the plugin through a compatible managed .NET host |
-| `CheatEngine.SDK` | A direct `PackageReference` in `[3.0.0, 4.0.0)` (`CECLIENT001`, `CECLIENT017`, `NU1605`) |
+| `CheatEngine.SDK` | A direct `PackageReference` in `[3.1.0, 4.0.0)` (`CECLIENT001`, `CECLIENT017`, `NU1605`) |
 | Other Client packages | None: `CheatEngine.Client` brings them, each at exactly its own version |
 
 The codes in parentheses are the build or restore errors that enforce a row; the
@@ -39,7 +39,7 @@ add `--framework net10.0` to `dotnet new ceplugin`. Both targets use the same Cl
 To install the published template and build a plugin, run the following commands.
 
 ```powershell
-dotnet new install CheatEngine.Client.Templates@2.0.0
+dotnet new install CheatEngine.Client.Templates@2.1.0
 dotnet new ceplugin --name MyPlugin
 cd MyPlugin
 dotnet build --configuration Release
@@ -59,24 +59,25 @@ To add the Client to an existing plugin project, keep these properties and direc
 
 <ItemGroup>
   <PackageReference Include="CheatEngine.Client" Version="X.Y.Z" />
-  <PackageReference Include="CheatEngine.SDK" Version="3.0.0" />
+  <PackageReference Include="CheatEngine.SDK" Version="3.1.0" />
   <PackageReference Include="Microsoft.Extensions.Configuration.Json" Version="11.0.1" />
 </ItemGroup>
 ```
 
+Replace `X.Y.Z` with `2.1.0` for this release. The `ceplugin` template fills in the version automatically.
+
 For a .NET 10 host, set `TargetFramework` to `net10.0`, use C# 14 and reference Microsoft.Extensions.Configuration.Json 10.0.16.
 The same Client package selects its .NET 10 assemblies automatically.
 
-Replace `X.Y.Z` with `2.0.0` for this release. Use the same version for all Client packages.
-The template writes these references for you.
+Use the same version for all Client packages.
 `Microsoft.Extensions.Configuration.Json` is needed only to load an `appsettings.json` file, as below.
 
 `CheatEngine.SDK` must be referenced **directly** by the plugin project: its build assets generate the Cheat Engine
 entry point and copy the native Lua bridge, and they do not flow through a transitive NuGet dependency.
 `CheatEngineClientPluginProject` turns on the Hosting build checks of the plugin profile, which fail the build when that
 reference is missing (`CECLIENT001`). Keep `CheatEngine.SDK` on 3.x: this Client release is built and tested against
-CheatEngine.SDK 3.0.0 and declares `[3.0.0, 4.0.0)`. A 4.x SDK fails the build with `CECLIENT017`, and a version below
-3.0.0 fails the restore with `NU1605`. Do not upgrade to 4.x until a Client release says so.
+CheatEngine.SDK 3.1.0 and declares `[3.1.0, 4.0.0)`. A 4.x SDK fails the build with `CECLIENT017`, and a version below
+3.1.0 fails the restore with `NU1605`. Do not upgrade to 4.x until a Client release says so.
 
 Deploy the complete framework-dependent build output as one folder: the plugin assembly, its `.deps.json` and
 `.runtimeconfig.json`, the Client and SDK assemblies and the SDK's `cheatengine-sdk-lua-bridge.dll`. A Native AOT
@@ -157,8 +158,9 @@ pass; suppressing the diagnostic is the opt-in. At run time, `ICheatEngineRuntim
 capability with its evidence, and none reports the runtime state `Available` before Client qualification receipts
 exist for the scenarios named below.
 
-The [2.0.0 live results](https://github.com/CheatEngineNet/CheatEngine.Client/tree/v2.0.0/tests/CheatEngine.Client.Tests/LiveQualification/Evidence) apply to the .NET 11 packages on Cheat Engine 7.7.3.10978 with SDK 3.0.0 and a local x64 target.
-The last column names the checks required to qualify each capability. A source build or a different host cannot inherit those results.
+The last column lists the scenarios needed for each capability. Client 2.1 requires its own receipts.
+See the [2.1 verification limits](https://github.com/CheatEngineNet/CheatEngine.Client/blob/v2.1.0/tests/CheatEngine.Client.Tests/LiveQualification/Evidence/WAIVERS.md)
+and [historical 2.0.0 results](https://github.com/CheatEngineNet/CheatEngine.Client/tree/v2.0.0/tests/CheatEngine.Client.Tests/LiveQualification/Evidence).
 
 <!-- capability-table:start -->
 | Capability id | Implementation | API status | What you get | Qualification |
@@ -181,7 +183,7 @@ The last column names the checks required to qualify each capability. A source b
 | `Client.InstructionDetails` | Operational adapter | Available | `IInstructionDetailsClient` previews bytes and reads headers, instruction fields and estimated ranges | Q53 |
 | `Client.PluginEvents` | Operational adapter | Available | `IPluginEventsClient` owns timer, hotkey and record subscriptions | Q55 |
 | `Client.LocalDebugger` | Operational adapter | Available | `ILocalDebuggerClient` manages an owned Windows debugger session on a local development target | Q56 |
-| `Client.StructureInspection` | Operational adapter | Available in source | `IStructureInspectionClient` copies global definitions and bounded field pages | Q57 |
+| `Client.StructureInspection` | Operational adapter | Available | `IStructureInspectionClient` copies global definitions and bounded field pages | Q57 |
 <!-- capability-table:end -->
 
 The activation lifecycle, main-thread dispatch (`client.Dispatcher`), runtime facts (`client.Runtime`), dependency
@@ -197,7 +199,7 @@ The [Client guide](https://github.com/CheatEngineNet/CheatEngine.Client/blob/mai
 covers the APIs, copy limits and failure handling.
 
 Inject `IStructureInspectionClient` to [inspect global structure definitions](https://github.com/CheatEngineNet/CheatEngine.Client/blob/main/CLIENT-GUIDE.md#inspect-global-structure-definitions).
-This source feature requires the SDK’s `StructureCatalog`. It is unavailable in SDK 3.0.0 and Client 2.0.0.
+Client 2.1 uses `StructureCatalog` from SDK 3.1 to copy these definitions.
 
 Client supports debugger observations and a separate, owned Windows debugger session for local development.
 The session can pause, resume and detach from its target. It does not take over a running debugger.
@@ -207,7 +209,7 @@ IPC, remote clients, forms, structure editing, Mono, IL2CPP and advanced ABI hoo
 
 ## Supported host profile
 
-Client 2 uses CheatEngine.SDK 3.0.0. The table identifies the minimum host profile and its historical .NET 10
+Client 2.1 uses CheatEngine.SDK 3.1.0. The table identifies the minimum host profile and its historical .NET 10
 configuration. New projects default to .NET 11 and require a matching host runtime. A test on another host or
 runtime does not qualify this profile.
 
@@ -217,9 +219,9 @@ runtime does not qualify this profile.
 | Host executable | `cheatengine-x86_64.exe` 7.7.0.10621, machine AMD64, SHA-256 `9727076da50924e4a097b49a02155e4b34759269c3017ff31375364b8826eb4d`; not the `Cheat Engine.exe` launcher and not the `cheatengine-x86_64-SSE4-AVX2.exe` variant |
 | Load profile | `managed-hostfxr`: the plugin is a framework-dependent .NET component started by Cheat Engine's nethost/hostfxr route |
 | Runtime configuration | The qualification host's `ce.runtimeconfig.json` (`net10.0`), SHA-256 `68f5d81c0a17cc5bdac40bb3d5d88a624f4d31b414f7195ad847d57b0126ac2b`, is a local modification, not an installer baseline |
-| Consumed SDK package | `CheatEngine.SDK` 3.0.0, [source commit 42105478](https://github.com/CheatEngineNet/CheatEngine.SDK/commit/421054787390d54c710e0c12c16eb5252bad44ac) on NuGet.org, NuGet content hash (SHA-512, base64) `RSoqt4JKDdRC01BLhezuCDLoDBEIVIWh/jT/IKQmOJBCak/sHvEP020RVA/7qDOGhiJziMym/92+eNqgnfVCPg==` |
+| Consumed SDK package | `CheatEngine.SDK` 3.1.0, [source commit 897164b2](https://github.com/CheatEngineNet/CheatEngine.SDK/commit/897164b293c135a57e315a42d0c6aa6d07d98cb9) on NuGet.org, NuGet content hash (SHA-512, base64) `7wMMiq7pIzKp1AZDrQ18R5XKhvkcoNM9jBM8Eht3jJhF1Js99TASbZtTjXoEbJMyccB2Ixua4n0mZdgwfMV5lQ==` |
 | SDK native bridge | `build/native/cheatengine-sdk-lua-bridge.dll`, SHA-256 `aba0a8d106e5517b77a17801452f7940698f8270d2ada78cf45057a85d43ccc9` |
-| Client qualification | The minimum profile remains `NotExecuted`. See [the separate .NET 11 results for 7.7.3.10978](https://github.com/CheatEngineNet/CheatEngine.Client/tree/v2.0.0/tests/CheatEngine.Client.Tests/LiveQualification/Evidence). |
+| Client qualification | The minimum profile remains `NotExecuted`. See the [Client 2.1 verification limits](https://github.com/CheatEngineNet/CheatEngine.Client/blob/v2.1.0/tests/CheatEngine.Client.Tests/LiveQualification/Evidence/WAIVERS.md). |
 
 Never edit an installed Cheat Engine to match this profile: its runtime configuration applies to every managed plugin of
 the installation, and CheatEngine.Client never treats such an edit as a setup step. A stock installation is not a
@@ -238,7 +240,7 @@ protects. Reference `CheatEngine.Client` and let it bring the others; a Client p
 same version. `CheatEngine.Client.Core` is not a standalone package: it has no public API and is published only as a
 dependency of `CheatEngine.Client.Extensions.DependencyInjection`.
 
-- **Patch releases (2.0.x)** fix behavior and documentation without changing the public API.
+- **Patch releases (2.1.x)** fix behavior and documentation without changing the public API.
 - **Minor releases (2.x)** add API without breaking code compiled against an earlier 2.x:
   - new types, members, overloads and namespaces;
   - new members on a **call-only** interface. The documentation of every public interface says whether it is
@@ -259,7 +261,7 @@ dependency of `CheatEngine.Client.Extensions.DependencyInjection`.
   `ToException` create them) and the CheatEngine.SDK value types a public signature may use; 2.x only adds to it.
 - **Not contractual:** the text of `CheatEngineFailure.Message`, of `CheatEngineFailure.Operation` and of exception
   messages. Classify a failure by `CheatEngineFailure.Kind` and `HostEffect`, never by text.
-- **CheatEngine.SDK:** Client 2.0.x depends on CheatEngine.SDK `[3.0.0, 4.0.0)`. Earlier Client releases use the
+- **CheatEngine.SDK:** Client 2.1.x depends on CheatEngine.SDK `[3.1.0, 4.0.0)`. Earlier Client releases use the
   SDK range declared in their published packages. The SDK's descriptive value types (`Address`,
   `PointerSize`, `ModuleInfo` and the others the charter lists) are part of the Client's public signatures, so a new
   CheatEngine.SDK major version means a new Client major version, never a Client minor release.
