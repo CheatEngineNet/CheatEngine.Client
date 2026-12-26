@@ -208,12 +208,12 @@ deployment folder"). `CheatEngineClientSkipPluginProjectValidation=true` skips t
 | <a id="CECLIENT017"></a>`CECLIENT017` | Error; Warning with `CheatEngineClientAllowUnsupportedSdk=true` | The plugin resolves an unsupported SDK major (4.x or later), or a source Engine assembly whose identity cannot be established | Reference SDK 3.x, or a Client release that supports that SDK |
 | <a id="CECLIENT018"></a>`CECLIENT018` | Error | The selected `RuntimeIdentifier` is set to a runtime other than `win-x64`, regardless of `PlatformTarget` | Leave `RuntimeIdentifier` unset, or select `win-x64` |
 | <a id="CECLIENT019"></a>`CECLIENT019` | Error | Doctor cannot inspect the specified x64 host | Set `CheatEngineClientHostDirectory` to the folder containing `cheatengine-x86_64.exe` |
-| <a id="CECLIENT020"></a>`CECLIENT020` | Error | Doctor found a missing, invalid or incompatible `ce.runtimeconfig.json` | Match the plugin target framework and all three host framework versions |
+| <a id="CECLIENT020"></a>`CECLIENT020` | Error | Doctor found a missing, invalid or incompatible `ce.runtimeconfig.json` | Match the plugin target framework, check each framework entry and [review the roll-forward policy](https://github.com/CheatEngineNet/CheatEngine.Client/blob/main/src/CheatEngine.Client.Hosting/README.md#read-only-output-doctor) |
 | <a id="CECLIENT021"></a>`CECLIENT021` | Error | Doctor cannot find an x64 .NET executable and all three matching framework manifests | Check `CheatEngineClientDotNetRoot` and install the listed x64 shared runtime |
 
 A `CheatEngine.SDK` below 3.0.0 never reaches these checks: the restore fails with `NU1605`. The SDK's own build and
 analyzer diagnostics (`CESDK...`) are documented in the
-[CheatEngine.SDK repository](https://github.com/CheatEngineNet/CheatEngine.SDK/tree/main/analyzers/docs), and those of
+[CheatEngine.SDK repository](https://github.com/CheatEngineNet/CheatEngine.SDK/tree/main/src/CheatEngine.SDK.Analyzers/docs), and those of
 the Lua module generator this package carries (`CECLUA...`) in its
 [README](https://github.com/CheatEngineNet/CheatEngine.Client/blob/main/src/CheatEngine.Client.SourceGenerators.Lua/README.md#diagnostics).
 
@@ -245,6 +245,21 @@ dotnet msbuild .\MyPlugin.csproj -t:CheatEngineClientDoctor -p:Configuration=Rel
 - Optional `CheatEngineClientDotNetRoot` checks the x64 `dotnet.exe` header and each framework's `.deps.json` under
   `shared`. It looks for a stable patch at least as recent as requested within the same major and minor.
   A host that disables patch roll-forward needs the exact patch. Omit this option to skip installed runtime checks.
+
+Give each entry in `runtimeOptions.frameworks` a unique, nonblank name and a stable three-part version.
+Additional frameworks can have a different version from the three required ones. The doctor checks their
+configuration and reports them separately. Only the three required frameworks receive installation checks.
+
+Like hostfxr, the doctor accepts line and block comments in `ce.runtimeconfig.json`.
+Use either `rollForward` or the legacy settings throughout the file. Mixing them in different framework
+entries also fails. Each framework inherits the defaults from `runtimeOptions` and can override them
+within the same policy family.
+
+- With `rollForward`, the value `Disable` requires the exact patch.
+- With legacy settings, `applyPatches` must be a Boolean and `rollForwardOnNoCandidateFx` must be 0, 1 or 2.
+  Only the combination of `applyPatches` set to `false` and `rollForwardOnNoCandidateFx` set to `0`
+  requires the exact patch. With `applyPatches` set to `false` alone, the host can still select a later
+  patch when the requested one is missing.
 
 The doctor runs only when explicitly invoked. It never restores, builds, deploys, loads a plugin or starts Cheat Engine.
 These file checks cannot establish host authenticity, the final runtime chosen by hostfxr or live compatibility.

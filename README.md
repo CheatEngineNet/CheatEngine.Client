@@ -28,7 +28,7 @@ Product projects, including the Lua generator and plugin template, live directly
 
 ## In the source build
 
-The draft adds [structure inspection](CLIENT-GUIDE.md#inspect-global-structure-definitions),
+The current source adds [structure inspection](CLIENT-GUIDE.md#inspect-global-structure-definitions),
 [scan result paging helpers](CLIENT-GUIDE.md#page-through-value-scan-results) and
 [optional host checks](src/CheatEngine.Client.Hosting/README.md#CECLIENT019).
 Use the pinned SDK submodule for these features. The published Client 2.0.0 and SDK 3.0.0

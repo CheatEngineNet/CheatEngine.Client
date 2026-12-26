@@ -306,14 +306,11 @@ pull request that finds it; there is no scheduled job that re-runs threading-sen
   signing key, and any assembly with that name sees the internals. Internal members are never a contract: they change
   in any release, and the Core and Extensions.DependencyInjection READMEs say so. Add a grant only for a Client package
   that composes another one, or for a test or benchmark project of this repository.
-- The architecture ratchet in `tests/CheatEngine.Client.Tests/Architecture` freezes the Client's remaining ADR-01 debt:
-  its direct Lua and owner usages. The Client binds no Lua global itself, and that list stays empty. Shrinking a list
-  is always allowed. Growing it requires a registered exception, in the ratchet itself, with its reason and the name of
-  the CheatEngine.SDK primitive that is missing (`AwaitingSdkPrimitive`, like the `MemoryRecord` child-count getter);
-  an exception that names no missing SDK primitive is not accepted, and a new need goes to the CheatEngine.SDK
-  repository first. The only permanent entries are the unsafe Lua opt-in's (`UnsafeLuaClient`). The typed SDK Lua API
-  the Client uses is an exact, reasoned inventory of its own, and no Client code references or suppresses an
-  `[Experimental]` SDK member (`CESDK5xxx`).
+- The architecture tests in `tests/CheatEngine.Client.Tests/Architecture` enforce ADR-01. The Client
+  binds no CE globals and calls no raw Lua stack APIs. Keep the reviewed SDK member inventory exact
+  and record a reason for each member. Only `UnsafeLuaClient` may call `TryExecuteChunk` after the
+  explicit opt-in. Request missing native primitives in the SDK. No Client code references or suppresses
+  an `[Experimental]` SDK member (`CESDK5xxx`).
 
 ## Package READMEs and implementation notes
 
@@ -445,10 +442,9 @@ assignment and activation are CheatEngine.SDK `AddressListMutations` commands (`
 explicit traversal limit of 4096 records, `SetActive`), also classified by `TableMapping`; the record is copied again
 after a completed command and a failed copy is never merged with the command's result. Snapshots read the record
 through CheatEngine.SDK's typed `MemoryRecord` getters (`TryGetActive`, `TryGetAsync`, `TryGetAsyncProcessing`,
-`TryGetScript`, `TryGetOffsetCount`); the child count alone is still Cheat Engine's `Count` property, because the SDK
-has no child-count getter and `TryGetChild` cannot tell a missing child from a failed read (`FrozenLuaUsage`,
-`AwaitingSdkPrimitive`). `TryGetScript` cannot tell a record without a script from a failed read either; a getter that
-tells them apart is awaited from the SDK. A failed `Create` is rolled back once through `AddressListMutations.Delete`.
+`TryGetScript`, `TryGetOffsetCount`, `TryGetChildCount`). For compatibility, the snapshot script can be
+null. Use `ITableDetailsClient.TryGetScript` to distinguish a missing script from a failed read.
+A failed `Create` is rolled back once through `AddressListMutations.Delete`.
 
 Symbol registration refuses a name that already resolves (`EngineInspection.ResolveAddress`), then registers through
 CheatEngine.SDK's ownership coordinator (`SymbolRegistry.TryRegisterOwned`) and registers the lease with the

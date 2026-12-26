@@ -564,7 +564,7 @@ public sealed class CheatEngineClientInspectHost : Task
     private Dictionary<string, Version> ReadRequirements(string path, HashSet<string> exactPatches)
     {
         using FileStream stream = File.OpenRead(path);
-        using JsonDocument document = JsonDocument.Parse(stream);
+        using JsonDocument document = JsonDocument.Parse(stream, new JsonDocumentOptions { CommentHandling = JsonCommentHandling.Skip });
         JsonElement options = document.RootElement.GetProperty("runtimeOptions");
         string? tfm = options.GetProperty("tfm").GetString();
         if (tfm != TargetFramework)
@@ -577,27 +577,38 @@ public sealed class CheatEngineClientInspectHost : Task
             throw new InvalidDataException("Use only runtimeOptions.frameworks for the shared host profile.");
         }
 
-        bool exactPatch = RequiresExactPatch(options, false);
+        PolicyReader policies = new PolicyReader();
+        PatchPolicy defaults = policies.Read(options, default);
+        HashSet<string> names = new HashSet<string>(StringComparer.Ordinal);
         Dictionary<string, Version> versions = new Dictionary<string, Version>(StringComparer.Ordinal);
         foreach (JsonElement framework in options.GetProperty("frameworks").EnumerateArray())
         {
-            string? name = framework.GetProperty("name").GetString();
-            if (name == null || Array.IndexOf(Frameworks, name) < 0)
+            string? name = framework.TryGetProperty("name", out JsonElement id) ? id.GetString() : null;
+            if (name == null || String.IsNullOrWhiteSpace(name))
             {
-                continue;
+                throw new InvalidDataException("Each shared framework needs a nonblank name.");
             }
 
-            string? requested = framework.GetProperty("version").GetString();
-            if (versions.ContainsKey(name) || !Version.TryParse(requested, out Version? version) ||
+            string? requested = framework.TryGetProperty("version", out JsonElement value) ? value.GetString() : null;
+            bool required = Array.IndexOf(Frameworks, name) >= 0;
+            if (!names.Add(name) || !Version.TryParse(requested, out Version? version) ||
                 version.Build < 0 || version.Revision >= 0 || requested != version.ToString() ||
-                ("net" + version.ToString(2)) != TargetFramework)
+                (required && ("net" + version.ToString(2)) != TargetFramework))
             {
-                throw new InvalidDataException("Expected one matching stable version of " + name + ", found " + requested + ".");
+                throw new InvalidDataException(required
+                    ? "Expected one matching stable version of " + name + "."
+                    : "Each additional framework needs a unique name and a stable three-part version.");
             }
-            versions.Add(name, version);
-            if (RequiresExactPatch(framework, exactPatch))
+
+            bool exact = policies.Read(framework, defaults).RequiresExactPatch;
+            // Validate additional entries too, but only use known framework names to construct paths.
+            if (required)
             {
-                exactPatches.Add(name);
+                versions.Add(name, version);
+                if (exact)
+                {
+                    exactPatches.Add(name);
+                }
             }
         }
 
@@ -608,29 +619,76 @@ public sealed class CheatEngineClientInspectHost : Task
                 throw new InvalidDataException("Missing runtimeOptions.frameworks entry for " + name + ".");
             }
         }
+        if (names.Count > versions.Count)
+        {
+            Log.LogMessage(MessageImportance.High,
+                "Additional shared frameworks are declared. Their availability was not checked.");
+        }
         return versions;
     }
 
-    private static bool RequiresExactPatch(JsonElement options, bool inherited)
+    private struct PatchPolicy
     {
-        if (options.TryGetProperty("rollForward", out JsonElement roll))
-        {
-            switch (roll.GetString()?.ToUpperInvariant())
-            {
-                case "DISABLE":
-                    return true;
-                case "LATESTPATCH":
-                case "MINOR":
-                case "LATESTMINOR":
-                case "MAJOR":
-                case "LATESTMAJOR":
-                    return false;
-                default:
-                    throw new InvalidDataException("Unrecognized rollForward policy.");
-            }
-        }
+        public bool StopAtPatch;
+        public bool SuppressPatches;
+        public bool RequiresExactPatch => StopAtPatch && SuppressPatches;
+    }
 
-        return options.TryGetProperty("applyPatches", out JsonElement patches) ? !patches.GetBoolean() : inherited;
+    // hostfxr checks for mixing across the whole file, but each framework inherits only the root settings.
+    private sealed class PolicyReader
+    {
+        private bool _modern;
+        private bool _legacy;
+
+        public PatchPolicy Read(JsonElement options, PatchPolicy inherited)
+        {
+            bool hasPatches = options.TryGetProperty("applyPatches", out JsonElement patches);
+            bool hasLegacyRoll = options.TryGetProperty("rollForwardOnNoCandidateFx", out JsonElement legacy);
+            bool hasRollForward = options.TryGetProperty("rollForward", out JsonElement roll);
+            _modern |= hasRollForward;
+            _legacy |= hasPatches || hasLegacyRoll;
+            if (_modern && _legacy)
+            {
+                throw new InvalidDataException("Do not mix rollForward with applyPatches or " +
+                    "rollForwardOnNoCandidateFx anywhere in ce.runtimeconfig.json.");
+            }
+
+            if (hasRollForward)
+            {
+                switch (roll.GetString()?.ToUpperInvariant())
+                {
+                    case "DISABLE":
+                        return new PatchPolicy { StopAtPatch = true, SuppressPatches = true };
+                    case "LATESTPATCH":
+                    case "MINOR":
+                    case "LATESTMINOR":
+                    case "MAJOR":
+                    case "LATESTMAJOR":
+                        return default;
+                    default:
+                        throw new InvalidDataException("Unrecognized rollForward policy.");
+                }
+            }
+
+            if (hasLegacyRoll)
+            {
+                if (legacy.ValueKind != JsonValueKind.Number || !legacy.TryGetInt32(out int policy) ||
+                    policy < 0 || policy > 2)
+                {
+                    throw new InvalidDataException("rollForwardOnNoCandidateFx must be 0, 1 or 2.");
+                }
+                inherited.StopAtPatch = policy == 0;
+            }
+            if (hasPatches)
+            {
+                if (patches.ValueKind != JsonValueKind.True && patches.ValueKind != JsonValueKind.False)
+                {
+                    throw new InvalidDataException("applyPatches must be true or false.");
+                }
+                inherited.SuppressPatches = !patches.GetBoolean();
+            }
+            return inherited;
+        }
     }
 
     private bool HasRuntime(string name, Version minimum, bool exactPatch)

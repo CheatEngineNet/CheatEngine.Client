@@ -317,7 +317,7 @@ each capability.
 
 ### Page through value-scan results
 
-In the candidate build, `ValueScanPage.GetNextRequest` advances by the number of matches
+In the source build, `ValueScanPage.GetNextRequest` advances by the number of matches
 actually copied. Use it after an owned session has finished scanning. The API is still
 experimental (`CECLIENT5001`). The following example reads at most eight pages.
 

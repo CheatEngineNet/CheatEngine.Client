@@ -173,7 +173,7 @@ offset, a repeated page or a leaked definition fails the scenario.
 On 2026-12-26 the focused Q57 steps passed in a disposable offline Windows Sandbox
 on CE x64 7.7.3.10978 with .NET 11.0.1 and .NET 10.0.15. The gate checked the
 [host and tutorial identities](../CheatEngine.Client.Tests/LiveQualification/CheatEngineInstallation.cs).
-The host and three approved vendor scripts matched the [SDK fixture inputs](https://github.com/CheatEngineNet/CheatEngine.SDK/blob/ca4ad2c50596b9f301e5258bad22c5a8701eb0a2/tests/CheatEngine.SDK.LivePlugin/README.md#verify-structure-inspection).
+The host and three approved vendor scripts matched the [SDK fixture inputs](https://github.com/CheatEngineNet/CheatEngine.SDK/blob/931b5e4e117cb90c1a2ddc6592cf497ee6976015/tests/CheatEngine.SDK.LivePlugin/README.md#verify-structure-inspection).
 This was a private candidate run of the Q57 subset. It does not replace S1, the minimum
 host run, or the release qualification ledger.
 

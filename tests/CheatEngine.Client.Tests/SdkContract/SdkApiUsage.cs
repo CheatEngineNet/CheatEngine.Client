@@ -21,7 +21,6 @@ using CheatEngine.SDK.Hosting.Plugin;
 using CheatEngine.SDK.Hosting.Threading;
 using CheatEngine.SDK.Lua.Calls;
 using CheatEngine.SDK.Lua.Runtime;
-using CheatEngine.SDK.Lua.State;
 
 namespace CheatEngine.Client.Tests.SdkContract;
 
@@ -431,17 +430,13 @@ internal static class SdkApiUsage
 		_ = InstructionNavigator.TryGetPrevious(target, Address.Zero, out _);
 	}
 
-	internal static void LuaSurface(LuaState state, LuaStatus status)
+	internal static void LuaSurface()
 	{
-		LuaError error = LuaError.FromStack(state, status);
-		_ = error.Message;
-		_ = status.IsOk;
-		_ = LuaRuntime.TryAcquireOperationWithOutcome(out LuaRuntimeOperation operation);
 		_ = LuaRuntime.ExternalStateResetDetected;
-		_ = operation.State;
-		operation.Dispose();
-		using LuaFrame frame = new(state);
-		_ = state.TryExecute(ReadOnlySpan<byte>.Empty, 0, ReadOnlySpan<byte>.Empty);
+		_ = LuaRuntime.TryAcquireOperationWithOutcome(out LuaRuntimeOperation acquired);
+		using LuaRuntimeOperation operation = acquired;
+		LuaStatus status = operation.TryExecuteChunk(default, default, out _);
+		_ = status.IsOk;
 		_ = new EngineMarshallingException("operation", EngineMarshallingDirection.Result, "expected", "actual");
 	}
 

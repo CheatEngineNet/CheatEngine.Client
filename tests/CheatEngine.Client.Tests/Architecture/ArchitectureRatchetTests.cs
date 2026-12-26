@@ -12,38 +12,18 @@ namespace CheatEngine.Client.Tests.Architecture;
 /// <summary>
 ///     C0 architecture ratchet for ADR-01 ("the SDK is the only native authority") and ADR-06 ("ownership is explicit"):
 ///     the Client never declares native imports, never references the SDK ABI or Lua interop assemblies, reaches the SDK
-///     Lua runtime only through reviewed typed SDK API, and keeps its remaining direct Lua and owner usages frozen to a
-///     reviewed list that may only shrink.
+///     Lua runtime only through reviewed typed SDK members, and keeps protected script calls in the opt-in client.
 /// </summary>
 /// <remarks>
-///     <para>
-///         Everything is read from the compiled Client assemblies with System.Reflection.Metadata; no Client code runs.
-///     </para>
-///     <para>
-///         <see cref="FrozenLuaGlobals" /> and <see cref="FrozenLuaUsage" /> are the registered ADR-01 debt of the Client.
-///         <see cref="FrozenLuaGlobals" /> is empty and stays empty: the Client binds no Cheat Engine global itself. Each
-///         <see cref="FrozenLuaUsage" /> entry states why it exists and how it ends: it names the CheatEngine.SDK
-///         primitive that is still missing, or it is permanent, which only the unsafe Lua opt-in
-///         (<c>UnsafeLuaClient</c>) may be. Shrinking a list is always allowed; growing it requires a registered
-///         exception with its own reason and the missing SDK primitive it waits for, here, not in an external document.
-///     </para>
-///     <para>
-///         <see cref="SanctionedSdkLuaSurface" /> is the exact inventory of the typed SDK Lua API the Client is expected to
-///         use (admission, the external reset fact, SDK owners), one reason per member. It is not debt, but it is exact
-///         too: an unused member leaves it, and a new one is a reviewed addition.
-///     </para>
+///     Scans compiled Client assemblies using System.Reflection.Metadata without running Client code. The exact
+///     inventory rejects new uses, unused entries and calls made outside the specified owner.
 /// </remarks>
 public sealed class ArchitectureRatchetTests
 {
 	private const string Adr01Guidance =
-		"ADR-01 exception: register it in the ratchet (tests/CheatEngine.Client.Tests/Architecture) with its reason and " +
-		"the CheatEngine.SDK primitive that is missing, or route the work through the SDK.";
+		"Route native operations through a typed SDK member. Review and document any additions to the inventory.";
 
 	private const string UnsafeLuaClientType = "CheatEngine.Client.Core.Domains.UnsafeLuaClient";
-
-	private const string UnsafeLuaReason =
-		"CheatEngine.SDK 2.0.0 exposes no protected chunk-execution service; caller-supplied Lua runs only behind " +
-		"EnableUnsafeLuaExecution";
 
 	/// <summary>
 	///     The Lua globals the Client may bind itself with <c>[LuaGlobal]</c>. Empty since the table files moved to
@@ -52,31 +32,7 @@ public sealed class ArchitectureRatchetTests
 	/// </summary>
 	private static readonly string[] FrozenLuaGlobals = [];
 
-	/// <summary>
-	///     Every direct use of the SDK Lua stack or of SDK ownership in Client code that is not sanctioned typed SDK API, by
-	///     outermost declaring type. Ordered ordinally; it may only shrink.
-	/// </summary>
-	private static readonly FrozenLuaUse[] FrozenLuaUsage =
-	[
-		new(UnsafeLuaClientType,
-			"CheatEngine.SDK.Lua.Calls.LuaError::FromStack(CheatEngine.SDK.Lua.State.LuaState,CheatEngine.SDK.Lua.Calls.LuaStatus)->CheatEngine.SDK.Lua.Calls.LuaError",
-			UnsafeLuaReason, new LuaDebtKind.Permanent()),
-		new(UnsafeLuaClientType, "CheatEngine.SDK.Lua.Calls.LuaError::get_Message()->string", UnsafeLuaReason,
-			new LuaDebtKind.Permanent()),
-		new(UnsafeLuaClientType, "CheatEngine.SDK.Lua.State.LuaFrame::.ctor(CheatEngine.SDK.Lua.State.LuaState)->void",
-			UnsafeLuaReason, new LuaDebtKind.Permanent()),
-		new(UnsafeLuaClientType, "CheatEngine.SDK.Lua.State.LuaFrame::Dispose()->void", UnsafeLuaReason,
-			new LuaDebtKind.Permanent()),
-		new(UnsafeLuaClientType,
-			"CheatEngine.SDK.Lua.State.LuaState::TryExecute(System.ReadOnlySpan`1<byte>,int32,System.ReadOnlySpan`1<byte>)->CheatEngine.SDK.Lua.Calls.LuaStatus",
-			UnsafeLuaReason, new LuaDebtKind.Permanent())
-	];
-
-	/// <summary>
-	///     The typed CheatEngine.SDK Lua API the Client uses, member by member, each with its reason. Exact: every member
-	///     is used, and every use of the scanned SDK surface is either one of these members or a
-	///     <see cref="FrozenLuaUsage" /> entry.
-	/// </summary>
+	/// <summary>Each permitted typed SDK member, its purpose and any single-owner restriction.</summary>
 	private static readonly SanctionedSdkLuaMember[] SanctionedSdkLuaSurface =
 	[
 		new("CheatEngine.SDK.Engine.Objects.Owned`1::ReleaseWithOutcome()->CheatEngine.SDK.Engine.Targets.TargetReleaseOutcome",
@@ -97,8 +53,9 @@ public sealed class ArchitectureRatchetTests
 			"InvalidOperationException as RuntimeChanged", "CheatEngine.Client.Core.Infrastructure.SdkBoundary"),
 		new("CheatEngine.SDK.Lua.Runtime.LuaRuntimeOperation::Dispose()->void",
 			"Ends an admission the SDK granted, on the acquiring thread, before control returns to Cheat Engine"),
-		new("CheatEngine.SDK.Lua.Runtime.LuaRuntimeOperation::get_State()->CheatEngine.SDK.Lua.State.LuaState",
-			"The Lua state of an admitted operation; every raw use of that state is a FrozenLuaUsage entry of its own")
+		new("CheatEngine.SDK.Lua.Runtime.LuaRuntimeOperation::TryExecuteChunk(System.ReadOnlySpan`1<byte>,System.ReadOnlySpan`1<byte>,string&)->CheatEngine.SDK.Lua.Calls.LuaStatus",
+			"Only caller-supplied scripts behind EnableUnsafeLuaExecution may enter the protected chunk API",
+			UnsafeLuaClientType)
 	];
 
 	private static readonly Dictionary<string, string[]> AllowedSdkAssemblyReferences = new(StringComparer.Ordinal)
@@ -242,16 +199,13 @@ public sealed class ArchitectureRatchetTests
 	}
 
 	[Fact]
-	public void SdkLuaSurfaceUseIsSanctionedTypedApiOrRegisteredDebt()
+	public void SdkLuaSurfaceUsesOnlyReviewedMembersAndOwners()
 	{
 		List<LuaSurfaceUse> uses = [.. ClientAssemblyCatalog.Names.SelectMany(LuaUsageScanner.Scan)];
 		Dictionary<string, SanctionedSdkLuaMember> sanctioned =
 			SanctionedSdkLuaSurface.ToDictionary(static member => member.Member, StringComparer.Ordinal);
 
-		string[] debt = [.. uses.Where(use => !sanctioned.ContainsKey(use.Symbol)).Select(static use => use.ToString())];
-		string[] frozen = [.. FrozenLuaUsage.Select(static entry => entry.Usage)];
-		string[] added = [.. debt.Except(frozen, StringComparer.Ordinal)];
-		string[] removed = [.. frozen.Except(debt, StringComparer.Ordinal)];
+		string[] added = [.. uses.Where(use => !sanctioned.ContainsKey(use.Symbol)).Select(static use => use.ToString())];
 		string[] unusedSanctioned =
 			[.. sanctioned.Keys.Where(member => !uses.Exists(use => use.Symbol == member)).Order(StringComparer.Ordinal)];
 		string[] misplaced =
@@ -264,9 +218,6 @@ public sealed class ArchitectureRatchetTests
 		Assert.True(added.Length == 0,
 			"New direct Lua-stack or SDK-owner usage in Client code:" + Environment.NewLine +
 			string.Join(Environment.NewLine, added) + Environment.NewLine + Adr01Guidance);
-		Assert.True(removed.Length == 0,
-			"These frozen ADR-01 usages no longer exist; shrink FrozenLuaUsage (ratchet):" + Environment.NewLine +
-			string.Join(Environment.NewLine, removed));
 		Assert.True(unusedSanctioned.Length == 0,
 			"These sanctioned SDK Lua members are no longer used; shrink SanctionedSdkLuaSurface:" + Environment.NewLine +
 			string.Join(Environment.NewLine, unusedSanctioned));
@@ -276,45 +227,15 @@ public sealed class ArchitectureRatchetTests
 	}
 
 	[Fact]
-	public void LuaInventoriesAreOrderedAndEveryEntryStatesHowItEnds()
+	public void LuaInventoryIsOrderedAndEveryMemberHasAReason()
 	{
-		string[] usages = [.. FrozenLuaUsage.Select(static entry => entry.Usage)];
-		string[] members = [.. SanctionedSdkLuaSurface.Select(static member => member.Member)];
-		List<string> violations = [];
-		foreach (FrozenLuaUse entry in FrozenLuaUsage)
-		{
-			if (string.IsNullOrWhiteSpace(entry.Reason))
-			{
-				violations.Add($"{entry.Usage} has no reason.");
-			}
-
-			switch (entry.Kind)
-			{
-				case LuaDebtKind.Permanent
-					when !entry.Usage.StartsWith(UnsafeLuaClientType + " -> ", StringComparison.Ordinal):
-					violations.Add($"{entry.Usage} is Permanent; only UnsafeLuaClient may be.");
-					break;
-				case LuaDebtKind.AwaitingSdkPrimitive awaiting when string.IsNullOrWhiteSpace(awaiting.Primitive):
-					violations.Add($"{entry.Usage} does not name the missing SDK primitive.");
-					break;
-			}
-
-			if (members.Contains(entry.Usage.Split(" -> ", 2)[1], StringComparer.Ordinal))
-			{
-				violations.Add($"{entry.Usage} is sanctioned SDK API; it cannot also be debt.");
-			}
-		}
-
-		violations.AddRange(SanctionedSdkLuaSurface.Where(static member => string.IsNullOrWhiteSpace(member.Reason))
-			.Select(static member => $"{member.Member} has no reason."));
-		Assert.True(violations.Count == 0, string.Join(Environment.NewLine, violations));
-		Assert.Equal(usages.Order(StringComparer.Ordinal), usages);
-		Assert.Equal(usages.Length, usages.Distinct(StringComparer.Ordinal).Count());
+		string[] members = [.. SanctionedSdkLuaSurface.Select(static entry => entry.Member)];
+		Assert.All(SanctionedSdkLuaSurface, static entry => Assert.False(string.IsNullOrWhiteSpace(entry.Reason)));
 		Assert.Equal(members.Order(StringComparer.Ordinal), members);
 		Assert.Equal(members.Length, members.Distinct(StringComparer.Ordinal).Count());
-		Assert.Equal(UnsafeLuaReason,
-			Assert.Single(FrozenLuaUsage.Where(static entry => entry.Kind is LuaDebtKind.Permanent)
-				.Select(static entry => entry.Reason).Distinct(StringComparer.Ordinal)));
+		Assert.Equal(UnsafeLuaClientType,
+			Assert.Single(SanctionedSdkLuaSurface, static entry =>
+				entry.Member.Contains("::TryExecuteChunk(", StringComparison.Ordinal)).OnlyIn);
 	}
 
 	[Fact]
@@ -552,31 +473,8 @@ public sealed class ArchitectureRatchetTests
 			   signature.ReturnType.Display;
 	}
 
-	/// <summary>One registered ADR-01 debt entry: a direct SDK Lua-stack or ownership use, why, and how it ends.</summary>
-	private sealed record FrozenLuaUse(string Usage, string Reason, LuaDebtKind Kind)
-	{
-		internal FrozenLuaUse(string outerType, string symbol, string reason, LuaDebtKind kind)
-			: this($"{outerType} -> {symbol}", reason, kind)
-		{
-		}
-	}
-
 	/// <summary>A typed SDK Lua member the Client uses, why, and the single Client type allowed to use it, if any.</summary>
 	private sealed record SanctionedSdkLuaMember(string Member, string Reason, string? OnlyIn = null);
-
-	/// <summary>
-	///     How a registered ADR-01 debt entry ends: when the consumed SDK offers the missing primitive, or never,
-	///     for the unsafe Lua opt-in only. There is no transitional kind: a need the SDK already covers is routed
-	///     through it.
-	/// </summary>
-	private abstract record LuaDebtKind
-	{
-		/// <summary>Kept by design: the SDK offers no replacement and the Client deliberately exposes the capability.</summary>
-		internal sealed record Permanent : LuaDebtKind;
-
-		/// <summary>Kept until the consumed SDK offers the named primitive.</summary>
-		internal sealed record AwaitingSdkPrimitive(string Primitive) : LuaDebtKind;
-	}
 
 	/// <summary>Deliberate native-interop forms proving that the scan is not vacuous. Never called.</summary>
 	private static unsafe class NativeImportFixture

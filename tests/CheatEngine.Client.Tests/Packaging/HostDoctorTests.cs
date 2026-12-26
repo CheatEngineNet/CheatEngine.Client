@@ -2,6 +2,7 @@ using System.Reflection;
 using System.Reflection.Metadata;
 using System.Reflection.Metadata.Ecma335;
 using System.Reflection.PortableExecutable;
+using System.Text.Json.Nodes;
 using System.Xml.Linq;
 
 using CheatEngine.Client.Tests.Infrastructure;
@@ -18,11 +19,15 @@ public sealed class HostDoctorTests
 	[Theory]
 	[InlineData("net11.0", "11.0.0")]
 	[InlineData("net10.0", "10.0.0")]
-	public async Task ExplicitHostCanBeCheckedWithoutInspectingAnInstalledRuntimeAsync(string target, string version)
+	public async Task ExplicitHostWithJsonCommentsCanBeCheckedWithoutInspectingAnInstalledRuntimeAsync(string target, string version)
 	{
 		using TemporaryDirectory directory = new("doctor host only");
 		string host = directory.CreateDirectory("Host Folder");
 		CreateHost(host, target, version);
+		string config = Path.Combine(host, HostConfiguration);
+		string content = File.ReadAllText(config).Replace("\"runtimeOptions\":", "// host\n\"runtimeOptions\":",
+			StringComparison.Ordinal);
+		File.WriteAllText(config, "/* profile */" + content);
 
 		DotNetProcessResult result = await RunAsync(directory.Path, target, host);
 
@@ -95,6 +100,141 @@ public sealed class HostDoctorTests
 		Assert.Contains("error " + code, result.StandardOutput, StringComparison.Ordinal);
 		Assert.Contains(expected, result.StandardOutput, StringComparison.Ordinal);
 		Assert.DoesNotContain("match the net11.0 profile", result.StandardOutput, StringComparison.Ordinal);
+	}
+
+	[Theory]
+	[InlineData("""{"name":"Extra.App"}""", "version")]
+	[InlineData("""{"name":"","version":"8.0.0"}""", "name")]
+	[InlineData("""{"name":"Extra.App","version":"broken"}""", "version")]
+	[InlineData("""{"name":"Extra.App","version":"8.0.0","rollForward":"unknown"}""", "rollForward")]
+	public async Task ExtraFrameworksCannotHideMalformedRequirementsAsync(string entry, string expected)
+	{
+		using TemporaryDirectory directory = new("doctor-extra-framework");
+		string host = directory.CreateDirectory("host");
+		CreateHost(host, "net11.0", "11.0.0");
+		EditOptions(host, options => options["frameworks"]!.AsArray().Add(JsonNode.Parse(entry)));
+
+		DotNetProcessResult result = await RunAsync(directory.Path, "net11.0", host);
+
+		Assert.True(result.ExitCode != 0, result.ToString());
+		Assert.Contains("error CECLIENT020", result.StandardOutput, StringComparison.Ordinal);
+		Assert.Contains(expected, result.StandardOutput, StringComparison.Ordinal);
+		Assert.DoesNotContain("match the net11.0 profile", result.StandardOutput, StringComparison.Ordinal);
+	}
+
+	[Fact]
+	public async Task ExtraFrameworksAreReportedSeparatelyFromTheThreeSupportedChecksAsync()
+	{
+		using TemporaryDirectory directory = new("doctor-additional-framework");
+		string host = directory.CreateDirectory("host");
+		CreateHost(host, "net10.0", "10.0.0");
+		EditOptions(host, options => options["frameworks"]!.AsArray().Add(new JsonObject
+		{
+			["name"] = "Extra.App",
+			["version"] = "8.0.0"
+		}));
+
+		DotNetProcessResult result = await RunAsync(directory.Path, "net10.0", host);
+
+		Assert.True(result.ExitCode == 0, result.ToString());
+		Assert.Contains("Additional shared frameworks", result.StandardOutput, StringComparison.Ordinal);
+		Assert.Contains("availability was not checked", result.StandardOutput, StringComparison.Ordinal);
+	}
+
+	[Theory]
+	[InlineData(false, """{"rollForward":"Minor","applyPatches":false}""", "applyPatches")]
+	[InlineData(false, """{"rollForward":"Minor","rollForwardOnNoCandidateFx":1}""", "rollForwardOnNoCandidateFx")]
+	[InlineData(true, """{"rollForward":"Disable","applyPatches":"no"}""", "applyPatches")]
+	[InlineData(true, """{"rollForward":"Minor","rollForwardOnNoCandidateFx":0}""", "rollForwardOnNoCandidateFx")]
+	[InlineData(false, """{"applyPatches":"no"}""", "applyPatches")]
+	[InlineData(true, """{"rollForwardOnNoCandidateFx":3}""", "rollForwardOnNoCandidateFx")]
+	[InlineData(false, """{"rollForwardOnNoCandidateFx":"1"}""", "rollForwardOnNoCandidateFx")]
+	public async Task InvalidPolicyValuesAreRejectedAsync(bool perFramework, string policy,
+		string expected)
+	{
+		using TemporaryDirectory directory = new("doctor-policy");
+		string host = directory.CreateDirectory("host");
+		CreateHost(host, "net11.0", "11.0.0");
+		EditOptions(host, options =>
+		{
+			options.Remove("rollForward");
+			JsonObject scope = perFramework ? options["frameworks"]![0]!.AsObject() : options;
+			foreach ((string key, JsonNode? value) in JsonNode.Parse(policy)!.AsObject())
+			{
+				scope[key] = value?.DeepClone();
+			}
+		});
+
+		DotNetProcessResult result = await RunAsync(directory.Path, "net11.0", host);
+
+		Assert.True(result.ExitCode != 0, result.ToString());
+		Assert.Contains("error CECLIENT020", result.StandardOutput, StringComparison.Ordinal);
+		Assert.Contains(expected, result.StandardOutput, StringComparison.Ordinal);
+		Assert.DoesNotContain("match the net11.0 profile", result.StandardOutput, StringComparison.Ordinal);
+	}
+
+	[Theory]
+	[InlineData(-1, 0, "applyPatches")]
+	[InlineData(0, -1, "rollForwardOnNoCandidateFx")]
+	[InlineData(0, 1, "applyPatches")]
+	[InlineData(1, 0, "rollForwardOnNoCandidateFx")]
+	public async Task RollForwardCannotBeMixedWithLegacySettingsAnywhereInTheFileAsync(int modernScope, int legacyScope,
+		string legacyKey)
+	{
+		using TemporaryDirectory directory = new("doctor-mixed-policy");
+		string host = directory.CreateDirectory("host");
+		CreateHost(host, "net11.0", "11.0.0");
+		EditOptions(host, options =>
+		{
+			JsonObject Scope(int index) => index < 0 ? options : options["frameworks"]![index]!.AsObject();
+
+			options.Remove("rollForward");
+			Scope(modernScope)["rollForward"] = "Minor";
+			Scope(legacyScope)[legacyKey] = legacyKey == "applyPatches" ? JsonValue.Create(false) : JsonValue.Create(1);
+		});
+
+		DotNetProcessResult result = await RunAsync(directory.Path, "net11.0", host);
+
+		Assert.True(result.ExitCode != 0, result.ToString());
+		Assert.Contains("error CECLIENT020", result.StandardOutput, StringComparison.Ordinal);
+		Assert.Contains(legacyKey, result.StandardOutput, StringComparison.Ordinal);
+	}
+
+	[Theory]
+	[InlineData(true, 0, true)]
+	[InlineData(false, 0, false)]
+	[InlineData(false, 1, true)]
+	[InlineData(false, null, true)]
+	public async Task LegacyPatchSettingsStillSelectAnExactOrLaterPatchAsync(bool applyPatches, int? legacyRoll,
+		bool matches)
+	{
+		using TemporaryDirectory directory = new("doctor-legacy-policy");
+		string host = directory.CreateDirectory("host");
+		CreateHost(host, "net10.0", "10.0.1");
+		EditOptions(host, options =>
+		{
+			options.Remove("rollForward");
+			options["applyPatches"] = applyPatches;
+			if (legacyRoll.HasValue)
+			{
+				options["rollForwardOnNoCandidateFx"] = legacyRoll.Value;
+			}
+			options["frameworks"]![0]!["applyPatches"] = true;
+		});
+		string runtime = directory.CreateDirectory("dotnet");
+		WriteExecutable(Path.Combine(runtime, "dotnet.exe"), Machine.Amd64);
+		WriteManifest(runtime, "Microsoft.NETCore.App", "10.0.2");
+		WriteManifest(runtime, "Microsoft.WindowsDesktop.App", "10.0.2");
+		WriteManifest(runtime, "Microsoft.AspNetCore.App", "10.0.2");
+
+		DotNetProcessResult result = await RunAsync(directory.Path, "net10.0", host, runtime);
+
+		Assert.True(matches ? result.ExitCode == 0 : result.ExitCode != 0, result.ToString());
+		if (!matches)
+		{
+			Assert.Contains("error CECLIENT021", result.StandardOutput, StringComparison.Ordinal);
+			Assert.Contains("Microsoft.WindowsDesktop.App", result.StandardOutput, StringComparison.Ordinal);
+		}
 	}
 
 	[Theory]
@@ -175,6 +315,14 @@ public sealed class HostDoctorTests
 			  }
 			}
 			""");
+	}
+
+	private static void EditOptions(string host, Action<JsonObject> edit)
+	{
+		string path = Path.Combine(host, HostConfiguration);
+		JsonNode config = JsonNode.Parse(File.ReadAllText(path))!;
+		edit(config["runtimeOptions"]!.AsObject());
+		File.WriteAllText(path, config.ToJsonString());
 	}
 
 	private static void WriteManifest(string root, string name, string version)
