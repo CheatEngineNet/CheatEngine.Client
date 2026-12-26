@@ -9,7 +9,6 @@ using CheatEngine.Client.Results;
 using CheatEngine.Client.Runtime;
 using CheatEngine.SDK.Lua.Calls;
 using CheatEngine.SDK.Lua.Runtime;
-using CheatEngine.SDK.Lua.State;
 
 namespace CheatEngine.Client.Core.Domains;
 
@@ -83,19 +82,13 @@ internal sealed class UnsafeLuaClient : IUnsafeLuaClient
 
 				admitted = true;
 				using LuaRuntimeOperation operation = acquired;
-				LuaState state = operation.State;
-				using LuaFrame frame = new(state);
 				byte[] source = Encoding.UTF8.GetBytes(script.Source);
 				ReadOnlySpan<byte> name = script.ChunkName is null
 					? ReadOnlySpan<byte>.Empty
 					: Encoding.UTF8.GetBytes(script.ChunkName);
-				LuaStatus status = state.TryExecute(source, 0, name);
+				LuaStatus status = operation.TryExecuteChunk(source, name, out luaMessage);
 				succeeded = status.IsOk;
 				luaStatus = status.ToString();
-				if (!succeeded)
-				{
-					luaMessage = LuaError.FromStack(state, status).Message;
-				}
 			}, CheatEngineHostEffect.Unknown, _lifetime, out failure, cancellationToken))
 		{
 			return false;

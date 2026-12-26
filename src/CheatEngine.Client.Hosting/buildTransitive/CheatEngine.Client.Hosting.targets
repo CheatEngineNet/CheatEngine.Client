@@ -444,14 +444,299 @@ public sealed class CheatEngineClientAtomicPluginDeployment : Task
            Text="The plugin deployment requires cheatengine-sdk-lua-bridge.dll from the direct CheatEngine.SDK build asset."/>
   </Target>
 
+  <!-- Run only on an explicit doctor request. Read PE headers and the provided configuration as data. -->
+  <UsingTask TaskName="CheatEngineClientInspectHost"
+             TaskFactory="RoslynCodeTaskFactory"
+             AssemblyFile="$(MSBuildToolsPath)\Microsoft.Build.Tasks.Core.dll">
+    <ParameterGroup>
+      <HostDirectory ParameterType="System.String" Required="true"/>
+      <DotNetRoot ParameterType="System.String"/>
+      <TargetFramework ParameterType="System.String" Required="true"/>
+      <HelpLink ParameterType="System.String" Required="true"/>
+    </ParameterGroup>
+    <Task>
+      <Reference Include="$(MSBuildToolsPath)/Microsoft.Build.Framework.dll"/>
+      <Reference Include="$(MSBuildToolsPath)/Microsoft.Build.Utilities.Core.dll"/>
+      <Reference Include="$(MSBuildToolsPath)/Sdks/Microsoft.NET.Sdk/tools/net472/System.Collections.Immutable.dll"/>
+      <Reference Include="$(MSBuildToolsPath)/Sdks/Microsoft.NET.Sdk/tools/net472/System.Reflection.Metadata.dll"/>
+      <Reference Include="$(MSBuildToolsPath)/Sdks/Microsoft.NET.Sdk/tools/net472/System.Memory.dll"/>
+      <Reference Include="$(MSBuildToolsPath)/Sdks/Microsoft.NET.Sdk/tools/net472/System.Text.Json.dll"/>
+      <Code Type="Class" Language="cs"><![CDATA[
+#nullable enable
+
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Reflection.PortableExecutable;
+using System.Text.Json;
+using Microsoft.Build.Framework;
+using Microsoft.Build.Utilities;
+
+public sealed class CheatEngineClientInspectHost : Task
+{
+    private static readonly string[] Frameworks =
+        { "Microsoft.NETCore.App", "Microsoft.WindowsDesktop.App", "Microsoft.AspNetCore.App" };
+
+    [Required]
+    public string HostDirectory { get; set; } = String.Empty;
+
+    public string DotNetRoot { get; set; } = String.Empty;
+
+    [Required]
+    public string TargetFramework { get; set; } = String.Empty;
+
+    [Required]
+    public string HelpLink { get; set; } = String.Empty;
+
+    public override bool Execute()
+    {
+        try
+        {
+            ValidateExecutable(Path.Combine(HostDirectory, "cheatengine-x86_64.exe"));
+        }
+        catch (Exception exception)
+        {
+            Log.LogError(null, "CECLIENT019", null, HelpLink + "CECLIENT019", HostDirectory, 0, 0, 0, 0,
+                "Select the x64 Cheat Engine folder with CheatEngineClientHostDirectory. {0}", exception.Message);
+            return false;
+        }
+
+        Dictionary<string, Version> requirements;
+        HashSet<string> exactPatches = new HashSet<string>(StringComparer.Ordinal);
+        try
+        {
+            requirements = ReadRequirements(Path.Combine(HostDirectory, "ce.runtimeconfig.json"), exactPatches);
+        }
+        catch (Exception exception)
+        {
+            Log.LogError(null, "CECLIENT020", null, HelpLink + "CECLIENT020", HostDirectory, 0, 0, 0, 0,
+                "Check ce.runtimeconfig.json against the plugin target {0} and the three required frameworks. {1}",
+                TargetFramework, exception.Message);
+            return false;
+        }
+
+        Log.LogMessage(MessageImportance.High,
+            "Cheat Engine Client doctor: x64 host image and ce.runtimeconfig.json match the {0} profile.", TargetFramework);
+        if (String.IsNullOrEmpty(DotNetRoot))
+        {
+            Log.LogMessage(MessageImportance.High,
+                "No installed runtimes inspected. Set CheatEngineClientDotNetRoot to the x64 .NET folder to check them.");
+            return true;
+        }
+
+        try
+        {
+            ValidateExecutable(Path.Combine(DotNetRoot, "dotnet.exe"));
+            foreach (KeyValuePair<string, Version> pair in requirements)
+            {
+                bool exactPatch = exactPatches.Contains(pair.Key);
+                if (!HasRuntime(pair.Key, pair.Value, exactPatch))
+                {
+                    throw new InvalidDataException("Missing " + pair.Key + " " + pair.Value +
+                        (exactPatch ? " (exact patch required)." : " or a later patch in the same major and minor."));
+                }
+            }
+        }
+        catch (Exception exception)
+        {
+            Log.LogError(null, "CECLIENT021", null, HelpLink + "CECLIENT021", DotNetRoot, 0, 0, 0, 0,
+                "Check CheatEngineClientDotNetRoot and install the matching x64 shared frameworks. {0}", exception.Message);
+            return false;
+        }
+
+        Log.LogMessage(MessageImportance.High,
+            "Cheat Engine Client doctor: x64 dotnet.exe and all three matching shared framework manifests found.");
+        return true;
+    }
+
+    private static void ValidateExecutable(string path)
+    {
+        using FileStream stream = File.OpenRead(path);
+        using PEReader pe = new PEReader(stream);
+        CoffHeader header = pe.PEHeaders.CoffHeader;
+        if (pe.PEHeaders.PEHeader?.Magic != PEMagic.PE32Plus || header.Machine != Machine.Amd64 ||
+            (header.Characteristics & (Characteristics.ExecutableImage | Characteristics.Dll)) != Characteristics.ExecutableImage)
+        {
+            throw new InvalidDataException(Path.GetFileName(path) + " must be an x64 executable.");
+        }
+    }
+
+    private Dictionary<string, Version> ReadRequirements(string path, HashSet<string> exactPatches)
+    {
+        using FileStream stream = File.OpenRead(path);
+        using JsonDocument document = JsonDocument.Parse(stream, new JsonDocumentOptions { CommentHandling = JsonCommentHandling.Skip });
+        JsonElement options = document.RootElement.GetProperty("runtimeOptions");
+        string? tfm = options.GetProperty("tfm").GetString();
+        if (tfm != TargetFramework)
+        {
+            throw new InvalidDataException("Host selects " + tfm + ". Rebuild for the host or select the matching runtime.");
+        }
+
+        if (options.TryGetProperty("framework", out _) || options.TryGetProperty("includedFrameworks", out _))
+        {
+            throw new InvalidDataException("Use only runtimeOptions.frameworks for the shared host profile.");
+        }
+
+        PolicyReader policies = new PolicyReader();
+        PatchPolicy defaults = policies.Read(options, default);
+        HashSet<string> names = new HashSet<string>(StringComparer.Ordinal);
+        Dictionary<string, Version> versions = new Dictionary<string, Version>(StringComparer.Ordinal);
+        foreach (JsonElement framework in options.GetProperty("frameworks").EnumerateArray())
+        {
+            string? name = framework.TryGetProperty("name", out JsonElement id) ? id.GetString() : null;
+            if (name == null || String.IsNullOrWhiteSpace(name))
+            {
+                throw new InvalidDataException("Each shared framework needs a nonblank name.");
+            }
+
+            string? requested = framework.TryGetProperty("version", out JsonElement value) ? value.GetString() : null;
+            bool required = Array.IndexOf(Frameworks, name) >= 0;
+            if (!names.Add(name) || !Version.TryParse(requested, out Version? version) ||
+                version.Build < 0 || version.Revision >= 0 || requested != version.ToString() ||
+                (required && ("net" + version.ToString(2)) != TargetFramework))
+            {
+                throw new InvalidDataException(required
+                    ? "Expected one matching stable version of " + name + "."
+                    : "Each additional framework needs a unique name and a stable three-part version.");
+            }
+
+            bool exact = policies.Read(framework, defaults).RequiresExactPatch;
+            // Validate additional entries too, but only use known framework names to construct paths.
+            if (required)
+            {
+                versions.Add(name, version);
+                if (exact)
+                {
+                    exactPatches.Add(name);
+                }
+            }
+        }
+
+        foreach (string name in Frameworks)
+        {
+            if (!versions.ContainsKey(name))
+            {
+                throw new InvalidDataException("Missing runtimeOptions.frameworks entry for " + name + ".");
+            }
+        }
+        if (names.Count > versions.Count)
+        {
+            Log.LogMessage(MessageImportance.High,
+                "Additional shared frameworks are declared. Their availability was not checked.");
+        }
+        return versions;
+    }
+
+    private struct PatchPolicy
+    {
+        public bool StopAtPatch;
+        public bool SuppressPatches;
+        public bool RequiresExactPatch => StopAtPatch && SuppressPatches;
+    }
+
+    // hostfxr checks for mixing across the whole file, but each framework inherits only the root settings.
+    private sealed class PolicyReader
+    {
+        private bool _modern;
+        private bool _legacy;
+
+        public PatchPolicy Read(JsonElement options, PatchPolicy inherited)
+        {
+            bool hasPatches = options.TryGetProperty("applyPatches", out JsonElement patches);
+            bool hasLegacyRoll = options.TryGetProperty("rollForwardOnNoCandidateFx", out JsonElement legacy);
+            bool hasRollForward = options.TryGetProperty("rollForward", out JsonElement roll);
+            _modern |= hasRollForward;
+            _legacy |= hasPatches || hasLegacyRoll;
+            if (_modern && _legacy)
+            {
+                throw new InvalidDataException("Do not mix rollForward with applyPatches or " +
+                    "rollForwardOnNoCandidateFx anywhere in ce.runtimeconfig.json.");
+            }
+
+            if (hasRollForward)
+            {
+                switch (roll.GetString()?.ToUpperInvariant())
+                {
+                    case "DISABLE":
+                        return new PatchPolicy { StopAtPatch = true, SuppressPatches = true };
+                    case "LATESTPATCH":
+                    case "MINOR":
+                    case "LATESTMINOR":
+                    case "MAJOR":
+                    case "LATESTMAJOR":
+                        return default;
+                    default:
+                        throw new InvalidDataException("Unrecognized rollForward policy.");
+                }
+            }
+
+            if (hasLegacyRoll)
+            {
+                if (legacy.ValueKind != JsonValueKind.Number || !legacy.TryGetInt32(out int policy) ||
+                    policy < 0 || policy > 2)
+                {
+                    throw new InvalidDataException("rollForwardOnNoCandidateFx must be 0, 1 or 2.");
+                }
+                inherited.StopAtPatch = policy == 0;
+            }
+            if (hasPatches)
+            {
+                if (patches.ValueKind != JsonValueKind.True && patches.ValueKind != JsonValueKind.False)
+                {
+                    throw new InvalidDataException("applyPatches must be true or false.");
+                }
+                inherited.SuppressPatches = !patches.GetBoolean();
+            }
+            return inherited;
+        }
+    }
+
+    private bool HasRuntime(string name, Version minimum, bool exactPatch)
+    {
+        string shared = Path.Combine(DotNetRoot, "shared", name);
+        if (Directory.Exists(shared))
+        {
+            foreach (string directory in Directory.EnumerateDirectories(shared))
+            {
+                if (Version.TryParse(Path.GetFileName(directory), out Version? candidate) &&
+                    candidate.Major == minimum.Major && candidate.Minor == minimum.Minor && candidate.Revision < 0 &&
+                    candidate.ToString() == Path.GetFileName(directory) && candidate >= minimum &&
+                    (!exactPatch || candidate == minimum) &&
+                    File.Exists(Path.Combine(directory, name + ".deps.json")))
+                {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+}
+      ]]></Code>
+    </Task>
+  </UsingTask>
+
+  <Target Name="_CheckCheatEngineClientHost"
+          Condition="'$(CheatEngineClientHostDirectory)' != '' or '$(CheatEngineClientDotNetRoot)' != ''">
+    <Error Condition="'$(CheatEngineClientHostDirectory)' == ''"
+           Code="CECLIENT019"
+           HelpLink="$(_CheatEngineClientHelpLink)CECLIENT019"
+           Text="Set CheatEngineClientHostDirectory to the x64 Cheat Engine folder before checking a .NET installation."/>
+    <CheatEngineClientInspectHost HostDirectory="$(CheatEngineClientHostDirectory)"
+                                  DotNetRoot="$(CheatEngineClientDotNetRoot)"
+                                  TargetFramework="$(TargetFramework)"
+                                  HelpLink="$(_CheatEngineClientHelpLink)"/>
+  </Target>
+
   <Target Name="CheatEngineClientDoctor"
-          DependsOnTargets="CheatEngineClientValidatePluginProjectProfile;_ValidateCheatEngineClientDeploymentFiles">
+          DependsOnTargets="CheatEngineClientValidatePluginProjectProfile;_ValidateCheatEngineClientDeploymentFiles;_CheckCheatEngineClientHost">
     <Error Condition="'$(CheatEngineClientPluginProject)' != 'true'"
            Text="CheatEngineClientDoctor requires a plugin project with CheatEngineClientPluginProject=true."/>
     <CheatEngineClientValidatePluginMetadata AssemblyPath="$(TargetPath)"
                                              HelpLink="$(_CheatEngineClientHelpLink)"/>
     <Message Importance="High"
-             Text="Cheat Engine Client doctor: required deployment files and Client plugin metadata are present. No Cheat Engine installation or host runtime was inspected."/>
+             Text="Cheat Engine Client doctor: required deployment files and Client plugin metadata are present."/>
+    <Message Importance="High" Condition="'$(CheatEngineClientHostDirectory)' == ''"
+             Text="No Cheat Engine installation or host runtime was inspected. Set CheatEngineClientHostDirectory to check the host."/>
   </Target>
 
   <Target Name="PrepareCheatEnginePluginDeployment"

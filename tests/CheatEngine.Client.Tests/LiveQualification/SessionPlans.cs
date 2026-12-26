@@ -189,6 +189,30 @@ internal static class SessionPlans
 			LuaDriverSteps.Call("host-status", "host_status"),
 			LuaDriverSteps.Call("instruction-details", "instruction_details", LuaLiteral.String(ScratchSymbol)),
 			LuaDriverSteps.Call("inspection-details", "inspection_details"),
+			LuaDriverSteps.Lua("structure-inspection", """
+				local inspect=assert(_G["cheatengine_client_qualification_structure_inspection"])
+				assert(getStructureCount()==0,"expected an empty global structure list")
+				local s=assert(createStructure('ClientInspectionFixture'))
+				local listed=false
+				local ok,result=pcall(function()
+				  local a=assert(s.addElement())
+				  a.Name='Counter'
+				  a.Offset=0
+				  a.Vartype=vtDword
+				  local b=assert(s.addElement())
+				  b.Name='Flag'
+				  b.Offset=8
+				  b.Vartype=vtByte
+				  s.addToGlobalStructureList()
+				  listed=true
+				  return inspect()
+				end)
+				if listed then s.removeFromGlobalStructureList() end
+				s.destroy()
+				assert(ok,result)
+				return result
+				"""),
+			LuaDriverSteps.Lua("structure-cleanup", "return getStructureCount()==0"),
 			LuaDriverSteps.Call("instructions", "instructions", LuaLiteral.String(ScratchSymbol)),
 			.. AobSteps(context),
 			LuaDriverSteps.Call("value-scan-first", "value_scan", LuaLiteral.String("first"),

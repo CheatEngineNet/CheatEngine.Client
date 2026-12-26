@@ -2,6 +2,15 @@
 
 Use this API when a plugin needs to sample a running scan or compare a new reading with a saved baseline. It works on the scanner the plugin created. It leaves the user's scan tabs alone.
 
+## Reading matches in pages
+
+Start with `session.Read(new ValueScanReadRequest(0, 128), token)` after the scan finishes.
+For Client 2.0.0, use `page.NextStartIndex` while `page.HasMore` is true and the next
+index fits in a signed 32-bit integer. The [source candidate](CLIENT-GUIDE.md#page-through-value-scan-results)
+adds `page.GetNextRequest(128)` to check the index and advance by the actual row count.
+If it returns null while `HasMore` is true, refine the scan before reading more.
+Keep a limit on the total pages your plugin will process.
+
 ## Keep existing code or opt into split scans
 
 Existing callers can keep using `IValueScanSession.FirstScan` and `NextScan`. Those calls still wait for results. The built-in scanner also returns sessions implementing `IValueScanDetailsSession`. The extra interface leaves existing implementations and test doubles source-compatible. Both interfaces are experimental under `CECLIENT5001`.

@@ -4,16 +4,9 @@ namespace CheatEngine.Client.Tests.Architecture;
 
 /// <summary>
 ///     Finds the uses of the CheatEngine.SDK Lua runtime, Lua stack and ownership surface in a Client assembly's method
-///     bodies, so that each one is either sanctioned typed SDK API or registered ADR-01 debt.
+///     bodies. The architecture tests compare each call with the exact typed SDK inventory.
 /// </summary>
 /// <remarks>
-///     <para>
-///         ADR-01: the SDK is the only native authority. The scanner no longer decides what is forbidden: it reports every
-///         use of the scoped surface, and <see cref="ArchitectureRatchetTests" /> classifies each one against two exact
-///         inventories. A member of <c>SanctionedSdkLuaSurface</c> is typed SDK API that CheatEngine.SDK imposes (its
-///         admission and its owners); every other use is raw Lua or ownership work and must be a <c>FrozenLuaUsage</c>
-///         entry.
-///     </para>
 ///     <para>
 ///         Each use is attributed to the outermost declaring type of the method body that makes it (closures and state
 ///         machines fold into their container).

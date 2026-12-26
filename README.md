@@ -26,6 +26,14 @@ Product projects, including the Lua generator and plugin template, live directly
 
 <a id="whats-in-the-source-build"></a>
 
+## In the source build
+
+The current source adds [structure inspection](CLIENT-GUIDE.md#inspect-global-structure-definitions),
+[scan result paging helpers](CLIENT-GUIDE.md#page-through-value-scan-results) and
+[optional host checks](src/CheatEngine.Client.Hosting/README.md#CECLIENT019).
+Use the pinned SDK submodule for these features. The published Client 2.0.0 and SDK 3.0.0
+packages predate them.
+
 ## What's new in Client 2
 
 - [Save scan results and sample progress](VALUE-SCAN-RESULTS.md) while keeping your existing first and next scan calls.

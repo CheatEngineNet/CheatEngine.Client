@@ -38,6 +38,9 @@ public sealed class HostQualificationGateTests
 		};
 
 		Assert.DoesNotContain(run.Capabilities, entry => entry.Capability == ClientCapabilityId.UnsafeLuaExecution);
+		ClientCapabilityDescriptor structures = ClientCapabilityCatalog.Entries.Single(
+			static entry => entry.Id == ClientCapabilityId.StructureInspection);
+		Assert.Equal(ClientCapabilityEvidenceState.Unknown, HostQualificationGate.Evaluate(structures, run, context, NoEvidence).State);
 		foreach (HostQualifiedCapability result in run.Capabilities)
 		{
 			ClientCapabilityDescriptor entry = ClientCapabilityCatalog.Entries.Single(row => row.Id == result.Capability);
@@ -236,6 +239,7 @@ public sealed class HostQualificationGateTests
 	[InlineData("Client.InstructionDetails", "Q53")]
 	[InlineData("Client.PluginEvents", "Q55")]
 	[InlineData("Client.LocalDebugger", "Q56")]
+	[InlineData("Client.StructureInspection", "Q57")]
 	public void MissingEvidenceNamesTheRequiredChecksAndAmbiguousRecordsCannotQualify(string capability, string expected)
 	{
 		ClientCapabilityDescriptor entry = ClientCapabilityCatalog.Entries.Single(row => row.Id.Value == capability);

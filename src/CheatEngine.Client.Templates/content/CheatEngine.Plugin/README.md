@@ -90,8 +90,17 @@ Check the existing output without rebuilding, deploying or opening Cheat Engine:
 dotnet msbuild .\CheatEngine.Plugin.csproj -t:CheatEngineClientDoctor -p:Configuration=Release
 ```
 
-The doctor validates required deployment files and plugin metadata only. It does not inspect the installed Cheat Engine
-runtime; check the host setup guide separately.
+By default the doctor checks deployment files and plugin metadata. To compare the host's runtime selection
+with this project's framework and check the x64 shared framework files, supply both installation folders.
+
+```powershell
+dotnet msbuild .\CheatEngine.Plugin.csproj -t:CheatEngineClientDoctor -p:Configuration=Release `
+  "-p:CheatEngineClientHostDirectory=C:\Program Files\Cheat Engine" `
+  "-p:CheatEngineClientDotNetRoot=C:\Program Files\dotnet"
+```
+
+Omit `CheatEngineClientDotNetRoot` for a host image and configuration check without a runtime inventory.
+The doctor reads files only. A passing check cannot confirm live plugin activation.
 
 To prepare a separate deployment folder without modifying Cheat Engine itself, pass an explicit output path:
 
@@ -102,7 +111,9 @@ dotnet build .\CheatEngine.Plugin.csproj --configuration Release --no-restore `
 
 The opt-in target validates and stages the managed closure before individually replacing destination files with
 write-through Windows replacement semantics. It never changes a Cheat Engine installation, configuration, or plugin
-list. Because Windows cannot transactionally swap a non-empty directory, run it only while the plugin is disabled.
+list. Before replacing a deployed plugin, disable it, let its cleanup finish and close Cheat Engine.
+Replace the whole deployment while the host is closed. Restart Cheat Engine and enable the new DLL.
+A disable and re-enable alone can reuse the previous managed assembly in the same process.
 
 ## Supported host profile
 

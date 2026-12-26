@@ -25,11 +25,29 @@ ship.
 
 ### Added
 
+- Inject `IStructureInspectionClient` to [inspect global definitions](CLIENT-GUIDE.md#inspect-global-structure-definitions)
+  in bounded pages without retaining native objects. The source build requires an SDK with `StructureCatalog`.
+  The released SDK 3.0.0 does not contain it. Use the pinned submodule or the private candidate verification path
+  until a containing SDK release has been reviewed and the package floor has moved.
+- Use [`ValueScanPage.GetNextRequest`](CLIENT-GUIDE.md#page-through-value-scan-results) for the next readable page.
+  It returns null at the end or when the next index exceeds CE's limit. Value scans remain experimental (CECLIENT5001).
+- Optionally pass `CheatEngineClientHostDirectory` and `CheatEngineClientDotNetRoot` to the
+  [plugin doctor](src/CheatEngine.Client.Hosting/README.md#CECLIENT019) to diagnose architecture, framework
+  selection and missing runtime files (CECLIENT019–021). Checks are read-only. Existing output-only calls still work.
+
 ### Changed
+
+- The opt-in Lua client now uses `LuaRuntimeOperation.TryExecuteChunk` from the pinned SDK for stack cleanup
+  and protected error messages. Existing callers keep the same opt-in, result and failure behavior.
 
 ### Security
 
 ### Deployment
+
+- The host doctor accepts comments in runtime configuration files. It detects conflicting legacy and modern
+  roll-forward settings across frameworks and checks patch policies before reporting a missing runtime.
+  Use a single policy family per file. Extra framework declarations are validated but require separate
+  installation checks.
 
 ## [2.0.0] - 2026-12-13
 

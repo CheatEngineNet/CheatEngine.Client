@@ -47,4 +47,26 @@ public readonly struct ValueScanPage
 
 	/// <summary>Gets whether results follow this page.</summary>
 	public bool HasMore => (ulong) NextStartIndex < ResultCount;
+
+	/// <summary>Builds a request for the next readable page without contacting Cheat Engine.</summary>
+	/// <param name="maximumCount">The positive maximum number of matches to read next.</param>
+	/// <returns>
+	///     The next request, or <see langword="null" /> for an empty or final page or when the next
+	///     index exceeds <see cref="int.MaxValue" />.
+	/// </returns>
+	/// <remarks>
+	///     If this returns null while <see cref="HasMore" /> is true, the result was incomplete.
+	///     Refine the scan instead of retrying the same page. Restart paging after changing the scan.
+	/// </remarks>
+	/// <exception cref="ArgumentOutOfRangeException"><paramref name="maximumCount" /> is not positive.</exception>
+	public ValueScanReadRequest? GetNextRequest(int maximumCount)
+	{
+		ArgumentOutOfRangeException.ThrowIfNegativeOrZero(maximumCount);
+		if (Matches.IsEmpty || StartIndex > int.MaxValue - Matches.Length || !HasMore)
+		{
+			return null;
+		}
+
+		return new ValueScanReadRequest(NextStartIndex, maximumCount);
+	}
 }

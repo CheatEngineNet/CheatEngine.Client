@@ -234,6 +234,8 @@ and `ScenarioEvaluators` provides one C# evaluator per check.
   admission (Q19), the 2^53 marshalling rule (Q21) and logs (Q46). Q55 sends a brief synthetic F24 keypress
   to verify callback delivery. Close applications with a global F24 binding before running S1. Q56 verifies
   a temporary write breakpoint on the fixture buffer, cleanup, pause, resume and detach.
+  [Q57](../CheatEngine.Client.LivePlugin.Qualification/README.md#structure-inspection-and-paging) requires an
+  empty global structure list and checks a temporary two-field definition, page boundaries and cleanup.
   After verifying the private copy, S1 moves
   its optional `ceshare.lua` out of autorun to isolate the native table loader. Q34 changes an unsaved description,
   reloads the file and verifies that the saved description returns. CE Share integration is outside this check.

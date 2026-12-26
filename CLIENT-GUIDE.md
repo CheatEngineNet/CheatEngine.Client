@@ -306,13 +306,117 @@ The last column names the checks required to qualify each capability. A source b
 | `Client.InstructionDetails` | Operational adapter | Available | `IInstructionDetailsClient` previews bytes and reads headers, instruction fields and estimated ranges | Q53 |
 | `Client.PluginEvents` | Operational adapter | Available | `IPluginEventsClient` owns timer, hotkey and record subscriptions | Q55 |
 | `Client.LocalDebugger` | Operational adapter | Available | `ILocalDebuggerClient` manages an owned Windows debugger session on a local development target | Q56 |
+| `Client.StructureInspection` | Operational adapter | Available in source | `IStructureInspectionClient` copies global definitions and bounded field pages | Q57 |
 <!-- capability-table:end -->
 
 The activation lifecycle, main-thread dispatch, runtime facts, dependency injection, options and modules are always
-available. IPC, remote clients, UI/forms, structures, Mono/IL2CPP, and advanced ABI hooks remain outside Client and have no
+available. IPC, remote clients, UI/forms, structure editing, Mono/IL2CPP, and advanced ABI hooks remain outside Client and have no
 placeholder public API. The capability table above is the current public-surface contract; the
 [Abstractions README](src/CheatEngine.Client.Abstractions/README.md#capability-boundary) states the runtime evidence of
 each capability.
+
+### Page through value-scan results
+
+In the source build, `ValueScanPage.GetNextRequest` advances by the number of matches
+actually copied. Use it after an owned session has finished scanning. The API is still
+experimental (`CECLIENT5001`). The following example reads at most eight pages.
+
+```csharp
+using System;
+using System.Threading;
+using CheatEngine.Client.Scanning;
+
+#pragma warning disable CECLIENT5001 // This example opts into experimental value scans.
+public static class ScanPreview
+{
+    public static void PrintMatches(IValueScanSession session, CancellationToken cancellationToken)
+    {
+        ValueScanReadRequest request = new(0, 128);
+        for (int i = 0; i < 8; i++)
+        {
+            ValueScanPage page = session.Read(request, cancellationToken);
+            foreach (ValueScanMatch match in page.Matches)
+            {
+                Console.WriteLine($"{match.Address} = {match.ValueText}");
+            }
+
+            if (page.GetNextRequest(128) is not { } next)
+            {
+                if (page.HasMore)
+                {
+                    Console.WriteLine("Some matches are outside the readable range. Refine the scan.");
+                }
+
+                break;
+            }
+
+            request = next;
+        }
+    }
+}
+#pragma warning restore CECLIENT5001
+```
+
+Pass a live `IValueScanSession` to `PrintMatches`. A page may be shorter than requested. A continuation requires at least one match and a
+next index within CE's signed 32-bit limit. After a new or refined scan, start again at
+zero. Release the session when you finish. See [the structure example](#inspect-global-structure-definitions)
+for inspecting field offsets independently of process values.
+
+### Inspect global structure definitions
+
+Inject `IStructureInspectionClient` to preview a saved layout without attaching to a process.
+The service reads the host's global definitions. It never reads field values, follows pointers or edits a definition.
+
+**Source builds only.** This workflow requires a reviewed SDK containing `StructureCatalog`.
+SDK 3.0.0 and Client 2.0.0 packages do not provide it. Build against the corresponding SDK source checkout
+for local testing. Production packages must wait for that SDK to be published and the package pin updated.
+
+This example lists at most 128 definitions, then previews up to 16 fields of the first one.
+The list is complete or the read fails. Names can repeat, so select a definition by its zero-based index.
+
+```csharp
+using System;
+using System.Collections.Immutable;
+using System.Threading;
+using CheatEngine.Client.Inspection;
+using CheatEngine.SDK.Engine.Inspection;
+
+public sealed class StructurePreview(IStructureInspectionClient reader)
+{
+    public void ShowFirst(CancellationToken cancellationToken)
+    {
+        ImmutableArray<StructureInfo> definitions = reader.GetStructures(
+            new InspectionCollectionRequest(128), cancellationToken);
+        if (definitions.IsEmpty)
+            return;
+
+        StructureElementPage page = reader.ReadElements(
+            0, 0, new InspectionCollectionRequest(16), cancellationToken);
+        if (page.Structure != definitions[0])
+        {
+            Console.WriteLine("The definition changed. Refresh the list.");
+            return;
+        }
+
+        foreach (StructureElementInfo field in page.Elements)
+            Console.WriteLine($"+{field.Offset} {field.Name} ({field.ByteSize} bytes, type {field.VariableTypeCode})");
+
+        if (page.HasMore)
+            Console.WriteLine($"Next field index {page.NextStartIndex}");
+    }
+}
+```
+
+For another page, pass the same structure index and `page.NextStartIndex` as the second argument.
+Stop when `HasMore` is false. Starting at the element count returns an empty page.
+Each read copies the header and its fields together. Between calls, an index can refer to a different
+definition. A changed header is a reason to refresh. Even identical headers cannot prove continuity.
+Field offsets can overlap and the type code can be unfamiliar. Keep the host order and original codes.
+
+Both operations accept limits from 1 through 65,536 items. Each read allows 4,096 UTF-8 bytes per name
+and 4 MiB across names. For recoverable errors, use `TryGetStructures` and `TryReadElements`. A missing
+definition or a start past the end returns `NotFound`. A missing host function returns `CapabilityUnavailable`.
+Exceeding a copy limit returns `ResultLimitExceeded` and discards the partial result.
 
 ### Edit a disassembler comment
 
@@ -396,6 +500,7 @@ when no release evidence is embedded. The runner checks each named observation i
 | Instruction details | Q53 | S1 previews bytes and checks a header, an estimated range and decoded fields. |
 | Plugin events | Q55 | S1 sends F24 and checks the hotkey callback, timer delivery, record notifications and cleanup. Avoid running S1 if another application binds F24. |
 | Local debugger | Q56 | S1 checks the exact address and removal of a temporary write breakpoint on the disposable tutorial’s scratch buffer, then checks pause, resume and detach. |
+| Structure inspection | Q57 | S1 checks a disposable global definition, two one-field pages and an empty page at the end. |
 
 A partial run stays `NotExecuted` for missing checks. A failed observation takes precedence.
 A local SDK candidate is useful for review. Only committed evidence for the reviewed signed SDK can satisfy

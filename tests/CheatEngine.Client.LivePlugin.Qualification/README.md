@@ -161,6 +161,68 @@ host call: without the opt-in there is no client to call, so the Client's own re
 C1 only, by `AutoAssemblerClientTests` in `CheatEngine.Client.Core.Tests`. The live receipts state what they observed:
 the missing service and the `Missing` policy gate.
 
+## Structure inspection and paging
+
+S1 creates a temporary definition in an empty global structure list. Q57 calls
+`cheatengine_client_qualification_structure_inspection()`. It verifies the catalog,
+then reads a four-byte counter at offset zero and a byte flag at offset eight in
+separate one-element pages. The next page must be empty. The driver removes its
+definition and checks the global list independently. A missing service, a wrong
+offset, a repeated page or a leaked definition fails the scenario.
+
+On 2026-12-26 the focused Q57 steps passed in a disposable offline Windows Sandbox
+on CE x64 7.7.3.10978 with .NET 11.0.1 and .NET 10.0.15. The gate checked the
+[host and tutorial identities](../CheatEngine.Client.Tests/LiveQualification/CheatEngineInstallation.cs).
+The host and three approved vendor scripts matched the [SDK fixture inputs](https://github.com/CheatEngineNet/CheatEngine.SDK/blob/931b5e4e117cb90c1a2ddc6592cf497ee6976015/tests/CheatEngine.SDK.LivePlugin/README.md#verify-structure-inspection).
+This was a private candidate run of the Q57 subset. It does not replace S1, the minimum
+host run, or the release qualification ledger.
+
+| Private input for that run | SHA-256 |
+| --- | --- |
+| Local SDK from SDK #133, repacked by `New-SdkCandidate.ps1` | `4D665D46FB6CDAAA92A1174A1D18B66C8CEC447583F9239430D06282D3035DFC` |
+| Client 2.0.1-alpha.0.2 | `01F4D7379330291B58FF050C08362C75EC642EFE54FC7D50BD1644D81EB1FF95` |
+| Client.Core 2.0.1-alpha.0.2 | `3C61289BBF44831890798113A91D2E14B7D7EF8D46966511EF34F55EE1D6E3AD` |
+
+The SDK candidate reuses the configured package number inside an isolated test feed.
+Do not put that feed in a normal NuGet configuration or publish its contents.
+
+### Value scan continuation and inspection cost
+
+On the same host and runtimes, a separate local probe used the packaged harness
+with a disposable x64 test program. The program pinned one 4 KiB integer array with
+the same marker at offsets 16 and 128. The probe checked the authorized process
+identity, limited the scan to that array, requested one result at a time, and
+verified both offsets, the final null continuation and a complete session release.
+Both runtime profiles passed. Q57 also passed again with these packages. This
+focused probe is separate from the full Q25, Q26 and Q54 scenarios.
+
+| Input | SHA-256 |
+| --- | --- |
+| Local SDK candidate | `2B786E1DF0E1C4F487ADA0CCA1973AB06600844E9836284A921B34449F3D1D2A` |
+| Client 2.0.1-alpha.0.2 | `86956388036D20E67498F42DD59689FB629FC55C8254648E4FB87FF4EBDD4AA1` |
+| Client.Abstractions 2.0.1-alpha.0.2 | `4C706B7E3981BD1A8FE2AC24FCFB31D1DDDE5D04664B9621D937EF9624A35DC7` |
+| Client.Core 2.0.1-alpha.0.2 | `BC02C11816D045A632194C66FE54412C52A19E4B942EAD6DE5950961196F617A` |
+| Test program executable | `32BD54578F19C5A46B56BF41D98C5122335AE64842964E298F399B35003FCF91` |
+| Test program assembly | `D83D68C727D6447FAE4F1F7D0F87D94AE5546E8E16F80BFD6260C01E9DEFAF02` |
+| Probe plugin, .NET 11 | `BAE5AAC1074AAB9F20E9D6A88DA28F1D5490007E20B9C7562BFA393B76D09124` |
+| Probe plugin, .NET 10 | `C9920E955FB5CDC86FAAE2F91D9E4F3B2041BC5FE66AB6D3E514F8F759184E3E` |
+
+For the Q57 definition, the same local probe read both fields in one call.
+The SDK reused the caller's two-element array. Client returned an immutable
+page from the resolved service. Each path warmed up for 200 calls, then ran
+seven alternating batches of 200 calls, checking the second field offset.
+The table reports median batch time per call using `Stopwatch` and managed
+bytes per call using `GC.GetAllocatedBytesForCurrentThread`.
+
+| Runtime | SDK time | Client time | SDK bytes | Client bytes |
+| --- | ---: | ---: | ---: | ---: |
+| 11.0.1 | 58.72 µs | 83.99 µs | 216 | 688 |
+| 10.0.15 | 61.28 µs | 92.46 µs | 216 | 712 |
+
+Sandbox scheduling varied considerably between batches. These figures describe a
+two-field read on this setup only. They are unsuitable as release thresholds or
+as a comparison of runtime versions.
+
 ## Run
 
 CI builds the project with the solution; nothing runs it. To see the complete deployment closure the Hosting targets

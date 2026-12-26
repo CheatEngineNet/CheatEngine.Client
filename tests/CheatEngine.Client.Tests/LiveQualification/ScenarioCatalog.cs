@@ -74,7 +74,8 @@ internal static class ScenarioCatalog
 		new("Q53", "C3", "Instruction preview, headers and decoded fields", ["S1"]),
 		new("Q54", "C3", "Named comparisons, scan progress and summary", ["S1"]),
 		new("Q55", "C3", "Timer, hotkey and record callback delivery", ["S1"]),
-		new("Q56", "C3", "Windows debugger ownership and temporary breakpoint inspection on the disposable local tutorial", ["S1"])
+		new("Q56", "C3", "Windows debugger ownership and temporary breakpoint inspection on the disposable local tutorial", ["S1"]),
+		new("Q57", "C3", "Global structure definitions and bounded field pages in an empty disposable table", ["S1"])
 	];
 
 	/// <summary>The release gate on the host (plan L24): these scenarios must pass, or carry a dated waiver.</summary>
@@ -109,7 +110,8 @@ internal static class ScenarioCatalog
 		["Client.InspectionDetails"] = ["Q52"],
 		["Client.InstructionDetails"] = ["Q53"],
 		["Client.PluginEvents"] = ["Q55"],
-		["Client.LocalDebugger"] = ["Q56"]
+		["Client.LocalDebugger"] = ["Q56"],
+		["Client.StructureInspection"] = ["Q57"]
 	};
 
 	/// <summary>Whether <paramref name="id" /> names a scenario of the catalog.</summary>

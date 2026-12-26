@@ -200,6 +200,7 @@ public static class CheatEngineClientServiceCollectionExtensions
 	{
 		services.TryAddSingleton<ITableDetailsPort>(static _ => new SdkTableDetailsPort());
 		services.TryAddSingleton<IInspectionDetailsPort>(static _ => new SdkInspectionDetailsPort());
+		services.TryAddSingleton<IStructureInspectionPort>(static _ => new SdkStructureInspectionPort());
 		services.TryAddSingleton<IInstructionDetailsPort>(static _ => new SdkInstructionDetailsPort());
 		services.TryAddSingleton<IDebuggerPort>(static _ => new SdkDebuggerPort());
 
@@ -208,6 +209,9 @@ public static class CheatEngineClientServiceCollectionExtensions
 		AddService<IInspectionDetailsClient, InspectionDetailsClient>(services, static provider =>
 			new InspectionDetailsClient(provider.GetRequiredService<SdkMainThreadDispatcher>(),
 				provider.GetRequiredService<CoreLifetime>(), provider.GetRequiredService<IInspectionDetailsPort>()));
+		AddService<IStructureInspectionClient, StructureInspectionClient>(services, static provider =>
+			new StructureInspectionClient(provider.GetRequiredService<SdkMainThreadDispatcher>(),
+				provider.GetRequiredService<CoreLifetime>(), provider.GetRequiredService<IStructureInspectionPort>()));
 		AddService<IInstructionDetailsClient, InstructionDetailsClient>(services, static provider =>
 			new InstructionDetailsClient(provider.GetRequiredService<SdkMainThreadDispatcher>(),
 				provider.GetRequiredService<CoreLifetime>(),

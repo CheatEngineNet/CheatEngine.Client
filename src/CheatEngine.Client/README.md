@@ -181,6 +181,7 @@ The last column names the checks required to qualify each capability. A source b
 | `Client.InstructionDetails` | Operational adapter | Available | `IInstructionDetailsClient` previews bytes and reads headers, instruction fields and estimated ranges | Q53 |
 | `Client.PluginEvents` | Operational adapter | Available | `IPluginEventsClient` owns timer, hotkey and record subscriptions | Q55 |
 | `Client.LocalDebugger` | Operational adapter | Available | `ILocalDebuggerClient` manages an owned Windows debugger session on a local development target | Q56 |
+| `Client.StructureInspection` | Operational adapter | Available in source | `IStructureInspectionClient` copies global definitions and bounded field pages | Q57 |
 <!-- capability-table:end -->
 
 The activation lifecycle, main-thread dispatch (`client.Dispatcher`), runtime facts (`client.Runtime`), dependency
@@ -195,11 +196,14 @@ Request the detail services, `IAssemblyCommentClient`, `IHostDiagnosticsClient`,
 The [Client guide](https://github.com/CheatEngineNet/CheatEngine.Client/blob/main/CLIENT-GUIDE.md#choose-a-workflow)
 covers the APIs, copy limits and failure handling.
 
+Inject `IStructureInspectionClient` to [inspect global structure definitions](https://github.com/CheatEngineNet/CheatEngine.Client/blob/main/CLIENT-GUIDE.md#inspect-global-structure-definitions).
+This source feature requires the SDK’s `StructureCatalog`. It is unavailable in SDK 3.0.0 and Client 2.0.0.
+
 Client supports debugger observations and a separate, owned Windows debugger session for local development.
 The session can pause, resume and detach from its target. It does not take over a running debugger.
 Breakpoint modification, speed changes, DBVM control, hashing, remote execution, DLL injection,
 process creation, general process suspension and foreground attachment remain outside Client.
-IPC, remote clients, forms, structures, Mono, IL2CPP and advanced ABI hooks are outside the scope of Client.
+IPC, remote clients, forms, structure editing, Mono, IL2CPP and advanced ABI hooks are outside the scope of Client.
 
 ## Supported host profile
 

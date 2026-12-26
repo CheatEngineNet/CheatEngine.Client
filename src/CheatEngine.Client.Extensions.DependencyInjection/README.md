@@ -11,7 +11,9 @@ implementations. It registers the public domain services—`ICheatEngineClient`,
 table, Lua, runtime, and dispatch services—without making consumers reference implementation namespaces.
 
 Register a plugin module with constructor parameters for the services it uses. `ITableDetailsClient`,
-`IInspectionDetailsClient` and `IInstructionDetailsClient` provide typed reads. `IPluginEventsClient`
+`IInspectionDetailsClient` and `IInstructionDetailsClient` provide typed reads. With an SDK containing
+`StructureCatalog`, the source build also registers `IStructureInspectionClient` for read-only access
+to global definitions. Resolving the service does not query the host. `IPluginEventsClient`
 and `ILocalDebuggerClient` return leases for explicitly requested operations. Resolving a service alone
 does not start a subscription or a debugger session. Request `IValueScanner` to create a scan session,
 then check for `IValueScanDetailsSession` on the returned object.

@@ -50,6 +50,30 @@ public sealed class ValueScanContractTests
 	}
 
 	[Fact]
+	public void NextRequestUsesActualRowsAndStopsAtTheEnd()
+	{
+		ValueScanMatch match = new(new Address(0x1000), "7");
+		ValueScanPage first = new(0, 3, [match, match]);
+		Assert.Equal(new ValueScanReadRequest(2, 16), first.GetNextRequest(16));
+		Assert.Null(new ValueScanPage(2, 3, [match]).GetNextRequest(16));
+		Assert.Throws<ArgumentOutOfRangeException>(() => first.GetNextRequest(0));
+	}
+
+	[Fact]
+	public void NextRequestRejectsEmptyPagesAndUnaddressableIndicesWithoutWrapping()
+	{
+		ValueScanMatch match = new(new Address(0x1000), "7");
+		ValueScanPage beforeLimit = new(int.MaxValue - 1, ulong.MaxValue, [match]);
+		Assert.Equal(new ValueScanReadRequest(int.MaxValue, 1), beforeLimit.GetNextRequest(1));
+		ValueScanPage atLimit = new(int.MaxValue, ulong.MaxValue, [match]);
+		Assert.True(atLimit.HasMore);
+		Assert.Null(atLimit.GetNextRequest(1));
+		Assert.Null(new ValueScanPage(long.MaxValue, ulong.MaxValue, [match]).GetNextRequest(1));
+		Assert.Null(new ValueScanPage(0, 2, []).GetNextRequest(1));
+		Assert.Null(default(ValueScanPage).GetNextRequest(1));
+	}
+
+	[Fact]
 	public void MatchRejectsANullValueText()
 	{
 		ValueScanMatch match = new(new Address(0x401000), "100");

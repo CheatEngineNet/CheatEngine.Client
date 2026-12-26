@@ -47,7 +47,7 @@ read committed files: the project never builds, packs, restores or starts a proc
   `TheDetectorFindsEveryStaleFormAcrossWrappedCommentsAndSparesTheCurrentWording` pins each form.
 - `Packaging/ConsumerDiagnosticCatalogTests` catalogs the `CECLIENT` build diagnostics that the Hosting package's
   `buildTransitive` targets bring to a plugin project: the codes the targets emit (MSBuild `Error` and `Warning`
-  elements and the `Log.LogError` calls of their inline tasks) are exactly `CECLIENT001` to `CECLIENT018` and the rows
+  elements and the `Log.LogError` calls of their inline tasks) are exactly `CECLIENT001` to `CECLIENT021` and the rows
   of the "Build diagnostics" table of the Hosting README, each row has its anchor once, its Severity cell names how the
   targets emit the code (`Error`, `Warning`, or `Error; Warning with ...` for a code emitted as both), and every
   emission carries the help link of its row (`_CheatEngineClientHelpLink` followed by the code).

@@ -73,6 +73,7 @@ public sealed partial class OperationNameTests
 		["TableDetails"] = [typeof(ITableDetailsClient)],
 		["InspectionDetails"] = [typeof(IInspectionDetailsClient)],
 		["InstructionDetails"] = [typeof(IInstructionDetailsClient)],
+		["StructureInspection"] = [typeof(IStructureInspectionClient)],
 		["PluginEvents"] = [typeof(IPluginEventsClient), typeof(IPluginSubscription)],
 		["LocalDebugger"] = [typeof(ILocalDebuggerClient), typeof(ILocalDebuggerSession)],
 		["UnsafeLua"] = [typeof(IUnsafeLuaClient)],
@@ -81,7 +82,7 @@ public sealed partial class OperationNameTests
 
 	/// <summary>The services that only dependency injection registers: no <see cref="ICheatEngineClient" /> property.</summary>
 	private static readonly string[] RegisteredOnly = ["UnsafeLua", "AutoAssembler", "AssemblyComments", "HostDiagnostics",
-		"TableDetails", "InspectionDetails", "InstructionDetails", "PluginEvents", "LocalDebugger"];
+		"TableDetails", "InspectionDetails", "InstructionDetails", "PluginEvents", "LocalDebugger", "StructureInspection"];
 
 	/// <summary>
 	///     The operations of the activation itself, reported under <c>Client</c>: its steps, and the plugin member that
