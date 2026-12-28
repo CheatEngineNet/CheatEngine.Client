@@ -7,7 +7,7 @@ Build a C# plugin with typed host operations and a fresh service scope on each e
 [![CI](https://img.shields.io/github/actions/workflow/status/CheatEngineNet/CheatEngine.Client/main-ci.yml?branch=main&style=flat-square)](https://github.com/CheatEngineNet/CheatEngine.Client/actions/workflows/main-ci.yml)
 [![NuGet](https://img.shields.io/nuget/v/CheatEngine.Client?style=flat-square)](https://www.nuget.org/packages/CheatEngine.Client)
 
-[Documentation](https://cheatenginenet.github.io/docs/client/) · [Quick start](#quick-start) · [Client guide](CLIENT-GUIDE.md) · [Migrate to Client 2](MIGRATION.md) · [Changelog](CHANGELOG.md) · [Contributing](CONTRIBUTING.md)
+[Documentation](https://cheatenginenet.github.io/docs/client/) · [Quick start](#quick-start) · [Client guide](CLIENT-GUIDE.md) · [Migrate to Client 2](MIGRATION.md) · [Changelog](CHANGELOG.md) · [Contributing](CONTRIBUTING.md) · [Join the Discord](https://discord.gg/2xRrEEW7H)
 
 </div>
 
